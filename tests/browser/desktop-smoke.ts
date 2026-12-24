@@ -1,0 +1,104 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { _electron as electron } from "playwright";
+
+const desktop = new URL("../../apps/desktop/", import.meta.url);
+// The electron package records its platform binary here after install-electron.
+const distribution = new URL("node_modules/electron/", desktop);
+const binary = await readFile(new URL("path.txt", distribution), "utf8");
+
+const app = await electron.launch({
+  executablePath: fileURLToPath(new URL(`dist/${binary}`, distribution)),
+  args: [fileURLToPath(desktop)],
+});
+try {
+  const page = await app.firstWindow();
+  await page.waitForLoadState("networkidle");
+  const problems: string[] = [];
+  const takeProblems = () => problems.splice(0);
+  page.on("pageerror", (error) => problems.push(`pageerror: ${error.message}`));
+  page.on("console", (message) => {
+    if (message.type() === "error" || message.text().includes("Content Security Policy")) {
+      problems.push(`console: ${message.text()}`);
+    }
+  });
+  await page.addInitScript(() => {
+    document.addEventListener("securitypolicyviolation", (event) => {
+      console.error(`CSP ${event.effectiveDirective}: ${event.blockedURI} ${event.sample}`);
+    });
+  });
+
+  // Reload after the listeners exist, so the first render is observed as well.
+  await page.reload({ waitUntil: "networkidle" });
+  assert.equal(page.url(), "app://local/");
+  const title = page.getByRole("textbox", { name: "Document title" });
+  await title.fill("Desktop document");
+  await title.press("Enter");
+  assert.deepEqual(takeProblems(), [], "first render policy errors");
+  await page.getByTestId("document-revision").filter({ hasText: "Revision 1" }).waitFor();
+  const preview = page.getByTestId("document-preview");
+  const color = () => preview.evaluate((element) => getComputedStyle(element).color);
+  const lightColor = await color();
+  await page.getByRole("button", { name: "Dark", exact: true }).click();
+  assert.notEqual(await color(), lightColor, "theme styles apply under the local policy");
+
+  // The policy report arrives after the insertion; wait for it so it cannot leak into later checks.
+  const reported = page.waitForEvent("console", (message) => message.text().startsWith("CSP "));
+  await page.evaluate(() => {
+    const injected = document.createElement("style");
+    injected.textContent = "body { visibility: hidden }";
+    document.head.append(injected);
+  });
+  assert.equal(
+    await page.evaluate(() => getComputedStyle(document.body).visibility),
+    "visible",
+    "inline style text stays refused",
+  );
+  await reported;
+  assert.ok(takeProblems().length > 0, "the refused style must be reported");
+
+  await page.getByRole("link", { name: "Appearance settings" }).click();
+  await page.waitForURL("app://local/appearance");
+  await page.goBack();
+  assert.equal(await title.inputValue(), "Desktop document");
+  await page.goto("app://local/appearance", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Back to document" }).click();
+  await title.waitFor({ state: "visible" });
+
+  assert.equal(
+    await page.evaluate(async () => (await fetch("/missing-asset.js")).status),
+    404,
+    "a lost asset is not replaced by the page",
+  );
+  assert.ok(takeProblems().every((problem) => problem.includes("404")));
+
+  // Metro ships a browser process shim. Only a real Node process reports versions.
+  const nodeAccess = await page.evaluate(() => "require" in window || "versions" in process);
+  assert.equal(nodeAccess, false, "the renderer has no Node access");
+  // Ask the host itself: automation keeps waiting for a navigation that the host cancels.
+  const attempt = app.evaluate(
+    ({ BrowserWindow }) =>
+      new Promise((resolve) => {
+        const contents = BrowserWindow.getAllWindows()[0]?.webContents;
+        contents?.once("will-navigate", (event) => {
+          setTimeout(() => {
+            resolve({
+              prevented: event.defaultPrevented,
+              url: contents.getURL(),
+              windows: BrowserWindow.getAllWindows().length,
+            });
+          }, 500);
+        });
+      }),
+  );
+  await page.evaluate(() => {
+    window.open("https://example.invalid/");
+    window.location.assign("https://example.invalid/");
+  });
+  assert.deepEqual(await attempt, { prevented: true, url: "app://local/", windows: 1 });
+  assert.deepEqual(takeProblems(), [], "renderer and policy errors");
+  console.log("PASS: desktop routes, accessible name, theme, CSP and navigation policy");
+} finally {
+  await app.close();
+}

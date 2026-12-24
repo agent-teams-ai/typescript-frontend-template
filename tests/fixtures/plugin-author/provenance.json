@@ -1,0 +1,36 @@
+{
+  "profile": "review-authoring-kit-v1",
+  "owner": "agent-teams-ai/extension-foundation",
+  "source": "7cbfc64d16f4fbffd4330a05eb9249a7b0243b3d",
+  "workflow": ".github/workflows/package-conformance.yml",
+  "run": 49129526105,
+  "artifact": 16683276057,
+  "artifactName": "qualified-extension-packages",
+  "artifactZipSha256": "5d25ab8198da8b32b30cae73b6312ff1bd7764a328273a6a24f35455dbf0ebc4",
+  "archive": "review-authoring-kit.tgz",
+  "sha256": "581510b9c468b5df9e73c6817af3413ad4b04500f8ef3d6abae5d9a19367415f",
+  "kitManifestSha256": "ff5300715f48c04b4e71e79fabe36714129a0b0058bdaf045a941750e99ac912",
+  "contract": {
+    "name": "@ef-qualification/document-review-contract",
+    "archive": "ef-qualification-document-review-contract-0.0.0.tgz",
+    "sha256": "fab6518b74c93677d34553efc870188dde6df178fa9d7f80620af0ad6acf1f08"
+  },
+  "toolchain": {
+    "platform": "linux",
+    "architecture": "x64",
+    "node": "v26.12.1",
+    "pnpm": "11.20.0"
+  },
+  "support": "Private Review/Quota author and editable project qualification for cooperative Node/ESM, independent domains and the opt-in strip-ansi-v1 dependency profile. Separate retained LMU 0.2 Host and LMU 0.4 project profiles. No stable public SPI, production Host, hostile-code isolation, browser/Desktop or template crash recovery claim.",
+  "documentation": "https://github.com/agent-teams-ai/extension-foundation/blob/7cbfc64d16f4fbffd4330a05eb9249a7b0243b3d/packages/README.md#build-a-contract-only-review-author",
+  "project": {
+    "profile": "project-review-integration-v1",
+    "manifestSha256": "afc98953e41d6a2060aca9da2cd26786cce6dfdb750449c83d9908ba609bd735",
+    "lmu": {
+      "version": "0.4.0",
+      "sha256": "4c9b29448d1ebeb76c2c48b4a8008c06e8348b8afbe768e42121adb0c49aadb8"
+    },
+    "lockSha256": "e022943eac27abfdb7eb622d04cedeb556784da15c393cc5216f0cbb81f267e9",
+    "documentation": "https://github.com/agent-teams-ai/extension-foundation/blob/7cbfc64d16f4fbffd4330a05eb9249a7b0243b3d/packages/README.md#start-a-project-owned-plugin-integration"
+  }
+}

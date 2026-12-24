@@ -1,0 +1,84 @@
+{
+  "status": "adopted",
+  "owner": "architecture",
+  "standard": {
+    "repository": "agent-teams-ai/get-modular",
+    "path": "docs/architecture/common-assembly.md",
+    "anchor": "consumer-module-standard",
+    "commit": "0a7d5ed2b0a95d517ffcd3dac94373d1164a5f64",
+    "sha256": "c54d74ee921f892c0982c7551402e4dcc9b17b5ec10e0d8e5ea191b8756df7e3"
+  },
+  "acceptingDecision": "ADR-0002",
+  "decisionPath": "docs/decisions/0002-explicit-module-contracts-and-qualified-live-and-plugin-profiles.md",
+  "featureAuthority": "architecture/feature-module-standard.json",
+  "packageAuthority": [
+    "package.json",
+    "pnpm-workspace.yaml",
+    "pnpm-lock.yaml"
+  ],
+  "roots": [
+    "packages/document-gm-contracts/src",
+    "packages/document-gm/src"
+  ],
+  "contracts": [
+    "packages/document-contracts/src/features/document/application/api.ts",
+    "packages/document-gm-contracts/src/features/document/contracts/capabilities.ts"
+  ],
+  "staticComposition": {
+    "publicEntry": "packages/document-gm/src/features/document/composition/module.ts",
+    "declaration": "packages/document-gm/src/features/document/composition/document.declaration.ts",
+    "entry": "packages/document-gm/src/features/document/composition/document.module.ts",
+    "group": "packages/document-gm/src/features/document/composition/document.group.ts",
+    "root": "packages/document-gm/src/composition/document.root.ts",
+    "hostDeclaration": "packages/document-gm/src/composition/host-store.declaration.ts",
+    "inputs": "packages/document-gm/src/composition/host-store.inputs.ts",
+    "host": "packages/document-gm/src/composition/run-document.ts",
+    "profileId": "starter/node",
+    "mechanism": "Core/Assembly required borrowed store input",
+    "cli": "packages/document-gm/src/composition/cli.ts"
+  },
+  "liveComposition": {
+    "entry": "packages/document-gm/src/composition/live-document.ts",
+    "profile": "cooperative-operation-v1",
+    "classification": "TEST, trusted pre-admitted Host-selected implementations",
+    "stateOwner": "Host DocumentStore",
+    "publicationOwner": "Host UpdateAuthority",
+    "lifetimeOwner": "LMU with GM Resources preparation",
+    "artifactAdmission": "Host before calling this preparation adapter; no arbitrary loader or general dynamic-graph admission claim",
+    "declaration": "packages/document-gm/src/composition/live-host-store.declaration.ts",
+    "inputs": "packages/document-gm/src/composition/live-host-store.inputs.ts",
+    "layoutMapping": "FMS moduleComposition maps this file as a Host preparation adapter under the CMS feature-layout profile precedence. It composes one runtime-selected, already admitted Host entry per generation and owns no local implement module or feature group; the supplying Host retains its source layout and admission obligations."
+  },
+  "notAdopted": [
+    {
+      "paths": [
+        "packages/document/src",
+        "packages/document-contracts/src"
+      ],
+      "classification": "ordinary portable library and semantic contracts",
+      "rationale": "Fixed private dependencies remain ordinary factories; no independent composition inside a feature.",
+      "owner": "architecture",
+      "reviewTrigger": "new independently replaceable or cross-feature relationship"
+    }
+  ],
+  "exceptions": [],
+  "checks": [
+    "pnpm architecture:check",
+    "pnpm foundation:check",
+    "pnpm test",
+    "pnpm test:packed",
+    "pnpm test:rename",
+    "pnpm test:boundaries"
+  ],
+  "testMapping": [
+    "tests/document-gm/composition.test.ts",
+    "tests/document-gm/conformance.test.ts",
+    "tests/document-gm/live-document.test.ts",
+    "tests/consumers/gm-contracts.ts",
+    "tests/consumers/gm.ts",
+    "tests/consumers/live.ts",
+    "tests/document/store-contract.ts",
+    "tests/document/store-contract.test.ts"
+  ],
+  "qualificationBoundary": "Source inventory and native module layout/conformance cover the declared slice. checkModuleLayout uses observed files and import edges; it does not prove prepare-call AST semantics, artifact admission or a production dynamic Host. The live adapter remains TEST; production dynamic admission and G1 qualification remain separate Host obligations."
+}

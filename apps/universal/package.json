@@ -1,0 +1,41 @@
+{
+  "name": "@starter/universal",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start",
+    "typecheck": "tsc --noEmit",
+    "export:single": "cross-env EXPO_WEB_OUTPUT=single expo export --platform web --output-dir dist/single --max-workers 2",
+    "export:static": "cross-env EXPO_WEB_OUTPUT=static expo export --platform web --output-dir dist/static --max-workers 2",
+    "export:server": "cross-env EXPO_WEB_OUTPUT=server expo export --platform web --output-dir dist/server --max-workers 2"
+  },
+  "dependencies": {
+    "@expo/metro-runtime": "catalog:",
+    "@starter/document": "workspace:*",
+    "@starter/document-contracts": "workspace:*",
+    "@tamagui/config": "catalog:",
+    "expo": "catalog:",
+    "expo-constants": "catalog:",
+    "expo-linking": "catalog:",
+    "expo-router": "catalog:",
+    "expo-status-bar": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-native": "catalog:",
+    "react-native-safe-area-context": "catalog:",
+    "react-native-screens": "catalog:",
+    "react-native-web": "catalog:",
+    "tamagui": "catalog:"
+  },
+  "devDependencies": {
+    "@react-native/metro-config": "catalog:",
+    "@types/jsdom": "30.0.0",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "cross-env": "10.1.0",
+    "jsdom": "31.3.0",
+    "typescript": "7.1.2"
+  }
+}

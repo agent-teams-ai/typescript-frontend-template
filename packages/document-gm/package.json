@@ -1,0 +1,50 @@
+{
+  "name": "@starter/document-gm",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/features/document/composition/module.d.ts",
+      "import": "./dist/features/document/composition/module.js"
+    },
+    "./host": {
+      "types": "./dist/composition/run-document.d.ts",
+      "import": "./dist/composition/run-document.js"
+    },
+    "./live": {
+      "types": "./dist/composition/live-document.d.ts",
+      "import": "./dist/composition/live-document.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc --build tsconfig.json --pretty false",
+    "typecheck": "tsc --project tsconfig.json --noEmit --pretty false",
+    "prepack": "pnpm run build"
+  },
+  "dependencies": {
+    "@starter/document": "workspace:*",
+    "@starter/document-contracts": "workspace:*",
+    "@starter/document-gm-contracts": "workspace:*"
+  },
+  "peerDependencies": {
+    "@get-modular/assembly": "catalog:",
+    "@get-modular/core": "catalog:",
+    "@get-modular/resources": "catalog:",
+    "live-module-updates": "catalog:"
+  },
+  "peerDependenciesMeta": {
+    "live-module-updates": {
+      "optional": true
+    }
+  },
+  "agentTeamsArchitecture": {
+    "role": "composition-adapter",
+    "ownerDocument": "architecture.starter"
+  }
+}

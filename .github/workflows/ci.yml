@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  quality:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # The public LMU release qualifies this exact runtime tuple.
+        # Extend it only after the upstream owner qualifies the new runtime.
+        node: [24.22.3, 26.12.1]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11.28.10
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 26.12.1
+      - name: Retain the qualified managed Docs controller
+        run: node -p '"TEMPLATE_DOCS_NODE26_EXECUTABLE=" + process.execPath' >> "$GITHUB_ENV"
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - name: Install exact toolchain and runtime peers
+        id: install
+        run: pnpm install --frozen-lockfile --ignore-scripts --config.engine-strict=true --strict-peer-dependencies
+      - name: Check actual source and installed consumers
+        run: pnpm check
+      - name: Install the independent plugin profile package manager
+        id: plugin_toolchain
+        if: ${{ !cancelled() && matrix.node == '26.12.1' && steps.install.outcome == 'success' }}
+        run: |
+          npm install --prefix "$RUNNER_TEMP/template-plugin-pnpm" --ignore-scripts pnpm@11.20.0
+          {
+            echo "TEMPLATE_PLUGIN_NODE=$TEMPLATE_DOCS_NODE26_EXECUTABLE"
+            echo "TEMPLATE_PLUGIN_PNPM=$RUNNER_TEMP/template-plugin-pnpm/node_modules/.bin/pnpm"
+            echo "TEMPLATE_PLUGIN_EVIDENCE=$RUNNER_TEMP/template-plugin-evidence"
+          } >> "$GITHUB_ENV"
+      - name: Qualify an independent plugin author and installed lifecycle
+        id: plugin_author
+        if: ${{ !cancelled() && steps.plugin_toolchain.outcome == 'success' }}
+        run: pnpm test:plugin-author
+      - name: Retain the plugin author and rejecting evidence
+        if: ${{ always() && (steps.plugin_author.outcome == 'success' || steps.plugin_author.outcome == 'failure') }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: plugin-author-evidence
+          path: ${{ runner.temp }}/template-plugin-evidence
+          if-no-files-found: error
+      - name: Qualify frontend delivery profiles and browser behavior
+        if: ${{ !cancelled() && matrix.node == '26.12.1' && steps.install.outcome == 'success' }}
+        env:
+          EXPO_NO_TELEMETRY: '1'
+          EXPO_OFFLINE: '1'
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm web:single
+          pnpm test:web
+          pnpm web:static
+          pnpm test:web:static
+          pnpm web:server
+          pnpm test:web:server

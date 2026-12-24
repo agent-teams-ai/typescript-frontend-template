@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "censusRoots": [
+    "apps/desktop",
+    "apps/universal",
+    "packages"
+  ],
+  "packageRoots": [
+    ".",
+    "apps/desktop",
+    "apps/universal",
+    "packages/document",
+    "packages/document-contracts",
+    "packages/document-gm",
+    "packages/document-gm-contracts"
+  ],
+  "sourceRoots": [
+    "apps/desktop",
+    "apps/universal",
+    "packages/document-contracts/src",
+    "packages/document-gm-contracts/src",
+    "packages/document-gm/src",
+    "packages/document/src"
+  ],
+  "testRoots": [
+    "tests/document",
+    "tests/document-gm"
+  ],
+  "excludedRoots": [
+    ".qualification",
+    "apps/desktop/dist",
+    "apps/universal/.expo",
+    "apps/universal/dist",
+    "fixtures/ef-document-review-contract",
+    "packages/document-contracts/dist",
+    "packages/document-gm-contracts/dist",
+    "packages/document-gm/dist",
+    "packages/document/dist"
+  ],
+  "toolingFiles": [],
+  "derivedFrom": [
+    {
+      "path": "architecture/feature-module-standard.json",
+      "sha256": "76d9027ff0666d5b640c9204902ae713c0b5139f684282c7fbbab5630ef771ad"
+    },
+    {
+      "path": "architecture/foundation/quality-source-coverage.yaml",
+      "sha256": "b0a5ce096fa576ce93252490c5c1b49ebd45c7a7d4d139b5284960a6625073fe"
+    }
+  ]
+}

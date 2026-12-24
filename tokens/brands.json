@@ -1,0 +1,4 @@
+[
+  { "id": "ocean", "label": "Ocean", "Light": "oceanLight", "Dark": "oceanDark" },
+  { "id": "forest", "label": "Forest", "Light": "forestLight", "Dark": "forestDark" }
+]

@@ -1,0 +1,17 @@
+{
+  "name": "@ef-qualification/document-review-contract",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "files": [
+    "output"
+  ],
+  "exports": {
+    ".": {
+      "types": "./output/index.d.ts",
+      "import": "./output/index.js"
+    }
+  },
+  "dependencies": {},
+  "peerDependencies": {}
+}

@@ -1,0 +1,65 @@
+{
+  "surface": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [0.9529411764705882, 0.9725490196078431, 0.9529411764705882]
+    }
+  },
+  "panel": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [1.0, 1.0, 1.0]
+    }
+  },
+  "text": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [0.09803921568627451, 0.19215686274509805, 0.15294117647058825]
+    }
+  },
+  "muted": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [0.3215686274509804, 0.41568627450980394, 0.3607843137254902]
+    }
+  },
+  "accent": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [0.09019607843137255, 0.39215686274509803, 0.23921568627450981]
+    }
+  },
+  "onAccent": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [1.0, 1.0, 1.0]
+    }
+  },
+  "border": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [0.796078431372549, 0.8705882352941177, 0.8156862745098039]
+    }
+  },
+  "focus": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [0.09019607843137255, 0.39215686274509803, 0.23921568627450981]
+    }
+  },
+  "danger": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [0.6823529411764706, 0.1450980392156863, 0.21568627450980393]
+    }
+  }
+}

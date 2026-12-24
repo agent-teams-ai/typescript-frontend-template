@@ -1,0 +1,24 @@
+{
+  "owner": "agent-teams-ai/live-module-updates",
+  "classification": "public npm release",
+  "name": "live-module-updates",
+  "version": "0.4.0",
+  "source": "1bdad4636500efd4adad0270d6f1aa18494dfab2",
+  "url": "https://registry.npmjs.org/live-module-updates/-/live-module-updates-0.4.0.tgz",
+  "sha256": "4c9b29448d1ebeb76c2c48b4a8008c06e8348b8afbe768e42121adb0c49aadb8",
+  "integrity": "sha512-n4tviCqFsPwKVGVKY2Zzddo8qwxousIxhbNH2UUyCE3oh4CFht4VgkAZYr5Lgx0nANmbhc7Pr1So7Ihg8s8Vdw==",
+  "bytes": 46015,
+  "published": "2026-12-12T21:58:29.686Z",
+  "engines": {
+    "node": "24.22.3 || 26.12.1"
+  },
+  "release": {
+    "workflow": ".github/workflows/npm-release.yml",
+    "run": 49031265815,
+    "attempt": 1,
+    "installedConsumerJobs": [150816334860, 150816334940],
+    "conclusion": "success"
+  },
+  "attestations": "https://registry.npmjs.org/-/npm/v1/attestations/live-module-updates@0.4.0",
+  "documentation": "https://github.com/agent-teams-ai/live-module-updates/blob/main/docs/architecture/cooperative-operation-usage.md"
+}

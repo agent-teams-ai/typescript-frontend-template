@@ -1,0 +1,17 @@
+---
+id: docs.decisions.index
+type: index
+status: active
+owner: "architecture"
+summary: MADR-compatible decision records capture durable architectural choices, their context, and their consequences.
+---
+
+# Architecture decisions
+
+MADR-compatible decision records capture durable architectural choices, their context, and their consequences.
+
+## Accepted decisions
+
+- [ADR-0001: Portable library and optional composition](0001-portable-library-and-optional-composition.md)
+
+- [ADR-0002: Explicit module contracts and qualified live and plugin profiles](0002-explicit-module-contracts-and-qualified-live-and-plugin-profiles.md)

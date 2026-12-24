@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.qualification/
+*.tsbuildinfo
+.foundation/
+.agent-teams-local/
+.docs-protocol/cache/
+coverage/
+.cache/
+.foundation-retired-evidence-/
+
+.expo/
+expo-env.d.ts
+
+# Canonical agent routing belongs to every generated repository.
+!/CLAUDE.md

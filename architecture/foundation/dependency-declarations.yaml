@@ -1,0 +1,46 @@
+schemaVersion: 1
+packageManager:
+  kind: pnpm
+  workspaceManifest: pnpm-workspace.yaml
+policies:
+  externalDependencies: catalog
+  catalogVersions: exact
+  internalDependencies: workspace-protocol
+  reservedScopes: ["@starter/"]
+  developmentOnlyPackages:
+    - "@get-modular/conformance"
+    - "@ef-qualification/document-review-contract"
+    - "@agent-teams/engineering-foundation"
+    - "@agent-teams/feature-module-standard"
+    - "@agent-teams/docs-protocol"
+    - "@agent-teams/docs-protocol-agent-teams"
+    - "@types/node"
+    - "@react-native/metro-config"
+    - "@types/jsdom"
+    - "@types/react"
+    - "@types/react-dom"
+    - cross-env
+    - electron
+    - expo-server
+    - jsdom
+    - playwright
+    - style-dictionary
+    - stack-toolchain
+    - typescript
+  exactRegistryDevelopmentOnlyPackages:
+    - "@agent-teams/engineering-foundation"
+    - "@agent-teams/feature-module-standard"
+    - "@agent-teams/docs-protocol"
+    - "@agent-teams/docs-protocol-agent-teams"
+    - "@types/node"
+    - "@types/jsdom"
+    - "@types/react"
+    - "@types/react-dom"
+    - cross-env
+    - electron
+    - jsdom
+    - playwright
+    - style-dictionary
+    - node-or-bun
+    - stack-toolchain
+    - typescript

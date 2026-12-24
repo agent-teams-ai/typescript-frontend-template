@@ -1,0 +1,28 @@
+schemaVersion: 2
+packageManager: pnpm
+instructions:
+  canonical: AGENTS.md
+  claude: CLAUDE.md
+  gemini: GEMINI.md
+  copilot: .github/copilot-instructions.md
+scripts:
+  changed: check:changed
+  fast: check:fast
+  full: check
+changedChecks:
+  - id: fast
+    script: check:fast
+    extensions: [.ts, .tsx, .json, .yaml, .yml, .md]
+    passPaths: false
+fullScanPaths:
+  - .github/workflows
+  - architecture
+  - docs.config.yaml
+  - foundation.config.yaml
+  - package.json
+  - pnpm-lock.yaml
+  - pnpm-workspace.yaml
+  - toolchain.config.json
+  - tsconfig.json
+  - tsconfig.base.json
+  - tsconfig.tooling.json

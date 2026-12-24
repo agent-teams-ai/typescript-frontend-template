@@ -1,0 +1,17 @@
+{
+  "extends": "stack-toolchain/presets/typescript/base.json",
+  "compilerOptions": {
+    "target": "ES2024",
+    "lib": ["ES2024"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "skipLibCheck": false,
+    "verbatimModuleSyntax": true,
+    "types": [],
+    "declaration": true,
+    "composite": true
+  }
+}

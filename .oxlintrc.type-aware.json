@@ -1,0 +1,51 @@
+{
+  "extends": [
+    "./.oxlintrc.json",
+    "./node_modules/stack-toolchain/presets/oxlint/type-aware.json",
+    "./node_modules/stack-toolchain/presets/oxlint/maintainability.json"
+  ],
+  "overrides": [
+    {
+      "files": [
+        "packages/document-contracts/src/**",
+        "packages/document/src/features/document/application/**",
+        "packages/document/src/features/document/domain/**"
+      ],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          "process",
+          "console",
+          "fetch",
+          "Date",
+          "setTimeout",
+          "setInterval",
+          "setImmediate"
+        ],
+        "no-restricted-properties": [
+          "error",
+          {
+            "object": "Math",
+            "property": "random"
+          },
+          {
+            "object": "crypto",
+            "property": "randomUUID"
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/*/src/**/application/**", "packages/*/src/**/contracts/**"],
+      "rules": {
+        "typescript/method-signature-style": ["error", "property"]
+      }
+    }
+  ],
+  "options": {
+    "reportUnusedDisableDirectives": "error",
+    "respectEslintDisableDirectives": false,
+    "typeAware": true,
+    "typeCheck": false
+  }
+}

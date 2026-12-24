@@ -1,0 +1,136 @@
+import assert from "node:assert/strict";
+import type { Page } from "playwright";
+import { runBrowserSmoke } from "./browser-run.ts";
+import { serveFiles } from "./web-host.ts";
+
+/** Enter saves once, a repeated Enter is ignored, and an IME confirmation never saves. */
+async function submitWithEnter(page: Page): Promise<void> {
+  const title = page.getByTestId("document-title");
+  const revision = page.getByTestId("document-revision");
+  await title.fill("");
+  const ime = await page.context().newCDPSession(page);
+  await ime.send("Input.imeSetComposition", { text: "日本", selectionStart: 2, selectionEnd: 2 });
+  await ime.send("Input.dispatchKeyEvent", {
+    type: "rawKeyDown",
+    key: "Enter",
+    code: "Enter",
+    windowsVirtualKeyCode: 229,
+  });
+  await ime.send("Input.insertText", { text: "日本語" });
+  await ime.detach();
+  assert.equal(await title.inputValue(), "日本語");
+  assert.match(await revision.innerText(), /Revision 2/, "composition Enter must not save");
+  await title.evaluate((element) => {
+    for (let press = 0; press < 2; press++) {
+      element.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    }
+  });
+  await revision.filter({ hasText: "Revision 3" }).waitFor();
+  await page.keyboard.press("Enter");
+  assert.match(await revision.innerText(), /Revision 3/, "unchanged Enter must not save");
+  assert.equal(await page.getByTestId("save-error").count(), 0, "repeated Enter must not conflict");
+  assert.equal(
+    await title.evaluate((element) => element === document.activeElement),
+    true,
+    "saving with Enter keeps focus in the field",
+  );
+}
+
+const spa = await serveFiles(new URL("../../apps/universal/dist/single/", import.meta.url), {
+  documents: () => ["index.html"],
+});
+await runBrowserSmoke(
+  "desktop edit/save/validation/themes, Enter/IME, Back and mobile save/layout",
+  spa,
+  async ({ browser, page, origin }) => {
+    const response = await page.goto(origin, { waitUntil: "networkidle" });
+    assert.equal(response?.status(), 200);
+    const title = page.getByTestId("document-title");
+    const preview = page.getByTestId("document-preview");
+    const revision = page.getByTestId("document-revision");
+    const save = page.getByTestId("save-document");
+    await title.waitFor({ state: "visible" });
+    await title.fill("A fresh perspective");
+    await preview.filter({ hasText: "A fresh perspective" }).waitFor();
+    await save.click();
+    await revision.filter({ hasText: "Revision 1" }).waitFor();
+    assert.equal(await save.isDisabled(), true, "unchanged document must not save twice");
+    await title.fill("A second perspective");
+    await save.click();
+    await revision.filter({ hasText: "Revision 2" }).waitFor();
+    await submitWithEnter(page);
+    await title.fill("");
+    await save.click();
+    await page.getByTestId("save-error").waitFor();
+    const forest = page.getByRole("button", { name: "Forest" });
+    const dark = page.getByRole("button", { name: "Dark" });
+    const colorBefore = await preview.evaluate((e) => getComputedStyle(e).color);
+    await forest.click();
+    await dark.click();
+    const colorAfter = await preview.evaluate((e) => getComputedStyle(e).color);
+    assert.notEqual(
+      colorBefore,
+      colorAfter,
+      `theme must change preview text color: ${colorBefore}`,
+    );
+    assert.equal(
+      (await forest.getAttribute("aria-selected")) ?? (await forest.getAttribute("aria-pressed")),
+      "true",
+      "forest selection",
+    );
+    assert.equal(
+      (await dark.getAttribute("aria-selected")) ?? (await dark.getAttribute("aria-pressed")),
+      "true",
+      "dark selection",
+    );
+    await title.fill("A draft across routes");
+    await page.getByRole("link", { name: "Appearance settings" }).click();
+    await page.getByText("Appearance", { exact: true }).waitFor();
+    assert.equal(
+      await page.getByRole("button", { name: "Forest" }).getAttribute("aria-pressed"),
+      "true",
+    );
+    const appearanceDark = page.getByRole("button", { name: "Dark", exact: true });
+    await appearanceDark.focus();
+    await page.keyboard.press("Space");
+    assert.equal(
+      await appearanceDark.evaluate((element) => element === document.activeElement),
+      true,
+      "theme control retains focus",
+    );
+    await page.getByRole("button", { name: "Back to document" }).click();
+    assert.equal(await title.inputValue(), "A draft across routes");
+    assert.match(await revision.innerText(), /Revision 3/);
+    assert.equal(
+      await page.getByRole("button", { name: "Forest" }).getAttribute("aria-pressed"),
+      "true",
+    );
+    await page.getByRole("link", { name: "Appearance settings" }).click();
+    await page.getByText("Appearance", { exact: true }).waitFor();
+    await page.goBack();
+    await title.waitFor({ state: "visible" });
+    assert.equal(await title.inputValue(), "A draft across routes", "browser Back keeps the draft");
+    assert.match(await revision.innerText(), /Revision 3/);
+    const missing = await page.request.get(`${origin}/missing-asset.js`);
+    assert.equal(missing.status(), 404);
+    const other = await browser.newPage();
+    try {
+      await other.goto(`${origin}/appearance`, { waitUntil: "networkidle" });
+      await other.reload({ waitUntil: "networkidle" });
+      await other.getByRole("button", { name: "Back to document" }).click();
+      assert.equal(await other.getByTestId("document-title").inputValue(), "");
+      assert.match(await other.getByTestId("document-revision").innerText(), /Revision 0/);
+      assert.equal(await title.inputValue(), "A draft across routes");
+    } finally {
+      await other.close();
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    await title.fill("Mobile document");
+    await save.click();
+    await revision.filter({ hasText: "Revision 4" }).waitFor();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    assert.equal(overflow, false, "mobile horizontal overflow");
+  },
+);
