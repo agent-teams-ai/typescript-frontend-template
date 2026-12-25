@@ -1,8 +1,8 @@
 # TypeScript frontend template
 
-Local candidate for shared TypeScript applications. Start with a working Document editor, two brands and two color modes. The [implementation plan](IMPLEMENTATION_PLAN.md) records the architecture, release boundaries and remaining work. [Bootstrap](BOOTSTRAP.md) explains project creation and organization admission.
+Public starter for shared TypeScript applications. Start with a working Document editor, two brands and two color modes. The [implementation plan](IMPLEMENTATION_PLAN.md) records the architecture, release boundaries and remaining work. [Bootstrap](BOOTSTRAP.md) explains project creation and organization admission.
 
-**Local qualification only.** The [local Central proposal](BOOTSTRAP.md#local-central-preflight) accepts this configuration. The pinned organization caller still rejects the lockfile size and app declaration setting. Hosted and device qualifications remain open.
+The hosted checks and organization admission pass on the default branch. The [qualification record](BOOTSTRAP.md#qualification-record) lists what ran on each host and what is still open. A product still qualifies its own release builds.
 
 ## Start here
 
@@ -23,10 +23,11 @@ The editor uses an in-memory store for one application session. A full reload or
 | Add a brand | Add two palettes and one entry in [brands.json](tokens/brands.json), then `pnpm tokens:build` | The first entry is the default. No screen or component changes. The generator refuses duplicate brands, missing colors and palettes that no brand uses. |
 | Single page app | `pnpm web:single` | Local assets under `apps/universal/dist/single`. Configure document fallback on a web server. |
 | Static site | `pnpm web:static`, then `pnpm test:web:static` | HTML per generated route under `dist/static`. The test serves plain files, with a real 404 instead of an index fallback, and checks hydration. |
-| Server target | `pnpm web:server`, then `pnpm test:web:server` | Client and server files under `dist/server`. The test runs them over HTTP through the `expo-server` Node adapter and checks HTML before JavaScript, 404 and hydration. Theme choice is not part of a request. Production hosting, caching and per-user isolation need their own tests. |
-| Real browser | `pnpm exec playwright install chromium`, `pnpm web:single`, `pnpm test:web` | Headless Chromium on loopback. Exercises revisions, Enter and composition, validation, theme, browser Back and a 390px viewport. |
-| Mobile development | `pnpm build` then `pnpm --dir apps/universal start` | Use a compatible simulator or development client. Native builds and device evidence are separate. |
+| Server target | `pnpm web:server`, then `pnpm test:web:server` | Client and server files under `dist/server`. The test runs them over HTTP through the `expo-server` Node adapter and checks HTML before JavaScript, 404, hydration and [the theme of each visitor](BOOTSTRAP.md#themes-in-server-rendered-pages) under concurrent requests. Production hosting and authenticated content need their own tests. |
+| Real browsers | `pnpm exec playwright install chromium firefox webkit`, `pnpm web:single`, `pnpm test:web chromium firefox webkit` | Headless engines on loopback. Exercises revisions, Enter, validation, theme, browser Back and a 390px viewport. Composition input is driven in Chromium only. Without arguments each web test runs Chromium. The static and server tests accept the same names. |
+| Mobile development | `pnpm build` then `pnpm --dir apps/universal start` | Works in Expo Go of the matching SDK or in a development client. [The native flow](tests/native/document-editor.yaml) repeats the session check through Maestro. See [mobile setup](BOOTSTRAP.md#desktop-and-mobile). |
 | Desktop development | `pnpm desktop` with the matching Electron runtime available, `pnpm test:desktop` after a desktop build | Builds single and opens the local application. The test checks routes, the field name, theme, CSP and blocked navigation. Check [desktop setup](BOOTSTRAP.md#desktop-and-mobile) first. |
+| Desktop package | `pnpm desktop:package /absolute/output`, then `pnpm test:desktop /absolute/output` | An unsigned application for the current system, and the same checks against that package. Signing, update and distribution belong to the product. |
 | Complete source and consumer checks | `pnpm check` | Includes the original library and module scenarios plus frontend checks. Run browser and plugin qualifications separately. |
 
 All hosts share the [application contract](packages/document-contracts/src/features/document/application/api.ts). [The route](apps/universal/app/index.tsx) injects the memory adapter into the editor. Add each new component in a dedicated folder. Keep native and web variants together with their public props and tests. Change the renderer without moving persistence, authorization or network state into the presentation layer.

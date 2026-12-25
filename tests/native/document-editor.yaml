@@ -1,0 +1,156 @@
+# One session on a real iOS or Android runtime. Open the application on its first screen, then run Maestro:
+#   maestro --device <id> test -e APP_ID=<application id> -e OUTPUT=<directory> tests/native/document-editor.yaml
+# Simulators can drop keystrokes, so every typed text is checked and typed again if needed.
+appId: ${APP_ID}
+name: Document editor session
+---
+- extendedWaitUntil:
+    visible: "Give your ideas a name."
+    timeout: 120000
+- assertVisible: "Document Studio"
+
+# The page scrolls above the open keyboard, and the first tap on the button saves.
+- tapOn:
+    id: "document-title"
+- repeat:
+    times: 4
+    while:
+      notVisible:
+        id: "document-title"
+        text: "First title"
+    commands:
+      - eraseText: 30
+      - inputText: "First title"
+- assertVisible:
+    id: "document-title"
+    text: "First title"
+- takeScreenshot: ${OUTPUT}/keyboard
+- swipe:
+    start: 50%, 40%
+    end: 50%, 15%
+- takeScreenshot: ${OUTPUT}/keyboard-scrolled
+- tapOn:
+    id: "save-document"
+# Android already closes the keyboard while saving. Hiding it again would leave the application.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - hideKeyboard:
+          optional: true
+- scrollUntilVisible:
+    element: "Revision 1"
+- assertVisible: "First title"
+
+# The keyboard action saves as well.
+- scrollUntilVisible:
+    element:
+      id: "document-title"
+    direction: UP
+- tapOn:
+    id: "document-title"
+- repeat:
+    times: 4
+    while:
+      notVisible:
+        id: "document-title"
+        text: "Second title"
+    commands:
+      - eraseText: 30
+      - inputText: "Second title"
+- assertVisible:
+    id: "document-title"
+    text: "Second title"
+- pressKey: Enter
+- scrollUntilVisible:
+    element: "Revision 2"
+
+# An unsaved draft survives the background, both routes and a theme change.
+- scrollUntilVisible:
+    element:
+      id: "document-title"
+    direction: UP
+- tapOn:
+    id: "document-title"
+- repeat:
+    times: 4
+    while:
+      notVisible:
+        id: "document-title"
+        text: "Unsaved draft"
+    commands:
+      - eraseText: 30
+      - inputText: "Unsaved draft"
+- assertVisible:
+    id: "document-title"
+    text: "Unsaved draft"
+- hideKeyboard:
+    optional: true
+# The launcher icon of Expo Go on Android opens its own home screen, never the running project.
+- runFlow:
+    when:
+      true: ${APP_ID != "host.exp.exponent"}
+    commands:
+      - pressKey: Home
+      - launchApp:
+          stopApp: false
+- extendedWaitUntil:
+    visible: "Unsaved draft"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Appearance settings"
+- tapOn: "Forest"
+- tapOn: "Dark"
+- assertVisible:
+    text: "Forest"
+    selected: true
+- assertVisible:
+    text: "Dark"
+    selected: true
+- takeScreenshot: ${OUTPUT}/dark
+- tapOn: "Appearance settings"
+- extendedWaitUntil:
+    visible: "Back to document"
+    timeout: 20000
+- assertVisible:
+    text: "Forest"
+    selected: true
+- assertVisible:
+    text: "Dark"
+    selected: true
+- takeScreenshot: ${OUTPUT}/appearance
+- tapOn: "Ocean"
+- assertVisible:
+    text: "Ocean"
+    selected: true
+- assertVisible:
+    text: "Dark"
+    selected: true
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - pressKey: Back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          start: 1%, 50%
+          end: 90%, 50%
+- extendedWaitUntil:
+    notVisible: "Back to document"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Appearance settings"
+- assertVisible:
+    text: "Ocean"
+    selected: true
+- assertVisible:
+    text: "Dark"
+    selected: true
+- scrollUntilVisible:
+    element: "Revision 2"
+    direction: UP
+- assertVisible: "Unsaved draft"
+- takeScreenshot: ${OUTPUT}/returned

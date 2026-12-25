@@ -13,5 +13,6 @@
     "@types/node": "24.19.5",
     "electron": "45.8.2",
     "typescript": "7.1.2"
-  }
+  },
+  "productName": "Document Studio"
 }

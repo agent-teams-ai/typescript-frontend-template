@@ -1,13 +1,10 @@
 import assert from "node:assert/strict";
 import type { Page } from "playwright";
-import { runBrowserSmoke } from "./browser-run.ts";
+import { runBrowserSmoke, type SmokeContext } from "./browser-run.ts";
 import { serveFiles } from "./web-host.ts";
 
-/** Enter saves once, a repeated Enter is ignored, and an IME confirmation never saves. */
-async function submitWithEnter(page: Page): Promise<void> {
-  const title = page.getByTestId("document-title");
-  const revision = page.getByTestId("document-revision");
-  await title.fill("");
+/** An IME confirmation never saves. Only Chromium lets automation drive a real composition. */
+async function confirmComposition(page: Page): Promise<void> {
   const ime = await page.context().newCDPSession(page);
   await ime.send("Input.imeSetComposition", { text: "日本", selectionStart: 2, selectionEnd: 2 });
   await ime.send("Input.dispatchKeyEvent", {
@@ -18,6 +15,18 @@ async function submitWithEnter(page: Page): Promise<void> {
   });
   await ime.send("Input.insertText", { text: "日本語" });
   await ime.detach();
+}
+
+/** Enter saves once and a repeated Enter is ignored. */
+async function submitWithEnter({ page, engine }: SmokeContext): Promise<void> {
+  const title = page.getByTestId("document-title");
+  const revision = page.getByTestId("document-revision");
+  await title.fill("");
+  if (engine === "chromium") {
+    await confirmComposition(page);
+  } else {
+    await title.fill("日本語");
+  }
   assert.equal(await title.inputValue(), "日本語");
   assert.match(await revision.innerText(), /Revision 2/, "composition Enter must not save");
   await title.evaluate((element) => {
@@ -42,7 +51,8 @@ const spa = await serveFiles(new URL("../../apps/universal/dist/single/", import
 await runBrowserSmoke(
   "desktop edit/save/validation/themes, Enter/IME, Back and mobile save/layout",
   spa,
-  async ({ browser, page, origin }) => {
+  async (context) => {
+    const { browser, page, origin } = context;
     const response = await page.goto(origin, { waitUntil: "networkidle" });
     assert.equal(response?.status(), 200);
     const title = page.getByTestId("document-title");
@@ -50,6 +60,8 @@ await runBrowserSmoke(
     const revision = page.getByTestId("document-revision");
     const save = page.getByTestId("save-document");
     await title.waitFor({ state: "visible" });
+    const heading = await page.getByText("Give your ideas a name.").boundingBox();
+    assert.ok(heading !== null && heading.height < 100, "the heading keeps its line height");
     await title.fill("A fresh perspective");
     await preview.filter({ hasText: "A fresh perspective" }).waitFor();
     await save.click();
@@ -58,15 +70,20 @@ await runBrowserSmoke(
     await title.fill("A second perspective");
     await save.click();
     await revision.filter({ hasText: "Revision 2" }).waitFor();
-    await submitWithEnter(page);
+    await submitWithEnter(context);
     await title.fill("");
     await save.click();
     await page.getByTestId("save-error").waitFor();
     const forest = page.getByRole("button", { name: "Forest" });
     const dark = page.getByRole("button", { name: "Dark" });
     const colorBefore = await preview.evaluate((e) => getComputedStyle(e).color);
-    await forest.click();
-    await dark.click();
+    // Both clicks land before React renders again, and neither choice may be lost.
+    const darkButton = await dark.elementHandle();
+    await forest.evaluate((element: HTMLElement, second) => {
+      element.click();
+      (second as HTMLElement).click();
+    }, darkButton);
+    await page.locator('button[aria-pressed="true"]', { hasText: "Dark" }).waitFor();
     const colorAfter = await preview.evaluate((e) => getComputedStyle(e).color);
     assert.notEqual(
       colorBefore,

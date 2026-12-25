@@ -7,7 +7,10 @@ import { isLocalUrl, resolveRoute } from "./routes";
 protocol.registerSchemesAsPrivileged([
   { scheme: "app", privileges: { standard: true, secure: true, supportFetchAPI: true } },
 ]);
-const root = path.resolve(__dirname, "../../universal/dist/single");
+// The packager copies the same export next to the application archive.
+const root = app.isPackaged
+  ? path.join(process.resourcesPath, "single")
+  : path.resolve(__dirname, "../../universal/dist/single");
 const types: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
