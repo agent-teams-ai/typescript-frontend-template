@@ -29,6 +29,10 @@ catalog:
 # The Node profile does not require the optional Bun installer.
 allowBuilds:
   'bun@1.4.3': false
+overrides:
+  # minimatch 10 is affected by GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4 and has no
+  # patched release. Remove this once @expo/fingerprint depends on minimatch 11.
+  '@expo/fingerprint>minimatch': 11.0.19
 strictPeerDependencies: true
 autoInstallPeers: true
 minimumReleaseAgeExclude:

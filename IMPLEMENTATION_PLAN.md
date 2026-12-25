@@ -55,6 +55,20 @@ This heading preserves the navigation of the two adopted example decisions. Read
 
 The pinned [CMS source](https://github.com/agent-teams-ai/get-modular/blob/0a7d5ed2b0a95d517ffcd3dac94373d1164a5f64/docs/architecture/common-assembly.md) and the [reviewed revision](https://github.com/agent-teams-ai/get-modular/blob/276c5d68330c85a8217bea8ed3b2565c5915d5cc/docs/architecture/common-assembly.md) had the same file digest as the local adoption during this review. Revalidate changed guidance before an upgrade. Use the [organization's SDK standard](https://github.com/agent-teams-ai/.github/blob/7657157ea89edd2dfc2ef858bd3764dce72d7f08/docs/universal-sdk-standard.md) for each independently consumed boundary.
 
+## Published EF 0.2.0 archives — 25 December 2026
+
+This is the current kit cohort. The plugin-author kit now comes from the EF
+release commit `d05149a0074198504dd24edbc02f24c008098deb`
+([package run](https://github.com/agent-teams-ai/extension-foundation/actions/runs/51730168549),
+artifact `17828480407`). Its Core `0.2.0`, node-artifact `0.2.0` and
+artifact-planner `0.2.0` archives have the same SHA-256 as the npm tarballs, so
+the template no longer depends on unpublished bytes of those three libraries.
+The kit still carries its private `0.0.0` TEST packages. The
+[provenance record](tests/fixtures/plugin-author/provenance.json) owns the exact
+identities. The kit keeps local `file:` references because its frozen lock and
+digests are part of the qualification. The semantic contract image is unchanged.
+The next section describes the earlier private cohort.
+
 ## Current EF multi-plugin adoption — 13 December 2026
 
 The [source cohort history](https://github.com/agent-teams-ai/typescript-backend-template/blob/e2b7b45fd959da32a6dee8f30ea7cc781ed8660b/IMPLEMENTATION_PLAN.md#current-ef-multi-plugin-adoption--13-december-2026) and [local provenance](tests/fixtures/plugin-author/provenance.json) define the author kit. Review and Quota, inert dependency and the locked opt-in profile are retained. Keep each toolchain and lock independent. The earlier compiled test Host, editable project and root have different dependency closures. Preserve all three. Run the Linux x64 author journey separately, including negative controls and retained evidence.
