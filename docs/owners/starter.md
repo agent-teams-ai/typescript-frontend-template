@@ -354,7 +354,7 @@ for its platform, source limits and retained evidence.
 The retained kit also supplies an editable `project/` source packet. Copy it to
 an independent installation before adapting its project-owned selection,
 configuration, state, authority and resource ports; follow the
-[exact retained project integration guide](https://github.com/agent-teams-ai/extension-foundation/blob/7cbfc64d16f4fbffd4330a05eb9249a7b0243b3d/fixtures/composed-review-consumer/README.md).
+[exact retained project integration guide](https://github.com/agent-teams-ai/extension-foundation/blob/d05149a0074198504dd24edbc02f24c008098deb/fixtures/composed-review-consumer/README.md).
 Its own frozen lock selects LMU 0.4.0 and actual public EF/GM/Effect imports.
 The compiled TEST Host keeps its separate LMU 0.2.0 qualification; neither
 installation supplies imports for the other. The native author command compiles
@@ -390,8 +390,9 @@ facade `fixture/review-invocation@2` separate from the EF point/settings payload
 [owner's revision matrix](https://github.com/agent-teams-ai/extension-foundation/blob/main/packages/README.md#integrate-the-selected-review-host-profile)
 when evolving them. The compiled TEST Host captures flat `title` and `publish`
 inputs before its first suspension; this does not establish general deep-copy
-semantics. Adopt private `0.0.0` archives as one qualified cohort, with the matching
-contract image and native provenance.
+semantics. The kit carries the published EF 0.2.0 archives next to its private `0.0.0`
+TEST packages. Adopt them as one qualified cohort, with the matching contract
+image and native provenance.
 
 The root development dependency is the unchanged workspace image of that
 retained contract in `fixtures/ef-document-review-contract`. Its package manifest,
