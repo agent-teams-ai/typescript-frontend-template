@@ -75,6 +75,6 @@
   "engines": {
     "node": "^24.22.3 || ^26.12.1"
   },
-  "packageManager": "pnpm@11.28.10",
+  "packageManager": "pnpm@11.29.1",
   "repositoryAdmission": 1
 }
