@@ -1,11 +1,11 @@
 import { fileURLToPath } from "node:url";
 import { packager } from "@electron/packager";
-import { assertPackageOutput, desktopRoot, readDesktopManifest } from "./packaged-app.ts";
+import { desktopRoot, readDesktopManifest, resolvePackageOutput } from "./packaged-app.ts";
 
 /** Only the compiled host and its manifest belong to the application archive. */
 const archived = /^(?:|\/package\.json|\/dist|\/dist\/(?!.*\.test\.js$)[^/]+\.js)$/u;
 
-const output = assertPackageOutput(process.argv[2]);
+const output = await resolvePackageOutput(process.argv[2] ?? "");
 const manifest = await readDesktopManifest();
 const [application] = await packager({
   dir: desktopRoot,

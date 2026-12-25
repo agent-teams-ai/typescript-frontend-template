@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import { isAbsolute, relative, resolve, sep } from "node:path";
+import { readFile, realpath } from "node:fs/promises";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { repositoryRoot } from "../command.ts";
 
@@ -16,14 +16,35 @@ export async function readDesktopManifest(): Promise<DesktopManifest> {
   return JSON.parse(await readFile(path, "utf8")) as DesktopManifest;
 }
 
-/** A macOS application contains symbolic links, which the source census refuses in the repository. */
-export function assertPackageOutput(output: string | undefined): string {
-  assert.ok(output !== undefined && isAbsolute(output), "Pass an absolute output directory.");
-  const path = relative(resolve(repositoryRoot), resolve(output));
+/** Resolves symbolic links in the existing part of a path that may not exist yet. */
+async function resolveRealPath(path: string): Promise<string> {
+  try {
+    return await realpath(path);
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+      return join(await resolveRealPath(dirname(path)), basename(path));
+    }
+    throw error;
+  }
+}
+
+function contains(directory: string, path: string): boolean {
+  const steps = relative(directory, path);
   // Another Windows drive has no relative path, and a name such as "..out" is still inside.
+  return steps !== ".." && !steps.startsWith(`..${sep}`) && !isAbsolute(steps);
+}
+
+/**
+ * A macOS application contains symbolic links, which the source census refuses in the repository.
+ * The packager also replaces its own directory, so the repository must not lie in the output either.
+ */
+export async function resolvePackageOutput(output: string): Promise<string> {
+  assert.ok(isAbsolute(output), "Pass an absolute output directory.");
+  const repository = await realpath(repositoryRoot);
+  const path = await resolveRealPath(resolve(output));
   assert.ok(
-    path === ".." || path.startsWith(`..${sep}`) || isAbsolute(path),
-    "The packaged application must stay outside the repository.",
+    !contains(repository, path) && !contains(path, repository),
+    "The packaged application and the repository must not contain each other.",
   );
-  return output;
+  return path;
 }

@@ -2,9 +2,9 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  assertPackageOutput,
   desktopRoot,
   readDesktopManifest,
+  resolvePackageOutput,
 } from "../../scripts/desktop/packaged-app.ts";
 
 export interface DesktopTarget {
@@ -38,6 +38,8 @@ async function packagedTarget(output: string): Promise<DesktopTarget> {
 }
 
 /** Without a directory this is the development host, otherwise the application packaged there. */
-export function selectDesktopTarget(output: string | undefined): Promise<DesktopTarget> {
-  return output === undefined ? developmentTarget() : packagedTarget(assertPackageOutput(output));
+export async function selectDesktopTarget(output: string | undefined): Promise<DesktopTarget> {
+  return output === undefined
+    ? developmentTarget()
+    : packagedTarget(await resolvePackageOutput(output));
 }
