@@ -122,10 +122,10 @@ cd /absolute/new-plugin-host
 ```
 
 Edit its ordinary `src/` and connect the project-owned selection, configuration,
-state, authority and resource ports. The [retained packet's exact guide](https://github.com/agent-teams-ai/extension-foundation/blob/7cbfc64d16f4fbffd4330a05eb9249a7b0243b3d/fixtures/composed-review-consumer/README.md)
+state, authority and resource ports. The [retained packet's exact guide](https://github.com/agent-teams-ai/extension-foundation/blob/d05149a0074198504dd24edbc02f24c008098deb/fixtures/composed-review-consumer/README.md)
 explains the graph actually supplied by this template. `check` and `build`
 compile that source, its executed selected-plan/update/custody journey is recorded
-separately by `test:plugin-author`. The selected EF #100 packet contains independent
+separately by `test:plugin-author`. The selected packet contains independent
 Review and Quota domains and a shared inert dependency. The native gate checks
 sibling independence, old executable/declaration compatibility with a reissued
 signed envelope, and the opt-in locked `strip-ansi-v1` dependency profile.

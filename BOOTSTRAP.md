@@ -92,8 +92,13 @@ semantic refusal and the real selection/configuration/update/custody evidence.
 The compiled Host's orderly restart does not certify durability for the new
 in-memory project owner, each profile keeps its own claims.
 
-The retained cohort now selects the exact EF [#100](https://github.com/agent-teams-ai/extension-foundation/pull/100)
-packet, following [#99](https://github.com/agent-teams-ai/extension-foundation/pull/99).
+The retained cohort now selects the packet built from the EF 0.2.0 release
+commit [#118](https://github.com/agent-teams-ai/extension-foundation/pull/118).
+Its Core, node-artifact and artifact-planner archives are byte-identical to the
+published npm packages
+[core](https://www.npmjs.com/package/@extension-foundation/core/v/0.2.0),
+[node-artifact](https://www.npmjs.com/package/@extension-foundation/node-artifact/v/0.2.0) and
+[artifact-planner](https://www.npmjs.com/package/@extension-foundation/artifact-planner/v/0.2.0).
 Its pinned project guide and the [current two-domain reference](https://github.com/agent-teams-ai/extension-foundation/blob/main/fixtures/composed-review-consumer/README.md#compose-independent-domains-in-one-project)
 describe independent Review/Quota execution. The native plugin gate observes
 old-executable compatibility, independent lifecycle and the bounded
