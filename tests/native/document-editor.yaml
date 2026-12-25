@@ -95,13 +95,31 @@ name: Document editor session
     element: "Appearance settings"
 - tapOn: "Forest"
 - tapOn: "Dark"
+- assertVisible:
+    text: "Forest"
+    selected: true
+- assertVisible:
+    text: "Dark"
+    selected: true
 - takeScreenshot: ${OUTPUT}/dark
 - tapOn: "Appearance settings"
 - extendedWaitUntil:
     visible: "Back to document"
     timeout: 20000
+- assertVisible:
+    text: "Forest"
+    selected: true
+- assertVisible:
+    text: "Dark"
+    selected: true
 - takeScreenshot: ${OUTPUT}/appearance
 - tapOn: "Ocean"
+- assertVisible:
+    text: "Ocean"
+    selected: true
+- assertVisible:
+    text: "Dark"
+    selected: true
 - runFlow:
     when:
       platform: Android
@@ -117,6 +135,14 @@ name: Document editor session
 - extendedWaitUntil:
     notVisible: "Back to document"
     timeout: 20000
+- scrollUntilVisible:
+    element: "Appearance settings"
+- assertVisible:
+    text: "Ocean"
+    selected: true
+- assertVisible:
+    text: "Dark"
+    selected: true
 - scrollUntilVisible:
     element: "Revision 2"
     direction: UP
