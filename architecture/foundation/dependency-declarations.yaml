@@ -14,14 +14,15 @@ policies:
     - "@agent-teams/feature-module-standard"
     - "@agent-teams/docs-protocol"
     - "@agent-teams/docs-protocol-agent-teams"
+    - "@types/debug"
     - "@types/node"
     - "@react-native/metro-config"
     - "@types/jsdom"
     - "@types/react"
     - "@types/react-dom"
+    - "@electron/packager"
     - cross-env
     - electron
-    - expo-server
     - jsdom
     - playwright
     - style-dictionary
@@ -32,10 +33,12 @@ policies:
     - "@agent-teams/feature-module-standard"
     - "@agent-teams/docs-protocol"
     - "@agent-teams/docs-protocol-agent-teams"
+    - "@types/debug"
     - "@types/node"
     - "@types/jsdom"
     - "@types/react"
     - "@types/react-dom"
+    - "@electron/packager"
     - cross-env
     - electron
     - jsdom
