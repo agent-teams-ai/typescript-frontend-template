@@ -58,6 +58,9 @@ name: Document editor session
     commands:
       - eraseText: 30
       - inputText: "Second title"
+- assertVisible:
+    id: "document-title"
+    text: "Second title"
 - pressKey: Enter
 - scrollUntilVisible:
     element: "Revision 2"
@@ -78,6 +81,9 @@ name: Document editor session
     commands:
       - eraseText: 30
       - inputText: "Unsaved draft"
+- assertVisible:
+    id: "document-title"
+    text: "Unsaved draft"
 - hideKeyboard:
     optional: true
 # The launcher icon of Expo Go on Android opens its own home screen, never the running project.

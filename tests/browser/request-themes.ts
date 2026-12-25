@@ -85,12 +85,14 @@ async function checkConcurrentHtml(origin: string): Promise<void> {
   }
 }
 
+const forestDark = "rgb(237, 247, 239)";
+
 const previewColor = (page: Page) =>
   page.getByTestId("document-preview").evaluate((element) => getComputedStyle(element).color);
 
 /** Two visitors load at the same time. Each sees one theme before JavaScript and after hydration. */
 async function checkVisitors({ origin, openPage }: SmokeContext): Promise<void> {
-  const expected = { "forest.Dark": "rgb(237, 247, 239)", "ocean.Light": "rgb(20, 37, 56)" };
+  const expected = { "forest.Dark": forestDark, "ocean.Light": "rgb(20, 37, 56)" };
   await Promise.all(
     Object.entries(expected).map(async ([choice, color]) => {
       const cookie = { name: cookieName, value: choice, url: origin };
@@ -117,13 +119,15 @@ async function checkVisitors({ origin, openPage }: SmokeContext): Promise<void> 
 async function checkRemembered({ origin, openPage }: SmokeContext): Promise<void> {
   const page = await openPage({ colorScheme: "dark" });
   await page.goto(origin, { waitUntil: "networkidle" });
-  const light = await previewColor(page);
   await page.getByRole("button", { name: "Forest" }).click();
   await page.getByRole("button", { name: "System", exact: true }).click();
-  const chosen = await previewColor(page);
-  assert.notEqual(chosen, light);
+  assert.equal(await previewColor(page), forestDark, "System follows the dark color scheme");
   await page.reload({ waitUntil: "networkidle" });
-  assert.equal(await previewColor(page), chosen, "a reload keeps the choice and the system mode");
+  assert.equal(
+    await previewColor(page),
+    forestDark,
+    "a reload keeps the choice and the system mode",
+  );
   const system = page.getByRole("button", { name: "System", exact: true });
   assert.equal(await system.getAttribute("aria-pressed"), "true");
   await page.close();
