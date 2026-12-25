@@ -1,6 +1,8 @@
 import type { Metadata } from "expo-router/server";
 import { useRouter } from "expo-router";
-import { Button, ScrollView, Text, YStack } from "tamagui";
+import { Button } from "tamagui";
+import { LargeText } from "../src/components/LargeText/LargeText";
+import { Screen } from "../src/components/Screen/Screen";
 import { ThemeControls } from "../src/components/ThemeControls/ThemeControls";
 
 export function generateMetadata(): Metadata {
@@ -9,24 +11,22 @@ export function generateMetadata(): Metadata {
 export default function Appearance() {
   const router = useRouter();
   return (
-    <ScrollView backgroundColor="surface">
-      <YStack role="main" padding={24} gap={20}>
-        <Text color="text" fontSize={24}>
-          Appearance
-        </Text>
-        <ThemeControls />
-        <Button
-          onPress={() => {
-            if (router.canGoBack()) {
-              router.back();
-            } else {
-              router.replace("/");
-            }
-          }}
-        >
-          Back to document
-        </Button>
-      </YStack>
-    </ScrollView>
+    <Screen gap={20}>
+      <LargeText role="heading" fontSize={24}>
+        Appearance
+      </LargeText>
+      <ThemeControls />
+      <Button
+        onPress={() => {
+          if (router.canGoBack()) {
+            router.back();
+          } else {
+            router.replace("/");
+          }
+        }}
+      >
+        Back to document
+      </Button>
+    </Screen>
   );
 }
