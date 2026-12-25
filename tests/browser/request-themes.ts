@@ -46,7 +46,7 @@ function describeHtml(html: string) {
       ),
     ],
     pressed: [...html.matchAll(/<button[^>]*aria-pressed="true"[^>]*>(.*?)<\/button>/gu)].map(
-      ([, content = ""]) => content.replaceAll(/<[^>]*>/gu, ""),
+      ([, content = ""]) => content.match(/(?<=^|>)[^<>]+/gu)?.join(""),
     ),
   };
 }
