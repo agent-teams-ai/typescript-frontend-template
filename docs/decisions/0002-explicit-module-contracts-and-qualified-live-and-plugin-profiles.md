@@ -1,12 +1,16 @@
 ---
 id: ADR-0002
 type: adr
-status: accepted
+status: superseded
 owner: architecture
 summary: Adopt the pinned GM consumer standard, independently usable composition contracts, and bounded LMU and EF authoring profiles.
 ---
 
 # ADR-0002: Explicit module contracts and qualified live and plugin profiles
+
+Superseded by [ADR-0003](0003-frontend-stack-and-template-scope.md) on 2026-12-25. The
+packages, profiles and checks described here were removed from this template and stay
+in the backend template.
 
 ## Context
 
@@ -20,12 +24,12 @@ This decision extends ADR-0001’s optional composition and initial static profi
 Its portable semantic contract, Library profile and infrastructure ownership stay
 in effect. The existing owner requested and reviewed this bounded extension on
 12 December 2026; implementation and executed qualification are recorded in the
-[existing plan](../../IMPLEMENTATION_PLAN.md#complete-architecture-and-executable-profiles--12-december-2026).
+[existing plan](https://github.com/agent-teams-ai/typescript-frontend-template/blob/4a47934/IMPLEMENTATION_PLAN.md#complete-architecture-and-executable-profiles--12-december-2026).
 
 ## Decision
 
 Adopt the exact Consumer Module Standard recorded in
-[the local profile](../../architecture/consumer-module-standard.json), alongside
+[the local profile](https://github.com/agent-teams-ai/typescript-frontend-template/blob/4a47934/architecture/consumer-module-standard.json), alongside
 the existing immutable FMS v1.1 adoption. The profile binds the whole upstream
 document’s SHA-256, commit and accepting decision. The existing Foundation source
 inventory governs package/layer ownership; the native GM conformance kit checks
@@ -64,7 +68,7 @@ durable receipts and Host recovery remain with their actual owners.
 
 The ordinary live profile's exact public LMU selection is superseded by 0.4.0
 through the native catalog, frozen lock and
-[updated release provenance](../../tests/fixtures/live-module-updates-provenance.json).
+[updated release provenance](https://github.com/agent-teams-ai/typescript-frontend-template/blob/4a47934/tests/fixtures/live-module-updates-provenance.json).
 The preparation and authority contracts above remain the selected finite Node
 profile. The release adds an optional PostgreSQL Host with its own owner-defined
 runtime and recovery qualification; the starter does not install those peers or

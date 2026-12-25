@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
-import { contractSuite } from "@get-modular/conformance";
 import { createDocument } from "@starter/document";
-import { StoreCapability } from "@starter/document-gm-contracts";
+import type { DocumentStore } from "@starter/document-contracts";
 
 /** The memory adapter also serves as the owner's in-memory reference fake. */
 export { createMemoryDocumentStore as createDocumentStoreFake } from "@starter/document/memory";
 
-/** One semantic suite for the reference fake and every selected storage implementation. */
-export const documentStoreSuite = contractSuite(StoreCapability, {
+type StoreCase = (store: DocumentStore) => Promise<void>;
+
+/** One semantic suite for the reference fake and every storage. Each case gets an empty store. */
+export const documentStoreSuite: Readonly<Record<string, StoreCase>> = {
   "snapshots a mutable command before deferring work": async (store) => {
     const command = { title: "Accepted input", expectedRevision: 0 };
     const pending = store.renameIfRevision(command);
@@ -56,4 +57,4 @@ export const documentStoreSuite = contractSuite(StoreCapability, {
     assert.equal(snapshot.document.revision, 2);
     assert.ok(["Next A", "Next B"].includes(snapshot.document.title));
   },
-});
+};

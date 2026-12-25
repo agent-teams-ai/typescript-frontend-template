@@ -11,31 +11,20 @@ Before placing new code, read the [feature-to-library decision path](docs/owners
 and the [Document feature card](packages/document/src/features/document/README.md).
 Apply the original [library-first rule](https://github.com/agent-teams-ai/.github/blob/main/docs/engineering-quality-standard.md#library-first-design-and-deliberate-evolution),
 [FMS hierarchy and extraction rules](https://github.com/agent-teams-ai/.github/blob/main/docs/architecture/feature-module-standard/README.md)
-and [contract-first module/plugin authoring](https://github.com/agent-teams-ai/.github/blob/main/docs/engineering-quality-standard.md#contract-first-module-and-plugin-authoring).
+and [contract-first authoring](https://github.com/agent-teams-ai/.github/blob/main/docs/engineering-quality-standard.md#contract-first-module-and-plugin-authoring).
 Use [the concrete growth recipe](docs/owners/starter.md#add-a-second-feature-and-extract-a-library)
 to update actual ownership, public exports, dependency facts and installed consumers.
 
-**Live-update-first:** read the
-[owned rule and executable examples](https://github.com/agent-teams-ai/.github/blob/main/docs/engineering-quality-standard.md#live-update-first-start-here)
-before applicable module work. Select the [actual execution profile](docs/owners/starter.md#choose-the-work-and-profile)
-before implementing its adapter. Use the existing Host and LMU operation for a
-qualified live seam; keep canonical state, grants and pending operations with
-their existing owners. Record a temporary static/restart fallback, its owner,
-reason and missing qualification in the current plan or ADR. A pure helper
-remains an ordinary import.
-
-Get Modular owns composition; Extension Foundation owns artifact/contribution
-mechanisms; LMU owns the selected update operation. The Host supplies authority,
-readiness, state and resource ownership. Follow the
-[owner boundaries and authoring path](docs/owners/starter.md#build-the-next-capability)
-instead of adding another resolver, registry, updater, grant store or queue.
+The stack and the scope of this template are decided in
+[ADR-0003](docs/decisions/0003-frontend-stack-and-template-scope.md). Module composition,
+live updates and plugins are not part of it: do not add them back, use the backend
+template as their example. The same decision records the restart fallback to the
+[live-update-first rule](https://github.com/agent-teams-ai/.github/blob/main/docs/engineering-quality-standard.md#live-update-first-start-here).
 
 Use narrow owner-defined contracts. Domain/application code and contract packages
-for portable semantics must not import MikroORM, database drivers, Node, UI,
-transport or GM machinery. GM descriptors belong to the separate GM contract
-package. Follow the exact [FMS](architecture/feature-module-standard.json) and
-[CMS](architecture/consumer-module-standard.json) adoption profiles; current
-upstream guidance does not change their accepted pins.
+for portable semantics must not import MikroORM, database drivers, Node, UI or
+transport. Follow the exact [FMS](architecture/feature-module-standard.json)
+adoption profile; current upstream guidance does not change its accepted pin.
 Use MikroORM inside the selected PostgreSQL adapter when that profile is added;
 keep entities, EntityManager and ORM transaction handles inside that adapter.
 Do not introduce a generic ORM facade or shared business repository hierarchy.
@@ -52,22 +41,16 @@ and the selected Library profile for the packed example.
 
 Before using an upstream example or changing a dependency, inspect the current
 owner source and relevant executed evidence through the [maintenance route](BOOTSTRAP.md#maintaining-the-template).
-Manifests, the catalog and native locks own versions. Keep private qualification
-archives and isolated author-tool cohorts within their declared profiles.
+Manifests, the catalog and native locks own versions.
 
 While editing run `pnpm check:changed`; before handoff run `pnpm check:fast`;
-before delivery run the complete `pnpm check`. For changes to plugin examples,
-contracts, kit/provenance, integration guidance or the plugin execution path,
-also run the separate `pnpm test:plugin-author` with the kit's exact Node/pnpm
-profile. The ordinary check does not execute it. Consult the current
-[EF cohort adoption plan](IMPLEMENTATION_PLAN.md#current-ef-multi-plugin-adoption--13-december-2026)
-before selecting new plugin features. Do not infer success from a
+before delivery run the complete `pnpm check`. Do not infer success from a
 preview, skipped check, template copy or package installation. Read the maintained
 upgrade route before changing exact pins, policies or qualification evidence.
 
 For frontend work, use [the implementation plan](IMPLEMENTATION_PLAN.md).
-Keep each component in its own directory. Use the application contract from
-the route, inject the platform adapter explicitly, and keep Electron, native
+Keep each component in its own directory. Use the application contract that
+the root layout injects, choose the platform adapter only there, and keep Electron, native
 bridges and product authority out of portable features. Edit token sources
 and regenerate with `pnpm tokens:build`. Run `pnpm frontend:check`, then
 `pnpm web:single` and `pnpm test:web` after UI changes. Use TypeScript for

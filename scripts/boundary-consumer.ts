@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { copyConsumer } from "./copy-consumer.ts";
+import { checkCommands } from "./check-commands.ts";
 import { repositoryRoot, runNode } from "./command.ts";
 import { readObject } from "./artifacts.ts";
 
@@ -39,54 +40,6 @@ function ruleIds(value: unknown): readonly string[] {
     }
   }
   return rules;
-}
-
-/** A new declared composition root must use the same native CMS check. */
-async function qualifyAdditionalComposition(
-  root: string,
-  command: readonly string[],
-): Promise<void> {
-  const path = "packages/document-gm/src/composition/secondary.root.ts";
-  const fmsPath = join(root, "architecture/feature-module-standard.json");
-  const original = await readFile(fmsPath, "utf8");
-  const fms = await readObject(fmsPath);
-  assert.ok(Array.isArray(fms.modules));
-  const modules: readonly unknown[] = fms.modules;
-  const extended = modules.map((module) => {
-    assert.ok(typeof module === "object" && module !== null && "id" in module);
-    if (module.id !== "document-gm") {
-      return module;
-    }
-    assert.ok("moduleComposition" in module && Array.isArray(module.moduleComposition));
-    const composition: readonly unknown[] = module.moduleComposition;
-    return { ...module, moduleComposition: [...composition, path] };
-  });
-  const reference = await readFile(
-    join(root, "packages/document-gm/src/composition/document.root.ts"),
-    "utf8",
-  );
-  const secondary = reference.replace("starter/node", "starter/node-secondary");
-  await writeFile(join(root, path), secondary, { flag: "wx" });
-  await writeFile(fmsPath, JSON.stringify({ ...fms, modules: extended }));
-  try {
-    await runNode(command, root);
-    process.stdout.write("CMS: additional declared native composition root PASS\n");
-    const outside = extended.map((module) => {
-      if (module.id !== "document-gm") {
-        return module;
-      }
-      assert.ok("moduleComposition" in module && Array.isArray(module.moduleComposition));
-      const composition: readonly unknown[] = module.moduleComposition;
-      return { ...module, moduleComposition: [...composition, "scripts/command.ts"] };
-    });
-    await writeFile(fmsPath, JSON.stringify({ ...fms, modules: outside }));
-    const refused = await runNode(command, root, [1]);
-    assert.match(refused.stderr, /cms\.composition\.outside-owner/u);
-    process.stdout.write("CMS: outside-owner composition mapping rejected\n");
-  } finally {
-    await writeFile(fmsPath, original);
-    await rm(join(root, path));
-  }
 }
 
 const root = await mkdtemp(join(tmpdir(), "starter-boundaries-"));
@@ -168,74 +121,26 @@ try {
   );
   await rm(join(root, "packages/unclassified"), { recursive: true });
   await runNode(command, root);
-  const cmsPath = join(root, "architecture/consumer-module-standard.json");
-  const cms = await readObject(cmsPath);
-  const cmsCommand = [join(repositoryRoot, "scripts/check-cms.ts"), "--consumer", root];
-  await runNode(cmsCommand, root);
-  const rejectCmsFile = async (path: string, candidate: string, diagnostic: string) => {
-    const original = await readFile(path, "utf8");
-    await writeFile(path, candidate);
-    try {
-      const result = await runNode(cmsCommand, root, [1]);
-      assert.ok(result.stderr.includes(diagnostic), result.stderr);
-      process.stdout.write(`CMS: ${diagnostic} rejected\n`);
-    } finally {
-      await writeFile(path, original);
-    }
-  };
-  const rejectCms = (candidate: Record<string, unknown>, diagnostic: string) =>
-    rejectCmsFile(cmsPath, JSON.stringify(candidate), diagnostic);
-  await rejectCms({ ...cms, standard: {} }, "cms.pin.drift");
-  await rejectCms({ ...cms, roots: ["packages/not-a-gm-boundary/src"] }, "cms.boundary.mismatch");
-  await rejectCms({ ...cms, exceptions: [{ paths: ["**"] }] }, "cms.exception.unsupported");
-  await rejectCms({ ...cms, staticComposition: {} }, "cms.mapping.incomplete");
-  assert.ok(Array.isArray(cms.testMapping));
-  await rejectCms(
-    { ...cms, testMapping: cms.testMapping.filter((path) => path !== "tests/consumers/live.ts") },
-    "cms.tests.incomplete",
-  );
-  const modulePath = join(root, "packages/document/package.json");
-  const module = await readObject(modulePath);
-  await rejectCmsFile(
-    modulePath,
-    JSON.stringify({ ...module, peerDependencies: { "@get-modular/assembly": "0.8.0" } }),
-    "cms.boundary.mismatch",
-  );
-  const retainedPath = join(root, "architecture/standards/get-modular-common-assembly.md");
-  await rejectCmsFile(
-    retainedPath,
-    `${await readFile(retainedPath, "utf8")}\n`,
-    "cms.retained.digest",
-  );
-  const packagePath = join(root, "package.json");
-  const packageManifest = await readObject(packagePath);
-  assert.ok(typeof packageManifest.scripts === "object" && packageManifest.scripts !== null);
-  const scripts: Record<string, unknown> = { ...packageManifest.scripts };
-  await rejectCmsFile(
-    packagePath,
-    JSON.stringify({ ...packageManifest, scripts: { ...scripts, test: "echo pass" } }),
-    "cms.command.changed",
-  );
+  const manifestPath = join(root, "package.json");
+  const manifest = await readObject(manifestPath);
+  assert.ok(typeof manifest.scripts === "object" && manifest.scripts !== null);
+  const scripts: Record<string, unknown> = { ...manifest.scripts };
   assert.ok(typeof scripts.check === "string");
-  const unchecked = scripts.check
-    .split(" && ")
-    .filter((chainCommand) => chainCommand !== "pnpm test:boundaries")
-    .join(" && ");
-  await rejectCmsFile(
-    packagePath,
-    JSON.stringify({ ...packageManifest, scripts: { ...scripts, check: unchecked } }),
-    "cms.chain.incomplete",
+  await checkCommands(root);
+  const rejectScripts = async (changes: Record<string, unknown>, message: RegExp) => {
+    await writeFile(
+      manifestPath,
+      JSON.stringify({ ...manifest, scripts: { ...scripts, ...changes } }),
+    );
+    await assert.rejects(checkCommands(root), message);
+    process.stdout.write(`package.json: ${message.source} rejected\n`);
+  };
+  await rejectScripts({ test: "echo pass" }, /changed its command/u);
+  await rejectScripts(
+    { check: scripts.check.replace(" && pnpm test:boundaries", "") },
+    /must run pnpm test:boundaries/u,
   );
-  await rejectCmsFile(
-    packagePath,
-    JSON.stringify({
-      ...packageManifest,
-      scripts: { ...scripts, check: `${scripts.check} && false || true` },
-    }),
-    "cms.chain.invalid",
-  );
-  await qualifyAdditionalComposition(root, cmsCommand);
-  await runNode(cmsCommand, root);
+  await rejectScripts({ check: `${scripts.check} && false || true` }, /only pnpm scripts/u);
 } finally {
   await rm(root, { recursive: true, force: true });
 }

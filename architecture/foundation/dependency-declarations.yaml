@@ -8,8 +8,6 @@ policies:
   internalDependencies: workspace-protocol
   reservedScopes: ["@starter/"]
   developmentOnlyPackages:
-    - "@get-modular/conformance"
-    - "@ef-qualification/document-review-contract"
     - "@agent-teams/engineering-foundation"
     - "@agent-teams/feature-module-standard"
     - "@agent-teams/docs-protocol"

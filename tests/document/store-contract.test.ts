@@ -3,12 +3,9 @@ import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { declareModule } from "@get-modular/assembly";
-import { checkNamespaces, runContractSuite } from "@get-modular/conformance";
 import { createDocument } from "@starter/document";
 import { createFileDocumentStore } from "@starter/document/node";
 import type { DocumentStore } from "@starter/document-contracts";
-import { StoreCapability } from "@starter/document-gm-contracts";
 import { createDocumentStoreFake, documentStoreSuite } from "./store-contract.ts";
 
 const adapters: Readonly<Record<string, (path: string) => DocumentStore>> = {
@@ -17,30 +14,13 @@ const adapters: Readonly<Record<string, (path: string) => DocumentStore>> = {
 };
 
 for (const [name, createStore] of Object.entries(adapters)) {
-  const declaration = declareModule({
-    moduleId: "starter/document-store",
-    implementationId: `starter/document-store/${name}`,
-    owner: { authority: "starter", path: ["document-store"] },
-    provides: [StoreCapability.provide()],
-    slots: [],
-  });
-  checkNamespaces({ namespace: "starter", declarations: [declaration] });
-  runContractSuite(
-    documentStoreSuite,
-    {
-      name,
-      declaration,
-      create: async ({ resources }) => {
-        const root = await resources.setup({
-          name: "store-case-directory",
-          setup: () => mkdtemp(join(tmpdir(), "starter-store-contract-")),
-          cleanup: (directory) => rm(directory, { recursive: true, force: true }),
-        });
-        return createStore(join(root, "document.json"));
-      },
-    },
-    test,
-  );
+  for (const [behavior, verify] of Object.entries(documentStoreSuite)) {
+    await test(`${name}: ${behavior}`, async (context) => {
+      const root = await mkdtemp(join(tmpdir(), "starter-store-contract-"));
+      context.after(() => rm(root, { recursive: true, force: true }));
+      await verify(createStore(join(root, "document.json")));
+    });
+  }
 }
 
 await test("invalid input is rejected before the application calls storage", async () => {

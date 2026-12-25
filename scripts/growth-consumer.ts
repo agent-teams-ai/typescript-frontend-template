@@ -277,19 +277,6 @@ async function addArchitecture(root: string, features: readonly GrowthFeature[])
       ...features.map((f) => packageRoot(f.id) + "/dist"),
     ];
   });
-  await updateJson(root, "architecture/consumer-module-standard.json", (value) => {
-    value.contracts = [...items(value.contracts), ...features.map(apiPath)];
-    value.notAdopted = [
-      ...items(value.notAdopted),
-      {
-        paths: features.map((f) => sourceRoot(f.id)),
-        classification: "ordinary portable library and feature",
-        rationale: "The fixed semantic and text-format contracts need no dynamic assembly.",
-        owner: "architecture",
-        reviewTrigger: "independent replacement or cross-feature composition",
-      },
-    ];
-  });
 }
 
 async function addBuildScope(root: string, scope: string, features: readonly GrowthFeature[]) {
@@ -312,7 +299,7 @@ async function addBuildScope(root: string, scope: string, features: readonly Gro
     ];
   });
   await updateText(root, "toolchain.config.json", (bytes) => {
-    const anchor = '      "packages/document-gm/src",\n';
+    const anchor = '      "packages/document/src",\n';
     return replaceOnce(
       bytes,
       anchor,
@@ -370,16 +357,18 @@ async function addSourcePolicy(root: string, scope: string, features: readonly G
     assert.ok(parts.length === 2 && before !== undefined && tail !== undefined);
     const changed = replaceOnce(
       tail,
-      "document.host]",
-      "document.host, csv.format, document.export]",
+      "document.file]",
+      "document.file, csv.format, document.export]",
     );
     return (
       before +
       tests +
       replaceOnce(
         changed,
-        '"@get-modular/core", "@get-modular/resources"]',
-        '"@get-modular/core", "@get-modular/resources", ' +
+        '"' + scope + 'document-contracts"]',
+        '"' +
+          scope +
+          'document-contracts", ' +
           features.map((f) => JSON.stringify(scope + f.id)).join(", ") +
           "]",
       )

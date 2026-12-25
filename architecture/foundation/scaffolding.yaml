@@ -13,7 +13,7 @@ compositions:
       ref:
         id: foundation.node-typescript-library-boundary
         contractVersion: 1
-    targetRoles: [contracts, portable-feature, composition-adapter]
+    targetRoles: [contracts, portable-feature]
     authorityVerifiers:
       - id: foundation.markdown-yaml-owner
         contractVersion: 1

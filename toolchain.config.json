@@ -8,7 +8,6 @@
       "scripts/tokens/tsconfig.json",
       "tests/tsconfig.json",
       "tests/browser/tsconfig.json",
-      "examples/plugin-author/tsconfig.json",
       "apps/universal/tsconfig.json",
       "apps/universal/tests/tsconfig.json",
       "apps/desktop/tsconfig.json"
@@ -18,12 +17,9 @@
     "config": ".oxlintrc.type-aware.json",
     "paths": [
       "packages/document-contracts/src",
-      "packages/document-gm-contracts/src",
       "packages/document/src",
-      "packages/document-gm/src",
       "scripts",
       "tests",
-      "examples/plugin-author/src",
       "apps/universal/app",
       "apps/universal/src",
       "apps/universal/app.config.ts",
@@ -32,18 +28,10 @@
     ],
     "syntax": {
       "config": ".oxlintrc.json",
-      "paths": ["packages", "scripts", "tests", "examples/plugin-author/src", "apps"]
+      "paths": ["packages", "scripts", "tests", "apps"]
     }
   },
   "format": {
-    "paths": [
-      "packages",
-      "scripts",
-      "tests",
-      "toolchain.config.json",
-      "examples/plugin-author",
-      "apps",
-      "tokens"
-    ]
+    "paths": ["packages", "scripts", "tests", "toolchain.config.json", "apps", "tokens"]
   }
 }

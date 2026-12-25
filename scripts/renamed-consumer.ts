@@ -18,7 +18,7 @@ import { assertCopyPath, prepareConsumerCopy, prepareConsumerIdentity } from "./
 import { qualifyConsumerInstall, repositoryRoot, runGit, runNode, runPnpm } from "./command.ts";
 import { inspectManagedCopySource } from "./managed-copy-source.ts";
 
-/** The adopted CMS port-property rule must run in the independent copy. */
+/** The port-property lint rule must run in the independent copy. */
 async function qualifyPortSignatureLint(root: string): Promise<void> {
   const relativePath = "packages/document-contracts/src/features/document/application/api.ts";
   await assertCopyPath(root, relativePath);
@@ -30,7 +30,7 @@ async function qualifyPortSignatureLint(root: string): Promise<void> {
   try {
     const rejected = await runPnpm(["lint"], root, [1]);
     assert.match(`${rejected.stdout}\n${rejected.stderr}`, /method-signature-style/u);
-    process.stdout.write("CMS: unsafe method signature rejected by native lint\n");
+    process.stdout.write("Ports: unsafe method signature rejected by native lint\n");
   } finally {
     await writeFile(path, original);
   }
@@ -143,7 +143,7 @@ const rewritePaths = [
   "architecture/foundation/source-dependencies.yaml",
   "architecture/foundation/dependency-declarations.yaml",
 ];
-const rewriteRoots = ["packages", "apps", "tokens", "scripts", "tests", "examples"];
+const rewriteRoots = ["packages", "apps", "tokens", "scripts", "tests"];
 const topologyPath = "architecture/foundation/quality-source-topology.json";
 for (const path of [...rewritePaths, topologyPath]) {
   await assertCopyPath(repositoryRoot, path);
