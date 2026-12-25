@@ -2,12 +2,15 @@
   "name": "@starter/desktop",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "main": "dist/main.js",
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "tsc",
-    "test": "pnpm build && node --test dist/routes.test.js",
     "start": "electron ."
+  },
+  "dependencies": {
+    "@agent-teams/electron-shell": "catalog:"
   },
   "devDependencies": {
     "@types/node": "24.19.5",

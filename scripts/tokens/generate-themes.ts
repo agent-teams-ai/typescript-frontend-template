@@ -1,27 +1,19 @@
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { checkContrast, themeRoles, type Theme } from "@agent-teams/ui-theme";
+import { themeFromDtcg } from "@agent-teams/ui-theme/dtcg";
 import StyleDictionary from "style-dictionary";
+import type { DesignTokens } from "style-dictionary/types";
 
 const root = new URL("../../", import.meta.url);
 const manifest = "brands.json";
-const keys = [
-  "surface",
-  "panel",
-  "text",
-  "muted",
-  "accent",
-  "onAccent",
-  "border",
-  "focus",
-  "danger",
-] as const;
 interface Brand {
   readonly id: string;
   readonly label: string;
   readonly Light: string;
   readonly Dark: string;
 }
-const themes: Record<string, Record<string, string>> = {};
+const themes: Record<string, Theme> = {};
 
 async function readJson(name: string): Promise<unknown> {
   return JSON.parse(await readFile(new URL(`tokens/${name}`, root), "utf8"));
@@ -55,42 +47,6 @@ function parseBrands(value: unknown): readonly Brand[] {
   return brands;
 }
 
-function color(value: unknown, name: string): string {
-  if (typeof value !== "object" || value === null) {
-    throw new Error(`Unsupported color: ${name}`);
-  }
-  const v = value as { colorSpace?: unknown; components?: unknown; alpha?: unknown };
-  if (
-    v.colorSpace !== "srgb" ||
-    (v.alpha !== undefined && v.alpha !== 1) ||
-    !Array.isArray(v.components) ||
-    v.components.length !== 3 ||
-    !v.components.every(
-      (n: unknown) => typeof n === "number" && Number.isFinite(n) && n >= 0 && n <= 1,
-    )
-  ) {
-    throw new Error(`Unsupported color: ${name}`);
-  }
-  return (
-    "#" +
-    v.components
-      .map((n: number) =>
-        Math.round(n * 255)
-          .toString(16)
-          .padStart(2, "0"),
-      )
-      .join("")
-  );
-}
-
-function luminance(hex: string): number {
-  const channel = (i: number): number => {
-    const v = parseInt(hex.slice(i, i + 2), 16) / 255;
-    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
-}
-
 const brands = parseBrands(await readJson(manifest));
 const names = [...new Set(brands.flatMap(({ Light, Dark }) => [Light, Dark]))];
 const unlisted = (await readdir(new URL("tokens/", root))).filter(
@@ -101,49 +57,24 @@ if (unlisted.length > 0) {
 }
 
 for (const name of names) {
-  const tokens = (await readJson(`${name}.json`)) as Record<
-    string,
-    { $type: string; $value: unknown }
-  >;
+  const tokens = (await readJson(`${name}.json`)) as DesignTokens;
   const sd = new StyleDictionary({ tokens, platforms: { output: { transforms: [] } } });
-  const dictionary = await sd.getPlatformTokens("output");
-  const values: Record<string, string> = {};
-  for (const token of dictionary.allTokens) {
-    const key = token.path.join(".");
-    if (!keys.includes(key as (typeof keys)[number]) || token.$type !== "color" || key in values) {
-      throw new Error(`Unsupported token: ${name}.${key}`);
-    }
-    values[key] = color(token.$value, `${name}.${key}`);
+  const theme = themeFromDtcg((await sd.getPlatformTokens("output")).tokens);
+  const failures = checkContrast(theme).map(
+    ({ foreground, background, ratio, minimum }) =>
+      `${foreground}/${background} contrast ${ratio.toFixed(2)} < ${minimum}`,
+  );
+  if (failures.length > 0) {
+    throw new Error(`${name}: ${failures.join(", ")}`);
   }
-  if (Object.keys(values).length !== keys.length || keys.some((key) => !(key in values))) {
-    throw new Error(`Missing token in ${name}`);
-  }
-  for (const [foreground, background] of [
-    ["text", "surface"],
-    ["text", "panel"],
-    ["muted", "surface"],
-    ["muted", "panel"],
-    ["onAccent", "accent"],
-    ["danger", "panel"],
-  ] as const) {
-    const fg = values[foreground],
-      bg = values[background];
-    if (fg === undefined || bg === undefined) {
-      throw new Error(`Missing contrast color in ${name}`);
-    }
-    const a = luminance(fg),
-      b = luminance(bg);
-    const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-    if (ratio < 4.5) {
-      throw new Error(`${name}: ${foreground}/${background} contrast ${ratio.toFixed(2)} < 4.5`);
-    }
-  }
-  themes[name] = Object.fromEntries(keys.map((key) => [key, values[key] as string]));
+  themes[name] = theme;
 }
 
 const themeSource = names
   .map((name) => {
-    const colors = keys.map((key) => `    ${key}: ${JSON.stringify(themes[name]?.[key])},`);
+    const colors = themeRoles.map(
+      (role) => `    ${role}: ${JSON.stringify(themes[name]?.[role])},`,
+    );
     return `  ${name}: {\n${colors.join("\n")}\n  },`;
   })
   .join("\n");

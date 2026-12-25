@@ -4,13 +4,16 @@ packages:
   - fixtures/ef-document-review-contract
 catalogMode: strict
 catalog:
+  '@agent-teams/electron-shell': 0.1.0
+  '@agent-teams/ui-tamagui': 0.1.0
+  '@agent-teams/ui-theme': 0.1.0
   '@react-native/metro-config': 0.88.2
   '@expo/metro-runtime': 58.0.19
   '@tamagui/config': 3.3.3
-  'expo': 58.1.4
+  'expo': 58.1.5
   'expo-constants': 58.0.16
-  'expo-linking': 58.0.17
-  'expo-router': 58.1.1
+  'expo-linking': 58.0.18
+  'expo-router': 58.1.2
   'expo-server': 58.1.2
   'expo-status-bar': 58.0.6
   'expo-system-ui': 58.0.7
@@ -30,12 +33,17 @@ catalog:
 allowBuilds:
   'bun@1.4.3': false
 overrides:
+  # Checked archives of the first UI release, see vendor/ui-foundation/provenance.json. Once
+  # both packages are on npm, remove these two lines and the directory.
+  '@agent-teams/ui-tamagui': file:vendor/ui-foundation/agent-teams-ui-tamagui-0.1.0.tgz
+  '@agent-teams/ui-theme': file:vendor/ui-foundation/agent-teams-ui-theme-0.1.0.tgz
   # minimatch 10 is affected by GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4 and has no
   # patched release. Remove this once @expo/fingerprint depends on minimatch 11.
   '@expo/fingerprint>minimatch': 11.0.21
 strictPeerDependencies: true
 autoInstallPeers: true
 minimumReleaseAgeExclude:
+  - '@agent-teams/electron-shell@0.1.0'
   - '@agent-teams/engineering-foundation@4.3.3'
   - '@agent-teams/feature-module-standard@0.4.16'
   - live-module-updates@0.4.0

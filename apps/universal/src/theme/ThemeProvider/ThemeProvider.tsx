@@ -1,3 +1,4 @@
+import { installThemeStyles } from "@agent-teams/ui-tamagui/styles";
 import { StatusBar } from "expo-status-bar";
 import { createContext, useContext, useMemo, useRef, useState, type ReactNode } from "react";
 import { TamaguiProvider } from "tamagui";
@@ -11,7 +12,6 @@ import {
   type ThemeChoice,
 } from "./themeChoices";
 import { readRequestChoice, rememberChoice, RequestChoice } from "./themeRequest";
-import { installThemeStyles } from "./themeStyles";
 import { useSystemScheme } from "./useSystemScheme";
 
 const stylesInstalled = installThemeStyles(() => config.getCSS());

@@ -1,6 +1,6 @@
+import { Button } from "@agent-teams/ui-tamagui";
 import type { Metadata } from "expo-router/server";
 import { useRouter } from "expo-router";
-import { Button } from "tamagui";
 import { LargeText } from "../src/components/LargeText/LargeText";
 import { Screen } from "../src/components/Screen/Screen";
 import { ThemeControls } from "../src/components/ThemeControls/ThemeControls";
@@ -17,6 +17,8 @@ export default function Appearance() {
       </LargeText>
       <ThemeControls />
       <Button
+        size="lg"
+        label="Back to document"
         onPress={() => {
           if (router.canGoBack()) {
             router.back();
@@ -24,9 +26,7 @@ export default function Appearance() {
             router.replace("/");
           }
         }}
-      >
-        Back to document
-      </Button>
+      />
     </Screen>
   );
 }

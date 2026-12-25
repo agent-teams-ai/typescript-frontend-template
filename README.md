@@ -19,7 +19,7 @@ The editor uses an in-memory store for one application session. A full reload or
 
 | Goal | Command | Result to inspect |
 | --- | --- | --- |
-| Change the palette | `pnpm tokens:build` and `pnpm tokens:check` | [DTCG color sources](tokens) generate a typed [theme map](apps/universal/src/theme/tokens.ts) through Style Dictionary. Six foreground/background pairs per palette must pass 4.5. |
+| Change the palette | `pnpm tokens:build` and `pnpm tokens:check` | [DTCG color sources](tokens) generate a typed [theme map](apps/universal/src/theme/tokens.ts) through Style Dictionary. The generator uses the roles, color conversion and ten contrast pairs of [`@agent-teams/ui-theme`](https://github.com/agent-teams-ai/ui-foundation/blob/main/packages/theme/README.md): 4.5 for text, 3 for the focus indicator. |
 | Add a brand | Add two palettes and one entry in [brands.json](tokens/brands.json), then `pnpm tokens:build` | The first entry is the default. No screen or component changes. The generator refuses duplicate brands, missing colors and palettes that no brand uses. |
 | Single page app | `pnpm web:single` | Local assets under `apps/universal/dist/single`. Configure document fallback on a web server. |
 | Static site | `pnpm web:static`, then `pnpm test:web:static` | HTML per generated route under `dist/static`. The test serves plain files, with a real 404 instead of an index fallback, and checks hydration. |
@@ -31,6 +31,8 @@ The editor uses an in-memory store for one application session. A full reload or
 | Complete source and consumer checks | `pnpm check` | Includes the original library and module scenarios plus frontend checks. Run browser and plugin qualifications separately. |
 
 All hosts share the [application contract](packages/document-contracts/src/features/document/application/api.ts). [The route](apps/universal/app/index.tsx) injects the memory adapter into the editor. Add each new component in a dedicated folder. Keep native and web variants together with their public props and tests. Change the renderer without moving persistence, authorization or network state into the presentation layer.
+
+Use `TextField`, `Dialog` and `Button` of [`@agent-teams/ui-tamagui`](https://github.com/agent-teams-ai/ui-foundation/blob/main/packages/ui-tamagui/README.md) before writing a control, and Tamagui directly for layout and text. The desktop host uses [`@agent-teams/electron-shell`](https://github.com/agent-teams-ai/ui-foundation/blob/main/packages/electron-shell/README.md). See [shared UI packages](BOOTSTRAP.md#shared-ui-packages) for their source and updates.
 
 
 ## A small feature with independent consumers

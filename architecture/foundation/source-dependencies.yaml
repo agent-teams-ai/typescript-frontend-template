@@ -81,7 +81,7 @@ boundaries:
     entrypoints: [scripts/command.ts, scripts/copy-consumer.ts, scripts/plugin-author.ts, scripts/feature-profile.ts, scripts/clean.ts, scripts/artifacts.ts, scripts/growth-consumer.ts, scripts/tokens/generate-themes.ts, scripts/desktop/package-desktop.ts, scripts/desktop/packaged-app.ts]
     allow:
       boundaries: []
-      packages: ["@agent-teams/docs-protocol", "@agent-teams/docs-protocol-agent-teams", "@agent-teams/engineering-foundation", "@agent-teams/feature-module-standard", "@get-modular/conformance", "@electron/packager", node-or-bun, style-dictionary]
+      packages: ["@agent-teams/docs-protocol", "@agent-teams/docs-protocol-agent-teams", "@agent-teams/engineering-foundation", "@agent-teams/feature-module-standard", "@agent-teams/ui-theme", "@get-modular/conformance", "@electron/packager", node-or-bun, style-dictionary]
       builtins: [node:assert/strict, node:crypto, node:fs/promises, node:os, node:path, node:url, node:util]
       runtimeReferences: []
   - id: repository.tests
@@ -110,16 +110,16 @@ boundaries:
     allow: {boundaries: [], packages: [], builtins: [], runtimeReferences: []}
   - id: universal.ui
     roots: [apps/universal/app, apps/universal/src, apps/universal/tamagui-config.ts]
-    entrypoints: [apps/universal/app/_layout.tsx, apps/universal/app/index.tsx, apps/universal/app/appearance.tsx, apps/universal/tamagui-config.ts, apps/universal/src/components/DocumentEditorState/editorModel.ts, apps/universal/src/components/DocumentEditorState/useDocumentEditor.ts, apps/universal/src/components/SubmitInput/SubmitInput.web.tsx, apps/universal/src/components/SubmitInput/isSubmitKey.ts, apps/universal/src/theme/ThemeProvider/themeChoices.ts, apps/universal/src/theme/ThemeProvider/themeCookie.ts, apps/universal/src/theme/ThemeProvider/themeRequest.web.tsx, apps/universal/src/theme/ThemeProvider/themeStyles.web.ts]
+    entrypoints: [apps/universal/app/_layout.tsx, apps/universal/app/index.tsx, apps/universal/app/appearance.tsx, apps/universal/tamagui-config.ts, apps/universal/src/components/DocumentEditorState/editorModel.ts, apps/universal/src/components/DocumentEditorState/useDocumentEditor.ts, apps/universal/src/theme/ThemeProvider/themeChoices.ts, apps/universal/src/theme/ThemeProvider/themeCookie.ts, apps/universal/src/theme/ThemeProvider/themeRequest.web.tsx]
     allow:
       boundaries: [document.ports, document.composition, document.memory]
-      packages: ["@starter/document", "@starter/document-contracts", "@tamagui/config", expo-router, expo-server, expo-status-bar, react, react-native, react-native-safe-area-context, tamagui]
+      packages: ["@agent-teams/ui-tamagui", "@starter/document", "@starter/document-contracts", expo-router, expo-server, expo-status-bar, react, react-native, react-native-safe-area-context, tamagui]
       builtins: []
       runtimeReferences: []
   - id: universal.tests
     dependencyMode: development
     roots: [apps/universal/tests]
-    entrypoints: [apps/universal/tests/document-switch.test.ts, apps/universal/tests/editor-state.test.ts, apps/universal/tests/submit-key.test.ts, apps/universal/tests/theme-choice.test.ts, apps/universal/tests/theme-cookie.test.ts]
+    entrypoints: [apps/universal/tests/document-switch.test.ts, apps/universal/tests/editor-state.test.ts, apps/universal/tests/theme-choice.test.ts, apps/universal/tests/theme-cookie.test.ts]
     allow:
       boundaries: [universal.ui, document.ports, document.composition, document.memory]
       packages: ["@starter/document", "@starter/document-contracts", jsdom, react, react-dom]
@@ -136,19 +136,10 @@ boundaries:
       runtimeReferences: []
   - id: desktop.main
     dependencyMode: development
-    roots: [apps/desktop/src/main.ts, apps/desktop/src/policy.ts, apps/desktop/src/routes.ts]
-    entrypoints: [apps/desktop/src/main.ts, apps/desktop/src/routes.ts]
+    roots: [apps/desktop/src/main.ts]
+    entrypoints: [apps/desktop/src/main.ts]
     allow:
       boundaries: []
-      packages: [electron]
-      builtins: [node:crypto, node:fs/promises, node:path]
-      runtimeReferences: []
-  - id: desktop.tests
-    dependencyMode: development
-    roots: [apps/desktop/src/routes.test.ts]
-    entrypoints: [apps/desktop/src/routes.test.ts]
-    allow:
-      boundaries: [desktop.main]
-      packages: []
-      builtins: [node:assert/strict, node:test]
+      packages: ["@agent-teams/electron-shell", electron]
+      builtins: [node:path]
       runtimeReferences: []

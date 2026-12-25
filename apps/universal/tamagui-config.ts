@@ -1,28 +1,8 @@
-import { createV6Config } from "@tamagui/config/v6";
+import { createUiConfig } from "@agent-teams/ui-tamagui/config";
 import { createTamagui } from "tamagui";
 import { themes } from "./src/theme/tokens";
 
-type ThemeName = keyof typeof themes;
-type Palette = (typeof themes)[ThemeName];
-
-/** Tamagui's own component styles read these names. Product screens use the semantic roles. */
-const withComponentRoles = (palette: Palette) => ({
-  ...palette,
-  background: palette.panel,
-  "background-hover": palette.surface,
-  "background-press": palette.surface,
-  color: palette.text,
-  "border-color": palette.border,
-  "border-color-hover": palette.muted,
-  "border-color-focus": palette.focus,
-  "outline-color": palette.focus,
-});
-
-const base = createV6Config({
-  themes: Object.fromEntries(
-    Object.entries(themes).map(([name, palette]) => [name, withComponentRoles(palette)]),
-  ) as Record<ThemeName, ReturnType<typeof withComponentRoles>>,
-});
+const base = createUiConfig({ themes });
 const { addThemeClassName: _documentClass, ...settings } = base.settings;
 
 export const config = createTamagui({

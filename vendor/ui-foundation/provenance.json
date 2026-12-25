@@ -1,0 +1,24 @@
+{
+  "owner": "agent-teams-ai/ui-foundation",
+  "source": "885c20a767fd1acc521b6e471f0ed200070a790c",
+  "workflow": ".github/workflows/ui-tamagui.yml",
+  "run": 51785861545,
+  "artifact": 17848278159,
+  "artifactName": "npm-packages",
+  "artifactZipSha256": "8bfeac71b735552a389fc09769332658d82b7ce12ac4396a14808cf470de0aac",
+  "packages": [
+    {
+      "name": "@agent-teams/ui-tamagui",
+      "version": "0.1.0",
+      "archive": "agent-teams-ui-tamagui-0.1.0.tgz",
+      "sha256": "3fff0a9e8cc43036b7584945e4fb770bf4b912f06baaf5388189c8272b02400a"
+    },
+    {
+      "name": "@agent-teams/ui-theme",
+      "version": "0.1.0",
+      "archive": "agent-teams-ui-theme-0.1.0.tgz",
+      "sha256": "f3b6bda3bec2e3bebd0a7d4097d2434e047f68c28bea0bbc9fcf91df1215c4f8"
+    }
+  ],
+  "reason": "Unpublished bytes of the first UI release. The frozen lock binds the same archives by SHA-512. Replace them with the npm versions once both packages are published."
+}
