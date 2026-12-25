@@ -8,6 +8,7 @@ export const desktopRoot = fileURLToPath(new URL("../../apps/desktop/", import.m
 
 export interface DesktopManifest {
   readonly productName: string;
+  readonly dependencies: Readonly<Record<string, string>>;
   readonly devDependencies: { readonly electron: string };
 }
 

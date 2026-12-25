@@ -12,6 +12,8 @@
     "export:server": "cross-env EXPO_WEB_OUTPUT=server expo export --platform web --output-dir dist/server --max-workers 2"
   },
   "dependencies": {
+    "@agent-teams/ui-tamagui": "catalog:",
+    "@agent-teams/ui-theme": "catalog:",
     "@expo/metro-runtime": "catalog:",
     "@starter/document": "workspace:*",
     "@starter/document-contracts": "workspace:*",

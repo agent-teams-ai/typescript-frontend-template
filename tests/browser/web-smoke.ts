@@ -37,7 +37,7 @@ async function submitWithEnter({ page, engine }: SmokeContext): Promise<void> {
   await revision.filter({ hasText: "Revision 3" }).waitFor();
   await page.keyboard.press("Enter");
   assert.match(await revision.innerText(), /Revision 3/, "unchanged Enter must not save");
-  assert.equal(await page.getByTestId("save-error").count(), 0, "repeated Enter must not conflict");
+  assert.equal(await page.getByRole("alert").count(), 0, "repeated Enter must not conflict");
   assert.equal(
     await title.evaluate((element) => element === document.activeElement),
     true,
@@ -73,7 +73,13 @@ await runBrowserSmoke(
     await submitWithEnter(context);
     await title.fill("");
     await save.click();
-    await page.getByTestId("save-error").waitFor();
+    await page.getByRole("alert").filter({ hasText: "Enter a valid document title." }).waitFor();
+    assert.equal(await title.getAttribute("aria-invalid"), "true");
+    assert.equal(
+      await title.evaluate((element) => element === document.activeElement),
+      true,
+      "a refused title gets focus back",
+    );
     const forest = page.getByRole("button", { name: "Forest" });
     const dark = page.getByRole("button", { name: "Dark" });
     const colorBefore = await preview.evaluate((e) => getComputedStyle(e).color);

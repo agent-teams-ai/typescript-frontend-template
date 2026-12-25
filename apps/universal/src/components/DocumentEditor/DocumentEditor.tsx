@@ -1,10 +1,11 @@
+import { Button, TextField, type TextFieldHandle } from "@agent-teams/ui-tamagui";
 import { Link } from "expo-router";
-import { Button, Text, XStack, YStack } from "tamagui";
+import { useEffect, useRef } from "react";
+import { isWeb, Text, XStack, YStack } from "tamagui";
 import { LargeText } from "../LargeText/LargeText";
 import { Screen } from "../Screen/Screen";
 import { WorkspaceHeader } from "../WorkspaceHeader/WorkspaceHeader";
 import { ThemeControls } from "../ThemeControls/ThemeControls";
-import { SubmitInput } from "../SubmitInput/SubmitInput";
 import { DocumentRecovery } from "../DocumentRecovery/DocumentRecovery";
 import { useDocumentSession } from "../DocumentSession/DocumentSession";
 
@@ -12,6 +13,17 @@ export function DocumentEditor() {
   const { title, setTitle, saved, error, phase, save } = useDocumentSession();
   const saving = phase === "saving";
   const editable = phase === "ready";
+  const invalidTitle = editable ? error : "";
+  const titleField = useRef<TextFieldHandle>(null);
+  useEffect(() => {
+    // In native the keyboard would open over the message below the field.
+    if (isWeb && invalidTitle) {
+      titleField.current?.focus();
+    }
+  }, [invalidTitle]);
+  const submit = () => {
+    void save();
+  };
   return (
     <Screen gap={40}>
       <WorkspaceHeader />
@@ -35,54 +47,33 @@ export function DocumentEditor() {
               Edit the title and save your changes.
             </Text>
           </YStack>
-          <YStack gap={8}>
-            <Text color="text" fontWeight="700">
-              Document title
-            </Text>
-            <SubmitInput
-              testID="document-title"
-              disabled={!editable && !saving}
-              readOnly={saving}
-              aria-label="Document title"
-              aria-invalid={!!error && phase === "ready"}
-              aria-describedby={error && phase === "ready" ? "document-error" : undefined}
-              value={title}
-              onChangeText={(value) => {
-                if (editable) {
-                  setTitle(value);
-                }
-              }}
-              onSubmit={() => {
-                void save();
-              }}
-              placeholder="e.g. A fresh perspective"
-              placeholderTextColor="muted"
-              backgroundColor="surface"
-              color="text"
-              borderColor="border"
-            />
-          </YStack>
-          {!!error && (
-            <Text
-              nativeID="document-error"
-              testID="save-error"
-              accessibilityRole="alert"
-              color="danger"
-            >
+          <TextField
+            ref={titleField}
+            testID="document-title"
+            size="lg"
+            label="Document title"
+            value={title}
+            onChange={setTitle}
+            onSubmit={submit}
+            error={invalidTitle}
+            readOnly={saving}
+            disabled={!editable && !saving}
+            placeholder="e.g. A fresh perspective"
+          />
+          {!!error && !editable && (
+            <Text testID="document-problem" accessibilityRole="alert" color="danger">
               {error}
             </Text>
           )}
           <Button
             testID="save-document"
-            disabled={!editable || title.trim() === saved?.title}
-            opacity={!editable || title.trim() === saved?.title ? 0.55 : 1}
-            onPress={save}
-            backgroundColor="accent hover:accent press:accent"
-            color="onAccent"
-            fontWeight="700"
-          >
-            {saving ? "Saving…" : "Save document"}
-          </Button>
+            size="lg"
+            tone="primary"
+            label="Save document"
+            pending={saving}
+            disabled={(!editable && !saving) || title.trim() === saved?.title}
+            onPress={submit}
+          />
           <DocumentRecovery />
           <Text color="muted" fontSize={12}>
             Changes are stored only for this session and are lost on restart.

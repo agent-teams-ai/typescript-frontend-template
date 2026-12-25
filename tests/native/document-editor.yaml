@@ -1,5 +1,6 @@
 # One session on a real iOS or Android runtime. Open the application on its first screen, then run Maestro:
-#   maestro --device <id> test -e APP_ID=<application id> -e OUTPUT=<directory> tests/native/document-editor.yaml
+#   maestro --device <id> test --test-output-dir <directory> -e APP_ID=<application id> -e OUTPUT=screenshots tests/native/document-editor.yaml
+# Current Maestro versions refuse screenshots outside the output directory, so OUTPUT is a name inside it.
 # Simulators can drop keystrokes, so every typed text is checked and typed again if needed.
 appId: ${APP_ID}
 name: Document editor session

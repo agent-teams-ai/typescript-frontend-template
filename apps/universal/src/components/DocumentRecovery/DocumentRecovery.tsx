@@ -1,4 +1,5 @@
-import { Button, Text, YStack } from "tamagui";
+import { Button } from "@agent-teams/ui-tamagui";
+import { Text, YStack } from "tamagui";
 import { useDocumentSession } from "../DocumentSession/DocumentSession";
 
 export function DocumentRecovery() {
@@ -9,23 +10,23 @@ export function DocumentRecovery() {
   if (phase === "read-error") {
     return (
       <Button
+        size="lg"
+        label="Retry loading"
         onPress={() => {
           void retry();
         }}
-      >
-        Retry loading
-      </Button>
+      />
     );
   }
   if (phase === "conflict" || phase === "unknown") {
     return (
       <Button
+        size="lg"
+        label="Review latest version"
         onPress={() => {
           void review();
         }}
-      >
-        Review latest version
-      </Button>
+      />
     );
   }
   if (phase === "reviewing") {
@@ -37,8 +38,8 @@ export function DocumentRecovery() {
         <Text testID="latest-document">
           Latest: {latest?.title ?? "No document"} (revision {latest?.revision ?? 0})
         </Text>
-        <Button onPress={useLatest}>Use latest</Button>
-        <Button onPress={keepEditing}>Keep editing my draft</Button>
+        <Button size="lg" label="Use latest" onPress={useLatest} />
+        <Button size="lg" label="Keep editing my draft" onPress={keepEditing} />
       </YStack>
     );
   }
