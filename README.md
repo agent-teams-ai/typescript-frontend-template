@@ -19,7 +19,7 @@ The editor uses an in-memory store for one application session. A full reload or
 
 | Goal | Command | Result to inspect |
 | --- | --- | --- |
-| Change the palette | `pnpm tokens:build` and `pnpm tokens:check` | [DTCG color sources](tokens) generate a typed [theme map](apps/universal/src/theme/tokens.ts) through Style Dictionary. The generator uses the roles, color conversion and ten contrast pairs of [`@agent-teams/ui-theme`](https://github.com/agent-teams-ai/ui-foundation/blob/main/packages/theme/README.md): 4.5 for text, 3 for the focus indicator. |
+| Change the palette | `pnpm tokens:build` and `pnpm tokens:check` | [DTCG color sources](tokens) generate a typed [theme map](apps/universal/src/theme/tokens.ts) through Style Dictionary. The generator uses the roles, color conversion and contrast pairs of [`@agent-teams/ui-theme`](https://github.com/agent-teams-ai/ui-foundation/blob/main/packages/theme/README.md): 4.5 for text, 3 for the focus indicator and the outline of a field. |
 | Add a brand | Add two palettes and one entry in [brands.json](tokens/brands.json), then `pnpm tokens:build` | The first entry is the default. No screen or component changes. The generator refuses duplicate brands, missing colors and palettes that no brand uses. |
 | Single page app | `pnpm web:single` | Local assets under `apps/universal/dist/single`. Configure document fallback on a web server. |
 | Static site | `pnpm web:static`, then `pnpm test:web:static` | HTML per generated route under `dist/static`. The test serves plain files, with a real 404 instead of an index fallback, and checks hydration. |

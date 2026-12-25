@@ -1,7 +1,8 @@
 import { Button, TextField, type TextFieldHandle } from "@agent-teams/ui-tamagui";
 import { Link } from "expo-router";
 import { useEffect, useRef } from "react";
-import { isWeb, Text, XStack, YStack } from "tamagui";
+import { Platform } from "react-native";
+import { Text, XStack, YStack } from "tamagui";
 import { LargeText } from "../LargeText/LargeText";
 import { Screen } from "../Screen/Screen";
 import { WorkspaceHeader } from "../WorkspaceHeader/WorkspaceHeader";
@@ -16,8 +17,8 @@ export function DocumentEditor() {
   const invalidTitle = editable ? error : "";
   const titleField = useRef<TextFieldHandle>(null);
   useEffect(() => {
-    // In native the keyboard would open over the message below the field.
-    if (isWeb && invalidTitle) {
+    // On Android the shared field still leaves its message behind the keyboard, see BOOTSTRAP.md.
+    if (Platform.OS !== "android" && invalidTitle) {
       titleField.current?.focus();
     }
   }, [invalidTitle]);

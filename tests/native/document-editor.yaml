@@ -66,6 +66,52 @@ name: Document editor session
 - scrollUntilVisible:
     element: "Revision 2"
 
+# A refused title shows its error. On iOS it also gets the focus back, and the open keyboard leaves
+# the error visible. See the known limit for Android in BOOTSTRAP.md.
+- scrollUntilVisible:
+    element:
+      id: "document-title"
+    direction: UP
+- tapOn:
+    id: "document-title"
+- repeat:
+    times: 4
+    while:
+      visible:
+        id: "document-title"
+        text: "Second title"
+    commands:
+      - eraseText: 30
+# A tap beside the controls takes the focus away. Hiding the keyboard keeps it on Android.
+- tapOn: "Edit the title and save your changes."
+- scrollUntilVisible:
+    element:
+      id: "save-document"
+- tapOn:
+    id: "save-document"
+- assertVisible:
+    text: "Enter a valid document title.*"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: ${OUTPUT}/refused
+# Typing without a tap proves the focus: Maestro does not report it on iOS.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - repeat:
+          times: 4
+          while:
+            notVisible:
+              id: "document-title"
+              text: "Third title"
+          commands:
+            - eraseText: 30
+            - inputText: "Third title"
+      - assertVisible:
+          id: "document-title"
+          text: "Third title"
+
 # An unsaved draft survives the background, both routes and a theme change.
 - scrollUntilVisible:
     element:

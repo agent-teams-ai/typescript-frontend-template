@@ -28,7 +28,7 @@ allowBuilds:
   'bun@1.4.3': false
 overrides:
   # Checked archives of the first UI release, see vendor/ui-foundation/provenance.json. Once
-  # both packages are on npm, remove these two lines and the directory.
+  # both packages are on npm, follow "Shared UI packages" in BOOTSTRAP.md.
   '@agent-teams/ui-tamagui': file:vendor/ui-foundation/agent-teams-ui-tamagui-0.1.0.tgz
   '@agent-teams/ui-theme': file:vendor/ui-foundation/agent-teams-ui-theme-0.1.0.tgz
   # minimatch 10 is affected by GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4 and has no
