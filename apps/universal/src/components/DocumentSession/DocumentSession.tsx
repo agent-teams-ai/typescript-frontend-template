@@ -1,11 +1,16 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
-import { createDocument } from "@starter/document";
-import { createMemoryDocumentStore } from "@starter/document/memory";
+import { createContext, useContext, type ReactNode } from "react";
+import type { DocumentApi } from "@starter/document-contracts";
 import { useDocumentEditor } from "../DocumentEditorState/useDocumentEditor";
 
 const Context = createContext<ReturnType<typeof useDocumentEditor> | null>(null);
-export function DocumentSession({ children }: { readonly children: ReactNode }) {
-  const [document] = useState(() => createDocument(createMemoryDocumentStore()));
+
+interface DocumentSessionProps {
+  /** Keep one instance across renders: another one starts a new session. */
+  readonly document: DocumentApi;
+  readonly children: ReactNode;
+}
+
+export function DocumentSession({ document, children }: DocumentSessionProps) {
   const editor = useDocumentEditor(document);
   return <Context.Provider value={editor}>{children}</Context.Provider>;
 }

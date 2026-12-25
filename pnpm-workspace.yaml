@@ -4,7 +4,7 @@ packages:
   - fixtures/ef-document-review-contract
 catalogMode: strict
 catalog:
-  '@agent-teams/electron-shell': 0.1.0
+  '@agent-teams/electron-shell': 0.2.0
   '@agent-teams/ui-tamagui': 0.1.0
   '@agent-teams/ui-theme': 0.1.0
   '@react-native/metro-config': 0.88.2
@@ -43,7 +43,7 @@ overrides:
 strictPeerDependencies: true
 autoInstallPeers: true
 minimumReleaseAgeExclude:
-  - '@agent-teams/electron-shell@0.1.0'
+  - '@agent-teams/electron-shell@0.2.0'
   - '@agent-teams/engineering-foundation@4.3.3'
   - '@agent-teams/feature-module-standard@0.4.16'
   - live-module-updates@0.4.0
