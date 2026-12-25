@@ -49,8 +49,8 @@ catalogs:
       specifier: 58.0.7
       version: 58.0.7
     live-module-updates:
-      specifier: 0.4.0
-      version: 0.4.0
+      specifier: 0.5.0
+      version: 0.5.0
     react:
       specifier: 19.3.0
       version: 19.3.0
@@ -133,7 +133,7 @@ importers:
         version: 58.1.2
       live-module-updates:
         specifier: 'catalog:'
-        version: 0.4.0(@get-modular/resources@0.2.3)
+        version: 0.5.0(@get-modular/resources@0.2.3)
       node-or-bun:
         specifier: 0.3.0
         version: 0.3.0
@@ -273,7 +273,7 @@ importers:
         version: link:../document-gm-contracts
       live-module-updates:
         specifier: 'catalog:'
-        version: 0.4.0(@get-modular/resources@0.2.3)
+        version: 0.5.0(@get-modular/resources@0.2.3)
 
   packages/document-gm-contracts:
     dependencies:
@@ -4350,13 +4350,13 @@ packages:
     resolution: {integrity: sha512-WkUDrojuJs0xkgGf2udWxa3yGBRxPtxUkB79i6aCZLRgc7PM8fZe9TosfPDcvEpQZbuFASnHYmRLBLUbmLOIIA==}
     engines: {node: '>= 12.0.0'}
 
-  live-module-updates@0.4.0:
-    resolution: {integrity: sha512-n4tviCqFsPwKVGVKY2Zzddo8qwxousIxhbNH2UUyCE3oh4CFht4VgkAZYr5Lgx0nANmbhc7Pr1So7Ihg8s8Vdw==}
+  live-module-updates@0.5.0:
+    resolution: {integrity: sha512-E5DqDoSQ3Qddn990kpY8bva/skhj2mS10pT2MfEFTMrilXxXa70iSFGyHjkPhu2eksvoxmeKWOonQzC/ls/Gsw==}
     engines: {node: 24.22.3 || 26.12.1}
     peerDependencies:
       '@get-modular/resources': ^0.2.2
-      '@mikro-orm/core': 7.2.13
-      '@mikro-orm/postgresql': 7.2.13
+      '@mikro-orm/core': 7.2.14
+      '@mikro-orm/postgresql': 7.2.14
     peerDependenciesMeta:
       '@get-modular/resources':
         optional: true
@@ -10941,7 +10941,7 @@ snapshots:
       lightningcss-win32-arm64-msvc: 1.33.0
       lightningcss-win32-x64-msvc: 1.33.0
 
-  live-module-updates@0.4.0(@get-modular/resources@0.2.3):
+  live-module-updates@0.5.0(@get-modular/resources@0.2.3):
     optionalDependencies:
       '@get-modular/resources': 0.2.3
 
