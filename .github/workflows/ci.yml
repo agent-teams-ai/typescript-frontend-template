@@ -2,6 +2,7 @@ name: CI
 
 on:
   pull_request:
+  merge_group:
   push:
     branches: [main]
 
@@ -14,15 +15,16 @@ concurrency:
 
 jobs:
   quality:
-    name: Node ${{ matrix.node }}
+    # The name stays the same after an update, so it can be a required check.
+    name: Node ${{ matrix.major }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        # The public LMU release qualifies this exact runtime tuple.
-        # Extend it only after the upstream owner qualifies the new runtime.
-        node: [24.22.3, 26.12.1]
+        include:
+          - { major: 24, node: 24.24.0 }
+          - { major: 26, node: 26.15.1 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -33,11 +35,6 @@ jobs:
           version: 11.28.10
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26.12.1
-      - name: Retain the qualified managed Docs controller
-        run: node -p '"TEMPLATE_DOCS_NODE26_EXECUTABLE=" + process.execPath' >> "$GITHUB_ENV"
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
           node-version: ${{ matrix.node }}
           cache: pnpm
       - name: Install exact toolchain and runtime peers
@@ -45,29 +42,8 @@ jobs:
         run: pnpm install --frozen-lockfile --ignore-scripts --config.engine-strict=true --strict-peer-dependencies
       - name: Check actual source and installed consumers
         run: pnpm check
-      - name: Install the independent plugin profile package manager
-        id: plugin_toolchain
-        if: ${{ !cancelled() && matrix.node == '26.12.1' && steps.install.outcome == 'success' }}
-        run: |
-          npm install --prefix "$RUNNER_TEMP/template-plugin-pnpm" --ignore-scripts pnpm@11.20.0
-          {
-            echo "TEMPLATE_PLUGIN_NODE=$TEMPLATE_DOCS_NODE26_EXECUTABLE"
-            echo "TEMPLATE_PLUGIN_PNPM=$RUNNER_TEMP/template-plugin-pnpm/node_modules/.bin/pnpm"
-            echo "TEMPLATE_PLUGIN_EVIDENCE=$RUNNER_TEMP/template-plugin-evidence"
-          } >> "$GITHUB_ENV"
-      - name: Qualify an independent plugin author and installed lifecycle
-        id: plugin_author
-        if: ${{ !cancelled() && steps.plugin_toolchain.outcome == 'success' }}
-        run: pnpm test:plugin-author
-      - name: Retain the plugin author and rejecting evidence
-        if: ${{ always() && (steps.plugin_author.outcome == 'success' || steps.plugin_author.outcome == 'failure') }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: plugin-author-evidence
-          path: ${{ runner.temp }}/template-plugin-evidence
-          if-no-files-found: error
       - name: Qualify frontend delivery profiles and browser behavior
-        if: ${{ !cancelled() && matrix.node == '26.12.1' && steps.install.outcome == 'success' }}
+        if: ${{ !cancelled() && matrix.major == 26 && steps.install.outcome == 'success' }}
         env:
           EXPO_NO_TELEMETRY: '1'
           EXPO_OFFLINE: '1'
@@ -79,3 +55,63 @@ jobs:
           pnpm test:web:static chromium firefox webkit
           pnpm web:server
           pnpm test:web:server chromium firefox webkit
+
+  desktop:
+    # Always reports, so it can be a required check. The steps run only for changes that can affect it.
+    name: Desktop
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # A pull request is tested as a merge commit. Its first parent is the base branch.
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+          package-manager-cache: false
+      - name: Select by changed files with the rules of the base branch
+        id: impact
+        env:
+          SELECTOR: scripts/ci/desktop-impact.ts
+        shell: bash
+        run: |
+          set -euo pipefail
+          affected=true
+          if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
+            decision="affected: only a pull request can skip the test"
+          else
+            git rev-parse --verify --quiet 'HEAD^2' > /dev/null
+            git diff --name-only -z --no-renames 'HEAD^1' HEAD > "$RUNNER_TEMP/changed"
+            if git cat-file -e "HEAD^1:$SELECTOR" 2> /dev/null; then
+              git show "HEAD^1:$SELECTOR" > "$RUNNER_TEMP/desktop-impact.mts"
+              decision="$(node "$RUNNER_TEMP/desktop-impact.mts" < "$RUNNER_TEMP/changed")"
+            else
+              decision="affected: the base branch has no selector"
+            fi
+          fi
+          case "$decision" in
+            "affected: "*) ;;
+            "not affected: "*) affected=false ;;
+            *) echo "Unexpected decision: $decision" >&2; exit 1 ;;
+          esac
+          echo "affected=$affected" >> "$GITHUB_OUTPUT"
+          echo "Desktop test at $(git rev-parse HEAD): $decision" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        if: steps.impact.outputs.affected != 'false'
+        with:
+          version: 11.28.10
+      - name: Test the desktop application
+        if: steps.impact.outputs.affected != 'false'
+        env:
+          EXPO_NO_TELEMETRY: '1'
+          EXPO_OFFLINE: '1'
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts --config.engine-strict=true --strict-peer-dependencies
+          pnpm --dir apps/desktop exec install-electron
+          pnpm web:single
+          pnpm --dir apps/desktop build
+          # Ubuntu blocks the user namespaces that the Chromium sandbox needs. Keep the sandbox on.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          xvfb-run --auto-servernum pnpm test:desktop

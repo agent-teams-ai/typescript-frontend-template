@@ -2,7 +2,7 @@ import { isBuiltin, registerHooks } from "node:module";
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
-    if (isBuiltin(specifier) || specifier.startsWith("@get-modular/")) {
+    if (isBuiltin(specifier)) {
       throw new Error(
         `The portable consumer attempted an undeclared runtime capability: ${specifier}`,
       );

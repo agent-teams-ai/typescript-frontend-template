@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -77,37 +77,13 @@ async function qualify(parent: string, profile: ConsumerProfile): Promise<void> 
       .join("\n")}\n`,
   );
   await qualifyConsumerInstall(root);
-  if (id === "live") {
-    const provenance = await readObject(
-      join(repositoryRoot, "tests/fixtures/live-module-updates-provenance.json"),
-    );
-    assert.equal(peers["live-module-updates"], provenance.version);
-    const installed = await readObject(join(root, "node_modules/live-module-updates/package.json"));
-    assert.equal(installed.name, "live-module-updates");
-    assert.equal(installed.version, provenance.version);
-    assert.equal(installed.private, undefined);
-    assert.equal(typeof provenance.integrity, "string");
-    assert.ok(
-      (await readFile(join(root, "pnpm-lock.yaml"), "utf8")).includes(
-        `\n  live-module-updates@${String(provenance.version)}:\n    resolution: {integrity: ${String(provenance.integrity)}}\n`,
-      ),
-    );
-  }
   const report = await runPnpm(["list", "--prod", "--depth", "Infinity", "--json"], root);
   const parsed: unknown = JSON.parse(report.stdout);
   assert.deepEqual(
     dependencyNames(parsed),
     [...Object.keys(archives), ...Object.keys(peers)].toSorted(),
   );
-  const consumer = id === "live" ? "consumers/consumer.ts" : "consumer.ts";
-  if (id === "live") {
-    await mkdir(join(root, "consumers"));
-    await mkdir(join(root, "fixtures"));
-    await copyFile(
-      join(repositoryRoot, "tests/fixtures/live-authority.ts"),
-      join(root, "fixtures/live-authority.ts"),
-    );
-  }
+  const consumer = "consumer.ts";
   await copyFile(join(repositoryRoot, source ?? `tests/consumers/${id}.ts`), join(root, consumer));
   await writeFile(
     join(root, "tsconfig.json"),
@@ -181,48 +157,9 @@ try {
   const packages = await packPackages(join(root, "archives"));
   const contracts = packedPackage(packages, "document-contracts");
   const feature = packedPackage(packages, "document");
-  const gm = packedPackage(packages, "document-gm");
-  const gmContracts = packedPackage(packages, "document-gm-contracts");
-  const peers: Record<string, string> = {};
-  const manifest = await readObject(join(repositoryRoot, "packages/document-gm/package.json"));
-  if (typeof manifest.peerDependencies !== "object" || manifest.peerDependencies === null) {
-    throw new Error("The GM adapter must declare its compatible peers.");
-  }
-  for (const name of Object.keys(manifest.peerDependencies)) {
-    // A static consumer deliberately has no live runtime. Its selected public
-    // entry and declarations must work without the optional peer installed.
-    if (name === "live-module-updates") {
-      continue;
-    }
-    const installed = await readObject(join(repositoryRoot, "node_modules", name, "package.json"));
-    if (typeof installed.version !== "string") {
-      throw new Error(`Missing installed peer version: ${name}`);
-    }
-    peers[name] = installed.version;
-  }
-  const live = await readObject(
-    join(repositoryRoot, "tests/fixtures/live-module-updates-provenance.json"),
-  );
-  assert.equal(typeof live.version, "string");
   const consumers: readonly ConsumerProfile[] = [
     { id: "contracts", packages: [contracts], peers: {}, portable: true },
     { id: "plain", packages: [contracts, feature], peers: {}, portable: true },
-    {
-      id: "gm-contracts",
-      packages: [contracts, gmContracts],
-      peers: {
-        "@get-modular/assembly": peers["@get-modular/assembly"] ?? "",
-        "@get-modular/core": peers["@get-modular/core"] ?? "",
-      },
-      portable: false,
-    },
-    { id: "gm", packages: [contracts, gmContracts, feature, gm], peers, portable: false },
-    {
-      id: "live",
-      packages: [contracts, gmContracts, feature, gm],
-      peers: { ...peers, "live-module-updates": String(live.version) },
-      portable: false,
-    },
   ];
   assertPackedConsumerCoverage(
     packages,

@@ -10,38 +10,30 @@
     "apps/desktop",
     "apps/universal",
     "packages/document",
-    "packages/document-contracts",
-    "packages/document-gm",
-    "packages/document-gm-contracts"
+    "packages/document-contracts"
   ],
   "sourceRoots": [
     "apps/desktop",
     "apps/universal",
     "packages/document-contracts/src",
-    "packages/document-gm-contracts/src",
-    "packages/document-gm/src",
     "packages/document/src"
   ],
   "testRoots": [
-    "tests/document",
-    "tests/document-gm"
+    "tests/document"
   ],
   "excludedRoots": [
     ".qualification",
     "apps/desktop/dist",
     "apps/universal/.expo",
     "apps/universal/dist",
-    "fixtures/ef-document-review-contract",
     "packages/document-contracts/dist",
-    "packages/document-gm-contracts/dist",
-    "packages/document-gm/dist",
     "packages/document/dist"
   ],
   "toolingFiles": [],
   "derivedFrom": [
     {
       "path": "architecture/feature-module-standard.json",
-      "sha256": "76d9027ff0666d5b640c9204902ae713c0b5139f684282c7fbbab5630ef771ad"
+      "sha256": "a9f8d2ba451f5fd242acd0f1857a905c3627c609a098bd9ac512470dec65a3a8"
     },
     {
       "path": "architecture/foundation/quality-source-coverage.yaml",

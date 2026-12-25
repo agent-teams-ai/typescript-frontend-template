@@ -7,23 +7,11 @@ settings:
 catalogs:
   default:
     '@agent-teams/electron-shell':
-      specifier: 0.1.0
-      version: 0.1.0
+      specifier: 0.2.0
+      version: 0.2.0
     '@expo/metro-runtime':
       specifier: 58.0.19
       version: 58.0.19
-    '@get-modular/assembly':
-      specifier: 0.8.0
-      version: 0.8.0
-    '@get-modular/conformance':
-      specifier: 0.5.3
-      version: 0.5.3
-    '@get-modular/core':
-      specifier: 0.8.0
-      version: 0.8.0
-    '@get-modular/resources':
-      specifier: 0.2.3
-      version: 0.2.3
     '@react-native/metro-config':
       specifier: 0.88.2
       version: 0.88.2
@@ -51,9 +39,6 @@ catalogs:
     expo-system-ui:
       specifier: 58.0.7
       version: 58.0.7
-    live-module-updates:
-      specifier: 0.4.0
-      version: 0.4.0
     react:
       specifier: 19.3.1
       version: 19.3.1
@@ -100,36 +85,15 @@ importers:
       '@agent-teams/ui-theme':
         specifier: file:vendor/ui-foundation/agent-teams-ui-theme-0.1.0.tgz
         version: file:vendor/ui-foundation/agent-teams-ui-theme-0.1.0.tgz
-      '@ef-qualification/document-review-contract':
-        specifier: workspace:*
-        version: link:fixtures/ef-document-review-contract
       '@electron/packager':
         specifier: 20.3.1
         version: 20.3.1(supports-color@8.1.1)
-      '@get-modular/assembly':
-        specifier: 'catalog:'
-        version: 0.8.0
-      '@get-modular/conformance':
-        specifier: 'catalog:'
-        version: 0.5.3(@get-modular/assembly@0.8.0)(@get-modular/core@0.8.0)(@get-modular/resources@0.2.3)
-      '@get-modular/core':
-        specifier: 'catalog:'
-        version: 0.8.0
-      '@get-modular/resources':
-        specifier: 'catalog:'
-        version: 0.2.3
       '@starter/document':
         specifier: workspace:*
         version: link:packages/document
       '@starter/document-contracts':
         specifier: workspace:*
         version: link:packages/document-contracts
-      '@starter/document-gm':
-        specifier: workspace:*
-        version: link:packages/document-gm
-      '@starter/document-gm-contracts':
-        specifier: workspace:*
-        version: link:packages/document-gm-contracts
       '@types/debug':
         specifier: 4.1.13
         version: 4.1.13
@@ -139,9 +103,6 @@ importers:
       expo-server:
         specifier: 'catalog:'
         version: 58.1.2
-      live-module-updates:
-        specifier: 'catalog:'
-        version: 0.4.0(@get-modular/resources@0.2.3)
       node-or-bun:
         specifier: 0.3.0
         version: 0.3.0
@@ -162,7 +123,7 @@ importers:
     dependencies:
       '@agent-teams/electron-shell':
         specifier: 'catalog:'
-        version: 0.1.0(electron@45.8.2(supports-color@8.1.1))
+        version: 0.2.0(electron@45.8.2(supports-color@8.1.1))
     devDependencies:
       '@types/node':
         specifier: 24.19.5
@@ -259,8 +220,6 @@ importers:
         specifier: 7.1.2
         version: 7.1.2
 
-  fixtures/ef-document-review-contract: {}
-
   packages/document:
     dependencies:
       '@starter/document-contracts':
@@ -268,42 +227,6 @@ importers:
         version: link:../document-contracts
 
   packages/document-contracts: {}
-
-  packages/document-gm:
-    dependencies:
-      '@get-modular/assembly':
-        specifier: 'catalog:'
-        version: 0.8.0
-      '@get-modular/core':
-        specifier: 'catalog:'
-        version: 0.8.0
-      '@get-modular/resources':
-        specifier: 'catalog:'
-        version: 0.2.3
-      '@starter/document':
-        specifier: workspace:*
-        version: link:../document
-      '@starter/document-contracts':
-        specifier: workspace:*
-        version: link:../document-contracts
-      '@starter/document-gm-contracts':
-        specifier: workspace:*
-        version: link:../document-gm-contracts
-      live-module-updates:
-        specifier: 'catalog:'
-        version: 0.4.0(@get-modular/resources@0.2.3)
-
-  packages/document-gm-contracts:
-    dependencies:
-      '@get-modular/assembly':
-        specifier: 'catalog:'
-        version: 0.8.0
-      '@get-modular/core':
-        specifier: 'catalog:'
-        version: 0.8.0
-      '@starter/document-contracts':
-        specifier: workspace:*
-        version: link:../document-contracts
 
 packages:
 
@@ -330,8 +253,8 @@ packages:
     resolution: {integrity: sha512-GwwoWOwBD61qi0mnyCNGUxSmx+iaH8iA9C0UirnoUm8M2XoIWbJL6MoLQ8ZRXnFcN46gI64bandjLLGnDDTuqg==}
     engines: {node: ^24.18.0 || ^26.0.0, pnpm: '>=11.17.0 <12'}
 
-  '@agent-teams/electron-shell@0.1.0':
-    resolution: {integrity: sha512-WjYIxpor42T4C54dmUkAcr/eYBSBMlnIXs44DOdNvM40KcoIp+QPwKYR26c+gBRjMi4x5+RwUTp7NJYulPpxzA==}
+  '@agent-teams/electron-shell@0.2.0':
+    resolution: {integrity: sha512-KFIUyBgiPJ9Q0DoEIu0mNhpj0YDyd5XuL7q1E0F4lC3e6nnjIfS5lUyawUl4+JYtF18Qzc2xTF40YoFXCHQuyQ==}
     peerDependencies:
       electron: ^45.8.2
 
@@ -1080,26 +1003,6 @@ packages:
 
   '@floating-ui/utils@0.2.13':
     resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
-
-  '@get-modular/assembly@0.8.0':
-    resolution: {integrity: sha512-UJjGxv+sXY6BzKXm+ffGAFC9gBK1CehDKQwz24LeLthUdhKT6WkZCjRPj8/Gr8XbFVx83pxdhxNtAXAdN/G5DQ==}
-    engines: {node: '>=24.18.0 <25 || >=26.10.0 <27'}
-
-  '@get-modular/conformance@0.5.3':
-    resolution: {integrity: sha512-jY4PesoXSNjQcMUkAIsVWArYzwEEujBV/5P3RHcmTvaKhnxb3O+joFZNJ4j1Opmh2yrdL1mnPnHLgAYYMhUwjA==}
-    engines: {node: '>=24.18.0 <25 || >=26.10.0 <27'}
-    peerDependencies:
-      '@get-modular/assembly': ^0.8.0
-      '@get-modular/core': ^0.8.0
-      '@get-modular/resources': ^0.2.3
-
-  '@get-modular/core@0.8.0':
-    resolution: {integrity: sha512-c2zLxvmvSAZPtHXbURkT4LNydqVY2YGRbcoF58hc2tvNe/JzH/6cVZbpO3XEQZXJ2z4W3eBPK9vpN8U9wmXMMQ==}
-    engines: {node: '>=24.18.0 <25 || >=26.10.0 <27'}
-
-  '@get-modular/resources@0.2.3':
-    resolution: {integrity: sha512-+xIC7t81AsDIzWQRcP1qLplnJE0BmGou+6y2LkHJoDyu5lrwbDNKQyCMLC5OALfxbotJp0hdp1oN3OA5ocftZw==}
-    engines: {node: '>=24.18.0 <25 || >=26.10.0 <27'}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -4390,21 +4293,6 @@ packages:
     resolution: {integrity: sha512-WkUDrojuJs0xkgGf2udWxa3yGBRxPtxUkB79i6aCZLRgc7PM8fZe9TosfPDcvEpQZbuFASnHYmRLBLUbmLOIIA==}
     engines: {node: '>= 12.0.0'}
 
-  live-module-updates@0.4.0:
-    resolution: {integrity: sha512-n4tviCqFsPwKVGVKY2Zzddo8qwxousIxhbNH2UUyCE3oh4CFht4VgkAZYr5Lgx0nANmbhc7Pr1So7Ihg8s8Vdw==}
-    engines: {node: 24.22.3 || 26.12.1}
-    peerDependencies:
-      '@get-modular/resources': ^0.2.2
-      '@mikro-orm/core': 7.2.13
-      '@mikro-orm/postgresql': 7.2.13
-    peerDependenciesMeta:
-      '@get-modular/resources':
-        optional: true
-      '@mikro-orm/core':
-        optional: true
-      '@mikro-orm/postgresql':
-        optional: true
-
   locate-path@6.0.0:
     resolution: {integrity: sha512-iPZK6eYjbxRu3uB4/WZ3EsEIMJFMqAoopl3R+zuq0UjcAm/MO6KCweDgPfP3elTztoKP3KtnVHxTn2NHBSDVUw==}
     engines: {node: '>=10'}
@@ -5636,7 +5524,7 @@ snapshots:
       ajv: 8.20.0
       yaml: 2.9.0
 
-  '@agent-teams/electron-shell@0.1.0(electron@45.8.2(supports-color@8.1.1))':
+  '@agent-teams/electron-shell@0.2.0(electron@45.8.2(supports-color@8.1.1))':
     dependencies:
       electron: 45.8.2(supports-color@8.1.1)
 
@@ -6722,20 +6610,6 @@ snapshots:
       react-native: 0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1)
 
   '@floating-ui/utils@0.2.13': {}
-
-  '@get-modular/assembly@0.8.0':
-    dependencies:
-      '@get-modular/core': 0.8.0
-
-  '@get-modular/conformance@0.5.3(@get-modular/assembly@0.8.0)(@get-modular/core@0.8.0)(@get-modular/resources@0.2.3)':
-    dependencies:
-      '@get-modular/assembly': 0.8.0
-      '@get-modular/core': 0.8.0
-      '@get-modular/resources': 0.2.3
-
-  '@get-modular/core@0.8.0': {}
-
-  '@get-modular/resources@0.2.3': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
@@ -10998,10 +10872,6 @@ snapshots:
       lightningcss-linux-x64-musl: 1.33.0
       lightningcss-win32-arm64-msvc: 1.33.0
       lightningcss-win32-x64-msvc: 1.33.0
-
-  live-module-updates@0.4.0(@get-modular/resources@0.2.3):
-    optionalDependencies:
-      '@get-modular/resources': 0.2.3
 
   locate-path@6.0.0:
     dependencies:

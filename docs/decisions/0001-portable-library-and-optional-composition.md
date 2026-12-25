@@ -8,6 +8,10 @@ summary: Application-owned contracts, interchangeable storage and optional Get M
 
 # ADR-0001: Portable library and optional composition
 
+[ADR-0003](0003-frontend-stack-and-template-scope.md) supersedes everything below about
+Get Modular: this template no longer has the composition package or its consumer. The
+decisions about the contract, the portable package and its storage stay in effect.
+
 ## Context
 
 A new project needs useful executable behavior and enforceable ownership before

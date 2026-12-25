@@ -3,33 +3,20 @@ rootPackage: true
 workspace:
   kind: pnpm
   manifest: pnpm-workspace.yaml
-packageRoots: [packages, apps, examples/plugin-author, fixtures/ef-document-review-contract]
+packageRoots: [packages, apps]
 governedRoots:
   - apps/universal
   - apps/desktop/src
   - packages/document-contracts/src
-  - packages/document-gm-contracts/src
   - packages/document/src
-  - packages/document-gm/src
   - scripts
   - tests
-  - examples/plugin-author/src
-  - fixtures/ef-document-review-contract/output
 boundaries:
   - id: document.ports
     roots: [packages/document-contracts/src]
     packageExports: ["."]
     entrypoints: [packages/document-contracts/src/features/document/application/api.ts]
     allow: {boundaries: [], packages: [], builtins: [], runtimeReferences: []}
-  - id: document.gm-contracts
-    roots: [packages/document-gm-contracts/src]
-    packageExports: ["."]
-    entrypoints: [packages/document-gm-contracts/src/features/document/contracts/capabilities.ts]
-    allow:
-      boundaries: [document.ports]
-      packages: ["@starter/document-contracts", "@get-modular/assembly"]
-      builtins: []
-      runtimeReferences: []
   - id: document.domain
     roots: [packages/document/src/features/document/domain]
     entrypoints: [packages/document/src/features/document/domain/title.ts, packages/document/src/features/document/domain/revision.ts]
@@ -57,57 +44,24 @@ boundaries:
       packages: ["@starter/document-contracts"]
       builtins: [node:crypto, node:fs/promises, node:path]
       runtimeReferences: []
-  - id: document.gm
-    roots: [packages/document-gm/src/features/document/composition]
-    packageExports: ["."]
-    entrypoints: [packages/document-gm/src/features/document/composition/module.ts, packages/document-gm/src/features/document/composition/document.module.ts, packages/document-gm/src/features/document/composition/document.group.ts]
-    allow:
-      boundaries: [document.ports, document.composition, document.gm-contracts]
-      packages: ["@starter/document", "@starter/document-contracts", "@starter/document-gm-contracts", "@get-modular/assembly", "@get-modular/core"]
-      builtins: []
-      runtimeReferences: []
-  - id: document.host
-    roots: [packages/document-gm/src/composition]
-    packageExports: ["./host", "./live"]
-    entrypoints: [packages/document-gm/src/composition/run-document.ts, packages/document-gm/src/composition/live-document.ts]
-    allow:
-      boundaries: [document.ports, document.gm-contracts, document.gm, document.memory, document.file]
-      packages: ["@starter/document", "@starter/document-contracts", "@starter/document-gm-contracts", "@get-modular/assembly", "@get-modular/core", "@get-modular/resources", "live-module-updates"]
-      builtins: []
-      runtimeReferences: []
   - id: repository.tools
     dependencyMode: development
     roots: [scripts]
-    entrypoints: [scripts/command.ts, scripts/copy-consumer.ts, scripts/plugin-author.ts, scripts/feature-profile.ts, scripts/clean.ts, scripts/artifacts.ts, scripts/growth-consumer.ts, scripts/tokens/generate-themes.ts, scripts/desktop/package-desktop.ts, scripts/desktop/packaged-app.ts]
+    entrypoints: [scripts/command.ts, scripts/copy-consumer.ts, scripts/feature-profile.ts, scripts/clean.ts, scripts/artifacts.ts, scripts/growth-consumer.ts, scripts/ci/desktop-impact.ts, scripts/tokens/generate-themes.ts, scripts/desktop/package-desktop.ts, scripts/desktop/packaged-app.ts]
     allow:
       boundaries: []
-      packages: ["@agent-teams/docs-protocol", "@agent-teams/docs-protocol-agent-teams", "@agent-teams/engineering-foundation", "@agent-teams/feature-module-standard", "@agent-teams/ui-theme", "@get-modular/conformance", "@electron/packager", node-or-bun, style-dictionary]
-      builtins: [node:assert/strict, node:crypto, node:fs/promises, node:os, node:path, node:url, node:util]
+      packages: ["@agent-teams/docs-protocol", "@agent-teams/docs-protocol-agent-teams", "@agent-teams/engineering-foundation", "@agent-teams/feature-module-standard", "@agent-teams/ui-theme", "@electron/packager", node-or-bun, style-dictionary]
+      builtins: [node:assert/strict, node:crypto, node:fs/promises, node:os, node:path, node:stream/consumers, node:url, node:util]
       runtimeReferences: []
   - id: repository.tests
     dependencyMode: development
     roots: [tests]
     entrypoints: []
     allow:
-      boundaries: [repository.tools, document.ports, document.composition, document.memory, document.file, document.gm-contracts, document.gm, document.host]
-      packages: [expo-server, playwright, "@agent-teams/docs-protocol", "@starter/document", "@starter/document-contracts", "@starter/document-gm", "@starter/document-gm-contracts", "live-module-updates", "@get-modular/conformance", "@get-modular/assembly", "@get-modular/core", "@get-modular/resources"]
+      boundaries: [repository.tools, document.ports, document.composition, document.memory, document.file]
+      packages: [expo-server, playwright, "@agent-teams/docs-protocol", "@starter/document", "@starter/document-contracts"]
       builtins: [node:http, node:assert/strict, node:fs, node:fs/promises, node:module, node:os, node:path, node:test, node:url]
       runtimeReferences: []
-  - id: repository.plugin-author
-    dependencyMode: development
-    roots: [examples/plugin-author/src]
-    entrypoints: [examples/plugin-author/src/index.ts]
-    allow:
-      boundaries: [repository.plugin-contract]
-      packages: ["@ef-qualification/document-review-contract"]
-      builtins: []
-      runtimeReferences: []
-  - id: repository.plugin-contract
-    dependencyMode: development
-    roots: [fixtures/ef-document-review-contract/output]
-    packageExports: ["."]
-    entrypoints: [fixtures/ef-document-review-contract/output/index.js, fixtures/ef-document-review-contract/output/index.d.ts]
-    allow: {boundaries: [], packages: [], builtins: [], runtimeReferences: []}
   - id: universal.ui
     roots: [apps/universal/app, apps/universal/src, apps/universal/tamagui-config.ts]
     entrypoints: [apps/universal/app/_layout.tsx, apps/universal/app/index.tsx, apps/universal/app/appearance.tsx, apps/universal/tamagui-config.ts, apps/universal/src/components/DocumentEditorState/editorModel.ts, apps/universal/src/components/DocumentEditorState/useDocumentEditor.ts, apps/universal/src/theme/ThemeProvider/themeChoices.ts, apps/universal/src/theme/ThemeProvider/themeCookie.ts, apps/universal/src/theme/ThemeProvider/themeRequest.web.tsx]

@@ -3,12 +3,9 @@ governedRoots:
   - apps/universal
   - apps/desktop/src
   - packages/document-contracts/src
-  - packages/document-gm-contracts/src
   - packages/document/src
-  - packages/document-gm/src
   - scripts
   - tests
-  - examples/plugin-author/src
 nonWaivableRulePrefixes:
   - architecture.
 waivers: []

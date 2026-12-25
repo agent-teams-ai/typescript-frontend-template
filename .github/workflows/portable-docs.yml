@@ -2,7 +2,9 @@ name: Portable documentation
 on:
   pull_request:
   merge_group:
+  # A push to a branch with a pull request would repeat the same check.
   push:
+    branches: [main]
 permissions:
   contents: read
 jobs:
@@ -19,6 +21,6 @@ jobs:
           version: 11.28.10
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26.12.1
+          node-version: 26.15.1
       - run: pnpm install --frozen-lockfile --ignore-scripts --config.engine-strict=true --strict-peer-dependencies
       - run: pnpm docs:protocol:check

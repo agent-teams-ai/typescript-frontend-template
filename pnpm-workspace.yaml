@@ -1,10 +1,9 @@
 packages:
   - packages/*
   - apps/*
-  - fixtures/ef-document-review-contract
 catalogMode: strict
 catalog:
-  '@agent-teams/electron-shell': 0.1.0
+  '@agent-teams/electron-shell': 0.2.0
   '@agent-teams/ui-tamagui': 0.1.0
   '@agent-teams/ui-theme': 0.1.0
   '@react-native/metro-config': 0.88.2
@@ -24,11 +23,6 @@ catalog:
   'react-native-screens': 4.31.0
   'react-native-web': 0.21.4
   'tamagui': 3.3.3
-  '@get-modular/assembly': 0.8.0
-  '@get-modular/core': 0.8.0
-  '@get-modular/conformance': 0.5.3
-  '@get-modular/resources': 0.2.3
-  'live-module-updates': 0.4.0
 # The Node profile does not require the optional Bun installer.
 allowBuilds:
   'bun@1.4.3': false
@@ -43,7 +37,6 @@ overrides:
 strictPeerDependencies: true
 autoInstallPeers: true
 minimumReleaseAgeExclude:
-  - '@agent-teams/electron-shell@0.1.0'
+  - '@agent-teams/electron-shell@0.2.0'
   - '@agent-teams/engineering-foundation@4.3.3'
   - '@agent-teams/feature-module-standard@0.4.16'
-  - live-module-updates@0.4.0
