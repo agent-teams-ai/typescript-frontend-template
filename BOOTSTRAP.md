@@ -40,7 +40,7 @@ Switch to npm once **both** packages are published:
 
 1. In `pnpm-workspace.yaml` remove the overrides of the two packages and their comment. Keep the other override. The catalog already names `0.1.0`.
 2. Delete `vendor/ui-foundation` and run `pnpm install --ignore-scripts`. For a version younger than a day pnpm adds both names to `minimumReleaseAgeExclude`. Keep these entries until the version is older.
-3. Compare the `integrity` of both packages in `pnpm-lock.yaml` with the previous lock. Equal values mean the checked archives themselves. Different values mean that the release was built from a later commit than the provenance names: read the changes between the two commits and repeat the browser, desktop and native checks.
+3. Compare the `integrity` of both packages in `pnpm-lock.yaml` with the previous lock. Equal values mean the checked archives themselves. With different values find the commit first: the SHA-256 of both npm archives must match the summary of the `npm release` run in UI Foundation. Without a match keep the vendored archives. With a match read the changes since the commit in the provenance and repeat the browser, desktop and native checks.
 4. Update this section, then run `pnpm check`.
 
 ## Themes in server-rendered pages
