@@ -277,7 +277,7 @@ packages:
     engines: {node: ^24.18.0 || ^26.0.0, pnpm: '>=11.17.0 <12'}
 
   '@agent-teams/ui-tamagui@file:vendor/ui-foundation/agent-teams-ui-tamagui-0.1.0.tgz':
-    resolution: {integrity: sha512-aYit2yPHHZmQ/PsFSCq++xE+hZeiO1Wq2/rg0oNiM+izwnpagkdHAKROcUXDkqe14jxxTjik8FHiUkfX+P+pzA==, tarball: file:vendor/ui-foundation/agent-teams-ui-tamagui-0.1.0.tgz}
+    resolution: {integrity: sha512-0UJGR8intayl0FQRyT5kB643oQAfE0KmX5P0uN5LTlS6RLVdrmU7Fm3ieNjom/WKtA+YGFyxj0Yp7Q7hRK3xjg==, tarball: file:vendor/ui-foundation/agent-teams-ui-tamagui-0.1.0.tgz}
     version: 0.1.0
     peerDependencies:
       '@agent-teams/ui-theme': 0.1.0
@@ -290,7 +290,7 @@ packages:
         optional: true
 
   '@agent-teams/ui-theme@file:vendor/ui-foundation/agent-teams-ui-theme-0.1.0.tgz':
-    resolution: {integrity: sha512-Zd2Kjp9Ywlk9FssSSDc9p+89Qvh7fG1oz+mfNWqUcPYOZ44SztKnuw/y7zkC0SO2PsbduKG3dEjgqll9/kuRQw==, tarball: file:vendor/ui-foundation/agent-teams-ui-theme-0.1.0.tgz}
+    resolution: {integrity: sha512-3zbeDA0Uee1mBzJ6HwJivz5+zmXxVE8/jJ3O2saLdX42HvwZlSYpb7TQKOK6/bZlag/CSktTmrjdsS2gYmyWXg==, tarball: file:vendor/ui-foundation/agent-teams-ui-theme-0.1.0.tgz}
     version: 0.1.0
 
   '@babel/code-frame@7.29.20':

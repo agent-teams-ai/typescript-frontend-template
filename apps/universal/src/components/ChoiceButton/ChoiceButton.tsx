@@ -1,4 +1,4 @@
-import { Button } from "tamagui";
+import { Button } from "@agent-teams/ui-tamagui";
 
 interface ChoiceButtonProps {
   readonly label: string;
@@ -6,23 +6,15 @@ interface ChoiceButtonProps {
   readonly onPress: () => void;
 }
 
-/** One option of a set. Hover and press keep the colors that the label contrast was checked with. */
+/** One option of a set. The tone shows the chosen one, `aria-pressed` reports it to a screen reader. */
 export function ChoiceButton({ label, selected, onPress }: ChoiceButtonProps) {
   return (
     <Button
-      size="sm"
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
+      size="lg"
+      tone={selected ? "primary" : "neutral"}
       aria-pressed={selected}
+      label={label}
       onPress={onPress}
-      backgroundColor={
-        selected ? "accent hover:accent press:accent" : "panel hover:surface press:surface"
-      }
-      color={selected ? "onAccent" : "text"}
-      borderWidth={1}
-      borderColor="border"
-    >
-      {label}
-    </Button>
+    />
   );
 }
