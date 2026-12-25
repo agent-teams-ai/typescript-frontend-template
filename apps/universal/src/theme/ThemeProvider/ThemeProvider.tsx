@@ -1,5 +1,5 @@
 import { StatusBar } from "expo-status-bar";
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useMemo, useRef, useState, type ReactNode } from "react";
 import { TamaguiProvider } from "tamagui";
 import { config } from "../../../tamagui-config";
 import {
@@ -25,22 +25,25 @@ const Context = createContext<ThemeSelection | null>(null);
 export function ThemeProvider({ children }: { readonly children: ReactNode }) {
   const [requested] = useState(readRequestChoice);
   const [choice, setChoice] = useState(requested ?? defaultChoice);
+  const latest = useRef(choice);
   const system = useSystemScheme();
-  const value = useMemo(() => {
-    const choose = (next: ThemeChoice) => {
-      setChoice(next);
-      rememberChoice(next);
+  const setters = useMemo(() => {
+    // Two changes can arrive before the next render, so each one builds on the latest choice.
+    const change = (part: Partial<ThemeChoice>) => {
+      latest.current = { ...latest.current, ...part };
+      setChoice(latest.current);
+      rememberChoice(latest.current);
     };
     return {
-      ...choice,
       setBrand: (brand: Brand) => {
-        choose({ ...choice, brand });
+        change({ brand });
       },
       setAppearance: (appearance: Appearance) => {
-        choose({ ...choice, appearance });
+        change({ appearance });
       },
     };
-  }, [choice]);
+  }, []);
+  const value = useMemo(() => ({ ...choice, ...setters }), [choice, setters]);
   return (
     <TamaguiProvider
       config={config}

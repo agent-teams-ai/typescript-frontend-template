@@ -77,8 +77,13 @@ await runBrowserSmoke(
     const forest = page.getByRole("button", { name: "Forest" });
     const dark = page.getByRole("button", { name: "Dark" });
     const colorBefore = await preview.evaluate((e) => getComputedStyle(e).color);
-    await forest.click();
-    await dark.click();
+    // Both clicks land before React renders again, and neither choice may be lost.
+    const darkButton = await dark.elementHandle();
+    await forest.evaluate((element: HTMLElement, second) => {
+      element.click();
+      (second as HTMLElement).click();
+    }, darkButton);
+    await page.locator('button[aria-pressed="true"]', { hasText: "Dark" }).waitFor();
     const colorAfter = await preview.evaluate((e) => getComputedStyle(e).color);
     assert.notEqual(
       colorBefore,
