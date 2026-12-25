@@ -1,18 +1,12 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
 import { _electron as electron } from "playwright";
+import { selectDesktopTarget } from "./desktop-target.ts";
 
-const desktop = new URL("../../apps/desktop/", import.meta.url);
-// The electron package records its platform binary here after install-electron.
-const distribution = new URL("node_modules/electron/", desktop);
-const binary = await readFile(new URL("path.txt", distribution), "utf8");
-
-const app = await electron.launch({
-  executablePath: fileURLToPath(new URL(`dist/${binary}`, distribution)),
-  args: [fileURLToPath(desktop)],
-});
+const output = process.argv[2];
+const target = output === undefined ? "development" : "packaged";
+const app = await electron.launch(await selectDesktopTarget(output));
 try {
+  assert.equal(await app.evaluate((host) => host.app.isPackaged), target === "packaged");
   const page = await app.firstWindow();
   await page.waitForLoadState("networkidle");
   const problems: string[] = [];
@@ -98,7 +92,7 @@ try {
   });
   assert.deepEqual(await attempt, { prevented: true, url: "app://local/", windows: 1 });
   assert.deepEqual(takeProblems(), [], "renderer and policy errors");
-  console.log("PASS: desktop routes, accessible name, theme, CSP and navigation policy");
+  console.log(`PASS (${target}): desktop routes, field name, theme, CSP and navigation policy`);
 } finally {
   await app.close();
 }

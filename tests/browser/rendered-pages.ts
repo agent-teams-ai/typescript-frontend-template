@@ -8,7 +8,7 @@ const routes = [
 ] as const;
 
 /** Shared contract for hosts that render HTML before the application starts. */
-export async function checkRenderedPages({ page, origin }: SmokeContext): Promise<void> {
+export async function checkRenderedPages({ page, origin, openPage }: SmokeContext): Promise<void> {
   const responses = await Promise.all(
     routes.map(({ path }) => page.request.get(origin + path, { headers: { accept: "text/html" } })),
   );
@@ -31,6 +31,17 @@ export async function checkRenderedPages({ page, origin }: SmokeContext): Promis
     const response = await page.request.get(origin + missing, { headers: { accept: "text/html" } });
     assert.equal(response.status(), 404, missing);
   }
+
+  const plain = await openPage({ javaScriptEnabled: false });
+  await plain.goto(origin);
+  assert.equal(
+    await plain
+      .getByTestId("document-preview")
+      .evaluate((element) => getComputedStyle(element).color),
+    "rgb(20, 37, 56)",
+    "default theme colors before JavaScript",
+  );
+  await plain.close();
 
   await page.goto(origin, { waitUntil: "networkidle" });
   const title = page.getByTestId("document-title");
