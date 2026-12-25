@@ -2,6 +2,7 @@ name: CI
 
 on:
   pull_request:
+  merge_group:
   push:
     branches: [main]
 
@@ -57,8 +58,8 @@ jobs:
 
   desktop:
     # Always reports, so it can be a required check. The steps run only for changes that can affect it.
-    name: Desktop on macOS
-    runs-on: macos-15
+    name: Desktop
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -79,7 +80,7 @@ jobs:
           set -euo pipefail
           affected=true
           if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
-            decision="affected: every push to main runs the test"
+            decision="affected: only a pull request can skip the test"
           else
             git rev-parse --verify --quiet 'HEAD^2' > /dev/null
             git diff --name-only -z --no-renames 'HEAD^1' HEAD > "$RUNNER_TEMP/changed"
@@ -111,4 +112,6 @@ jobs:
           pnpm --dir apps/desktop exec install-electron
           pnpm web:single
           pnpm --dir apps/desktop build
-          pnpm test:desktop
+          # Ubuntu blocks the user namespaces that the Chromium sandbox needs. Keep the sandbox on.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          xvfb-run --auto-servernum pnpm test:desktop
