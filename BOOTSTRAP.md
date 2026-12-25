@@ -173,7 +173,7 @@ See the [pinned original qualification record](https://github.com/agent-teams-ai
 
 ### Local Central preflight
 
-The unchanged [Central implementation](https://github.com/agent-teams-ai/.github/blob/3be67a0523e4217999a052e8842393785f8e3300/scripts/check-repository-admission.ts) returned **incomplete** on this configuration. The local preflight used Node 26.12.1, its actual trusted identity fixture and yaml 2.9.0. The hosted [workflow](https://github.com/agent-teams-ai/.github/blob/3be67a0523e4217999a052e8842393785f8e3300/.github/workflows/repository-admission-check.yml) selects Node 26.11.1 for its central reader. Keep these observations separate.
+The unchanged [Central implementation](https://github.com/agent-teams-ai/.github/blob/3be67a0523e4217999a052e8842393785f8e3300/scripts/check-repository-admission.ts) returned **incomplete** on this configuration. The local preflight used Node 26.12.1, its actual trusted identity fixture and yaml 2.9.0. The hosted [workflow](https://github.com/agent-teams-ai/.github/blob/d96d12033ba62024a812c4b7949f6872cc03c808/.github/workflows/repository-admission-check.yml) selects Node 26.11.1 for its central reader. Keep these observations separate.
 
 The local Central candidate based on `7657157e` returned `configured_not_qualified` on this starter with Node 26.11.1. The pinned caller remains unchanged. The local policy has two differences.
 
