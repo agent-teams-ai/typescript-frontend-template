@@ -66,8 +66,7 @@ name: Document editor session
 - scrollUntilVisible:
     element: "Revision 2"
 
-# A refused title shows its error. On iOS it also gets the focus back, and the open keyboard leaves
-# the error visible. See the known limit for Android in BOOTSTRAP.md.
+# A refused title shows its error and gets the focus back, and the open keyboard leaves the error visible.
 - scrollUntilVisible:
     element:
       id: "document-title"
@@ -95,22 +94,18 @@ name: Document editor session
     timeout: 3000
 - takeScreenshot: ${OUTPUT}/refused
 # Typing without a tap proves the focus: Maestro does not report it on iOS.
-- runFlow:
-    when:
-      platform: iOS
+- repeat:
+    times: 4
+    while:
+      notVisible:
+        id: "document-title"
+        text: "Third title"
     commands:
-      - repeat:
-          times: 4
-          while:
-            notVisible:
-              id: "document-title"
-              text: "Third title"
-          commands:
-            - eraseText: 30
-            - inputText: "Third title"
-      - assertVisible:
-          id: "document-title"
-          text: "Third title"
+      - eraseText: 30
+      - inputText: "Third title"
+- assertVisible:
+    id: "document-title"
+    text: "Third title"
 
 # An unsaved draft survives the background, both routes and a theme change.
 - scrollUntilVisible:
