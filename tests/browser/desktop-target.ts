@@ -13,6 +13,7 @@ import { desktopPackageName, readProductIdentity } from "../../scripts/desktop/p
 export interface DesktopTarget {
   readonly executablePath: string;
   readonly args: string[];
+  readonly chromiumSandbox: true;
 }
 
 /** The electron package records its platform binary here after install-electron. */
@@ -22,6 +23,7 @@ async function developmentTarget(): Promise<DesktopTarget> {
   return {
     executablePath: fileURLToPath(new URL(`dist/${binary}`, distribution)),
     args: [desktopRoot],
+    chromiumSandbox: true,
   };
 }
 
@@ -49,7 +51,7 @@ async function packagedTarget(output: string): Promise<DesktopTarget> {
     process.platform === "darwin" || process.platform === "win32"
       ? executable[process.platform]
       : productName;
-  return { executablePath: join(directory, relativePath), args: [] };
+  return { executablePath: join(directory, relativePath), args: [], chromiumSandbox: true };
 }
 
 /** Without a directory this is the development host, otherwise the application packaged there. */

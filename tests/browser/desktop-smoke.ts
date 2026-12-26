@@ -7,6 +7,7 @@ const target = output === undefined ? "development" : "packaged";
 const app = await electron.launch(await selectDesktopTarget(output));
 try {
   assert.equal(await app.evaluate((host) => host.app.isPackaged), target === "packaged");
+  assert.equal(await app.evaluate((host) => host.app.commandLine.hasSwitch("no-sandbox")), false);
   const page = await app.firstWindow();
   await page.waitForLoadState("networkidle");
   const problems: string[] = [];

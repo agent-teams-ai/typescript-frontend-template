@@ -8,6 +8,7 @@ import {
   assertDesktopDependencyClosure,
   assertPackageDestinationAvailable,
   desktopPackageDirectory,
+  desktopRoot,
 } from "../../scripts/desktop/packaged-app.ts";
 import {
   assertReleaseIdentity,
@@ -26,6 +27,10 @@ const identity: ProductIdentity = {
     urlScheme: "first-product",
   },
 };
+
+await test("the quoted Electron app argument has no trailing path separator", () => {
+  assert.equal(desktopRoot, join(repositoryRoot, "apps", "desktop"));
+});
 
 await test("packaging refuses indirect runtime dependencies before writing an archive", async () => {
   const root = await mkdtemp(join(tmpdir(), "desktop-closure-"));

@@ -113,6 +113,16 @@ async function checkConcurrentHtml(origin: string): Promise<void> {
 const previewColor = (page: Page) =>
   page.getByTestId("document-preview").evaluate((element) => getComputedStyle(element).color);
 
+// System deliberately starts with the server's light fallback. Network idle does not imply
+// that React has committed the client scheme. Keep the exact color check after that transition.
+async function waitForDarkSystemTheme(page: Page, brand: InputBrand): Promise<void> {
+  await page.waitForFunction(
+    (theme) => document.getElementsByClassName(theme).length > 0,
+    `t_${brand.Dark}`,
+    { timeout: 10_000 },
+  );
+}
+
 /** Every palette is checked before JavaScript, then after hydration with a dark system scheme. */
 async function checkVisitors({ origin, openPage }: SmokeContext): Promise<void> {
   await Promise.all(
@@ -136,6 +146,9 @@ async function checkVisitors({ origin, openPage }: SmokeContext): Promise<void> 
       const page = await openPage({ colorScheme: "dark" });
       await page.context().addCookies([cookie]);
       await page.goto(origin, { waitUntil: "networkidle" });
+      if (choice.appearance === "System") {
+        await waitForDarkSystemTheme(page, choice.brand);
+      }
       assert.equal(
         await previewColor(page),
         inputColor(choice.brand, choice.appearance === "Light" ? "Light" : "Dark"),
@@ -171,12 +184,14 @@ async function checkRemembered({ origin, openPage }: SmokeContext): Promise<void
   );
   await brandButton(page, brand).click();
   await appearanceButton(page, "System").click();
+  await waitForDarkSystemTheme(page, brand);
   assert.equal(
     await previewColor(page),
     inputColor(brand, "Dark"),
     "System follows the dark color scheme",
   );
   await page.reload({ waitUntil: "networkidle" });
+  await waitForDarkSystemTheme(page, brand);
   assert.equal(
     await previewColor(page),
     inputColor(brand, "Dark"),

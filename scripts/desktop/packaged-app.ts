@@ -5,7 +5,8 @@ import { fileURLToPath } from "node:url";
 import { repositoryRoot } from "../command.ts";
 import { desktopPackageName, type ProductIdentity } from "./product-identity.ts";
 
-export const desktopRoot = fileURLToPath(new URL("../../apps/desktop/", import.meta.url));
+// Playwright quotes the path on Windows. A final backslash escapes the closing quote.
+export const desktopRoot = fileURLToPath(new URL("../../apps/desktop", import.meta.url));
 
 export interface DesktopManifest {
   readonly dependencies: Readonly<Record<string, string>>;
