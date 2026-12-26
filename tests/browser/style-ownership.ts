@@ -31,17 +31,30 @@ export async function checkStyleOwnership(page: Page): Promise<void> {
   const require = createRequire(new URL("../../apps/universal/package.json", import.meta.url));
   const entry = await readFile(require.resolve("@agent-teams/ui-tamagui/styles"), "utf8");
   const moduleUrl = new URL("/__ui-style-ownership-test__.js", page.url()).href;
+  const probeUrl = new URL("/__ui-style-probe__.js", page.url()).href;
+  // A tiny browser module imports the real entry unchanged. Keep its handle on the
+  // test script itself so no application global or server route is needed.
+  const probe = `
+    import { installThemeStyles } from "./__ui-style-ownership-test__.js";
+    const script = document.querySelector('script[src="' + import.meta.url + '"]');
+    script.installThemeStyles = installThemeStyles;
+  `;
   await page.route(moduleUrl, (route) =>
     route.fulfill({ contentType: "text/javascript", body: entry }),
   );
+  await page.route(probeUrl, (route) =>
+    route.fulfill({ contentType: "text/javascript", body: probe }),
+  );
   try {
-    const result = await page.evaluate(async (url) => {
-      const module = (await import(url)) as {
+    const script = await page.addScriptTag({ type: "module", url: probeUrl });
+    const result = await script.evaluate((element) => {
+      const probeScript = element as HTMLScriptElement & {
         readonly installThemeStyles: (owner: string, readCss: () => string) => boolean;
       };
+      probeScript.remove();
       let reads = 0;
       try {
-        module.installThemeStyles("incompatible-independent-host", () => {
+        probeScript.installThemeStyles("incompatible-independent-host", () => {
           reads++;
           return ":root { --foreign-host: 1; }";
         });
@@ -49,7 +62,7 @@ export async function checkStyleOwnership(page: Page): Promise<void> {
       } catch (error) {
         return { reads, error: (error as Error).message };
       }
-    }, moduleUrl);
+    });
     assert.match(result.error, /UI_THEME_STYLES_OWNER_CONFLICT/u);
     assert.equal(result.reads, 0, "an independent Host is refused before reading or replacing CSS");
     assert.deepEqual(
@@ -67,6 +80,7 @@ export async function checkStyleOwnership(page: Page): Promise<void> {
       "",
     );
   } finally {
+    await page.unroute(probeUrl);
     await page.unroute(moduleUrl);
   }
 }
