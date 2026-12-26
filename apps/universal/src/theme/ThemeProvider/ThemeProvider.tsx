@@ -11,10 +11,11 @@ import {
   type Brand,
   type ThemeChoice,
 } from "./themeChoices";
+import { themeNamespace } from "./themeNamespace";
 import { readRequestChoice, rememberChoice, RequestChoice } from "./themeRequest";
 import { useSystemScheme } from "./useSystemScheme";
 
-const stylesInstalled = installThemeStyles(() => config.getCSS());
+const stylesInstalled = installThemeStyles(themeNamespace, () => config.getCSS());
 
 interface ThemeSelection extends ThemeChoice {
   readonly setBrand: (value: Brand) => void;

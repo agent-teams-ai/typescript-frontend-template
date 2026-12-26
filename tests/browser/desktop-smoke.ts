@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { _electron as electron } from "playwright";
 import { selectDesktopTarget } from "./desktop-target.ts";
+import { assertStyleOwner } from "./style-ownership.ts";
 
 const output = process.argv[2];
 const target = output === undefined ? "development" : "packaged";
@@ -26,6 +27,7 @@ try {
 
   // Reload after the listeners exist, so the first render is observed as well.
   await page.reload({ waitUntil: "networkidle" });
+  await assertStyleOwner(page);
   assert.equal(page.url(), "app://local/");
   const title = page.getByRole("textbox", { name: "Document title" });
   await title.fill("Desktop document");

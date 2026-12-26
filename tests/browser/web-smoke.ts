@@ -9,6 +9,7 @@ import {
 } from "./theme-contrast.ts";
 import { inputBrands, inputColor, inputDefault } from "../support/theme-inputs.ts";
 import { serveFiles } from "./web-host.ts";
+import { checkStyleOwnership } from "./style-ownership.ts";
 
 /** An IME confirmation never saves. Only Chromium lets automation drive a real composition. */
 async function confirmComposition(page: Page): Promise<void> {
@@ -71,6 +72,7 @@ await runBrowserSmoke(
     const revision = page.getByTestId("document-revision");
     const save = page.getByTestId("save-document");
     await title.waitFor({ state: "visible" });
+    await checkStyleOwnership(page);
     const heading = await page.getByText("Give your ideas a name.").boundingBox();
     assert.ok(heading !== null && heading.height < 100, "the heading keeps its line height");
     await title.fill("A fresh perspective");

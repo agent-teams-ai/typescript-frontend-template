@@ -1,7 +1,7 @@
-import { productIdentity } from "../../productIdentity.ts";
 import { formatChoice, parseChoice, type ThemeChoice } from "./themeChoices.ts";
+import { themeNamespace } from "./themeNamespace.ts";
 
-export const themeCookieName = `${productIdentity.id}-${productIdentity.channel}-theme-choice`;
+export const themeCookieName = `${themeNamespace}-theme-choice`;
 const lifetimeSeconds = 60 * 60 * 24 * 365;
 
 export function readThemeCookie(header: string | null): ThemeChoice {
