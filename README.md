@@ -6,7 +6,7 @@ The hosted checks and organization admission pass on the default branch. The [qu
 
 ## Start here
 
-Use Node 26.15.1 and pnpm 11.28.10. CI also runs the source checks on Node 24. Keep install scripts disabled.
+Use Node 26.15.1 and pnpm 11.29.1. CI also runs the source checks on Node 24. Keep install scripts disabled.
 
 ```sh
 pnpm install --frozen-lockfile --ignore-scripts --config.engine-strict=true --strict-peer-dependencies
