@@ -1,12 +1,23 @@
 import assert from "node:assert/strict";
 import type { Page } from "playwright";
 import { runBrowserSmoke, type SmokeContext } from "./browser-run.ts";
+import {
+  appearanceButton,
+  brandButton,
+  checkAllThemeInputs,
+  checkContrastNegativeControl,
+} from "./theme-contrast.ts";
+import { inputBrands, inputColor, inputDefault } from "../support/theme-inputs.ts";
 import { serveFiles } from "./web-host.ts";
 
 /** An IME confirmation never saves. Only Chromium lets automation drive a real composition. */
 async function confirmComposition(page: Page): Promise<void> {
   const ime = await page.context().newCDPSession(page);
-  await ime.send("Input.imeSetComposition", { text: "日本", selectionStart: 2, selectionEnd: 2 });
+  await ime.send("Input.imeSetComposition", {
+    text: "日本",
+    selectionStart: 2,
+    selectionEnd: 2,
+  });
   await ime.send("Input.dispatchKeyEvent", {
     type: "rawKeyDown",
     key: "Enter",
@@ -80,40 +91,43 @@ await runBrowserSmoke(
       true,
       "a refused title gets focus back",
     );
-    const forest = page.getByRole("button", { name: "Forest" });
-    const dark = page.getByRole("button", { name: "Dark" });
-    const colorBefore = await preview.evaluate((e) => getComputedStyle(e).color);
+    const selectedBrand = inputBrands.at(-1) ?? inputDefault;
+    const brand = brandButton(page, selectedBrand);
+    const dark = appearanceButton(page, "Dark");
     // Both clicks land before React renders again, and neither choice may be lost.
     const darkButton = await dark.elementHandle();
-    await forest.evaluate((element: HTMLElement, second) => {
+    await brand.evaluate((element: HTMLElement, second) => {
       element.click();
       (second as HTMLElement).click();
     }, darkButton);
-    await page.locator('button[aria-pressed="true"]', { hasText: "Dark" }).waitFor();
+    await page
+      .getByTestId("appearance-options")
+      .locator('button[aria-pressed="true"]', { hasText: "Dark" })
+      .waitFor();
     const colorAfter = await preview.evaluate((e) => getComputedStyle(e).color);
-    assert.notEqual(
-      colorBefore,
+    assert.equal(
       colorAfter,
-      `theme must change preview text color: ${colorBefore}`,
+      inputColor(selectedBrand, "Dark"),
+      "selected raw palette colors apply",
     );
     assert.equal(
-      (await forest.getAttribute("aria-selected")) ?? (await forest.getAttribute("aria-pressed")),
+      (await brand.getAttribute("aria-selected")) ?? (await brand.getAttribute("aria-pressed")),
       "true",
-      "forest selection",
+      "brand selection",
     );
     assert.equal(
       (await dark.getAttribute("aria-selected")) ?? (await dark.getAttribute("aria-pressed")),
       "true",
       "dark selection",
     );
+    await checkAllThemeInputs(page);
+    await checkContrastNegativeControl(page);
+    await brandButton(page, selectedBrand).click();
     await title.fill("A draft across routes");
     await page.getByRole("link", { name: "Appearance settings" }).click();
     await page.getByText("Appearance", { exact: true }).waitFor();
-    assert.equal(
-      await page.getByRole("button", { name: "Forest" }).getAttribute("aria-pressed"),
-      "true",
-    );
-    const appearanceDark = page.getByRole("button", { name: "Dark", exact: true });
+    assert.equal(await brandButton(page, selectedBrand).getAttribute("aria-pressed"), "true");
+    const appearanceDark = appearanceButton(page, "Dark");
     await appearanceDark.focus();
     await page.keyboard.press("Space");
     assert.equal(
@@ -124,10 +138,7 @@ await runBrowserSmoke(
     await page.getByRole("button", { name: "Back to document" }).click();
     assert.equal(await title.inputValue(), "A draft across routes");
     assert.match(await revision.innerText(), /Revision 3/);
-    assert.equal(
-      await page.getByRole("button", { name: "Forest" }).getAttribute("aria-pressed"),
-      "true",
-    );
+    assert.equal(await brandButton(page, selectedBrand).getAttribute("aria-pressed"), "true");
     await page.getByRole("link", { name: "Appearance settings" }).click();
     await page.getByText("Appearance", { exact: true }).waitFor();
     await page.goBack();

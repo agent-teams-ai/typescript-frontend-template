@@ -361,7 +361,7 @@ await test("selected workspace roots cannot redirect qualification writes throug
   }
 });
 
-await test("app identities change without rewriting external scope, URLs or schemes", async () => {
+await test("workspace renames leave external names, URLs and unrelated config fields alone", async () => {
   const source = await mkdtemp(join(tmpdir(), "starter-app-identity-"));
   try {
     await mkdir(join(source, "packages/feature"), { recursive: true });
@@ -373,7 +373,7 @@ await test("app identities change without rewriting external scope, URLs or sche
     const input = `slug: 'original-project',\nscheme: 'original-project',\nurl: 'https://example.org/original-project',\nexternal: '@source/external',\npackage: '@source/feature',\nuri: 'original-project://local',\n`;
     assert.equal(
       rewrite(input, "apps/universal/app.config.ts"),
-      `slug: 'next',\nscheme: 'next',\nurl: 'https://example.org/original-project',\nexternal: '@source/external',\npackage: '@copy/feature',\nuri: 'original-project://local',\n`,
+      `slug: 'original-project',\nscheme: 'original-project',\nurl: 'https://example.org/original-project',\nexternal: '@source/external',\npackage: '@copy/feature',\nuri: 'original-project://local',\n`,
     );
     assert.equal(
       rewrite(
@@ -381,6 +381,55 @@ await test("app identities change without rewriting external scope, URLs or sche
         "apps/universal/src/index.ts",
       ),
       "https://example.org/original-project @source/external @copy/universal",
+    );
+  } finally {
+    await rm(source, { recursive: true, force: true });
+  }
+});
+
+await test("a retained rebranded product copy gets new development identity and cannot inherit release IDs", async () => {
+  const source = await mkdtemp(join(tmpdir(), "starter-product-identity-"));
+  try {
+    await mkdir(join(source, "packages/feature"), { recursive: true });
+    await writeFile(join(source, "package.json"), '{"name":"@source/original-project"}');
+    await writeFile(join(source, "packages/feature/package.json"), '{"name":"@source/feature"}');
+    const original = {
+      id: "lasting-id",
+      channel: "stable",
+      name: "Renamed product",
+      release: {
+        desktopBundleId: "dev.company.original",
+        iosBundleIdentifier: "dev.company.original",
+        androidPackage: "dev.company.original",
+        urlScheme: "original-owned",
+      },
+    };
+    const rewrite = await prepareConsumerIdentity(source, "second-product", "@second/", () => true);
+    const renamed = JSON.parse(
+      rewrite(JSON.stringify(original), "product-identity.json"),
+    ) as typeof original;
+    assert.deepEqual(renamed, {
+      id: "second-product",
+      channel: "development",
+      name: "second-product Development",
+      release: {
+        desktopBundleId: "org.example.document-studio",
+        iosBundleIdentifier: "org.example.document-studio",
+        androidPackage: "org.example.documentstudio",
+        urlScheme: "example-document-studio",
+      },
+    });
+    const untouched = JSON.stringify(original);
+    assert.equal(rewrite(untouched, "unowned-identity.json"), untouched);
+    await writeFile(
+      join(source, "package.json"),
+      rewrite('{"name":"@source/original-project"}', "package.json"),
+    );
+    await writeFile(join(source, "packages/feature/package.json"), '{"name":"@second/feature"}');
+    const second = await prepareConsumerIdentity(source, "third-product", "@third/", () => true);
+    assert.equal(
+      (JSON.parse(second(JSON.stringify(renamed), "product-identity.json")) as typeof original).id,
+      "third-product",
     );
   } finally {
     await rm(source, { recursive: true, force: true });

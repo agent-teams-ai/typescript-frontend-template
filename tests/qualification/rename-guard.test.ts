@@ -19,6 +19,7 @@ import { prepareConsumerCopy } from "../../scripts/copy-consumer.ts";
 
 async function copyRenameEntrypoint(root: string): Promise<void> {
   await mkdir(join(root, "scripts"));
+  await cp(join(repositoryRoot, "product-identity.json"), join(root, "product-identity.json"));
   for (const path of [
     "scripts/renamed-consumer.ts",
     "scripts/managed-copy-source.ts",

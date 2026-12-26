@@ -55,6 +55,7 @@ const command = [
 ];
 try {
   await copyConsumer(root);
+  await checkCommands(root);
   await runNode(command, root);
   const reject = async (
     path: string,
@@ -86,6 +87,51 @@ try {
     'import "node:fs";\n',
     "forbidden-builtin-dependency",
   );
+  for (const path of [
+    "apps/universal/src/components/DocumentEditor/forbidden-composition.ts",
+    "apps/universal/app/appearance.tsx",
+  ]) {
+    const original =
+      path === "apps/universal/app/appearance.tsx"
+        ? await readFile(join(root, path), "utf8")
+        : undefined;
+    for (const source of [
+      'import { createMemoryDocumentStore } from "@starter/document/memory";\nexport const store = createMemoryDocumentStore();\n',
+      'import { createDocument } from "@starter/document";\nexport const assemble = createDocument;\n',
+    ]) {
+      await reject(path, source, "forbidden-package-dependency", original);
+    }
+  }
+  await reject(
+    "apps/universal/app/appearance.tsx",
+    'export { createDocumentApi } from "../composition/createDocumentApi";\n',
+    "forbidden-boundary-dependency",
+    await readFile(join(root, "apps/universal/app/appearance.tsx"), "utf8"),
+  );
+  await reject(
+    "apps/universal/app/appearance.tsx",
+    'export { default } from "./_layout";\n',
+    "forbidden-boundary-dependency",
+    await readFile(join(root, "apps/universal/app/appearance.tsx"), "utf8"),
+  );
+  await reject(
+    "apps/universal/app/second-composition.tsx",
+    'import { createMemoryDocumentStore } from "@starter/document/memory";\nexport const store = createMemoryDocumentStore();\n',
+    "unclassified-source-file",
+  );
+  // The approved application entry can choose a different adapter without granting UI that access.
+  const assembly = "apps/universal/composition/createDocumentApi.ts";
+  const originalAssembly = await readFile(join(root, assembly), "utf8");
+  try {
+    await writeFile(
+      join(root, assembly),
+      `import { createDocument } from "@starter/document";\nimport type { DocumentApi, DocumentStore } from "@starter/document-contracts";\nconst store: DocumentStore = { load: async () => ({ status: "empty" }), renameIfRevision: async () => ({ status: "unavailable" }) };\nexport const createDocumentApi = (): DocumentApi => createDocument(store);\n`,
+    );
+    await runNode(command, root);
+    process.stdout.write("Application adapter substitution accepted\n");
+  } finally {
+    await writeFile(join(root, assembly), originalAssembly);
+  }
   const application = "packages/document/src/features/document/application/create-document.ts";
   const previous = await readFile(join(root, application), "utf8");
   await reject(
@@ -126,7 +172,6 @@ try {
   assert.ok(typeof manifest.scripts === "object" && manifest.scripts !== null);
   const scripts: Record<string, unknown> = { ...manifest.scripts };
   assert.ok(typeof scripts.check === "string");
-  await checkCommands(root);
   const rejectScripts = async (changes: Record<string, unknown>, message: RegExp) => {
     await writeFile(
       manifestPath,
@@ -136,6 +181,33 @@ try {
     process.stdout.write(`package.json: ${message.source} rejected\n`);
   };
   await rejectScripts({ test: "echo pass" }, /changed its command/u);
+  await rejectScripts(
+    { check: scripts.check.replace(" && pnpm frontend:check", "") },
+    /must run pnpm frontend:check/u,
+  );
+  for (const name of ["frontend:check", "identity:check", "tokens:check", "test:frontend-model"]) {
+    await rejectScripts({ [name]: undefined }, /changed its command/u);
+    await rejectScripts({ [name]: "echo pass" }, /changed its command/u);
+  }
+  await writeFile(manifestPath, JSON.stringify(manifest));
+  for (const [path, name] of [
+    ["apps/universal/package.json", "typecheck"],
+    ["apps/desktop/package.json", "build"],
+  ] as const) {
+    const appPath = join(root, path);
+    const app = await readObject(appPath);
+    assert.ok(typeof app.scripts === "object" && app.scripts !== null);
+    try {
+      await writeFile(
+        appPath,
+        JSON.stringify({ ...app, scripts: { ...app.scripts, [name]: "echo pass" } }),
+      );
+      await assert.rejects(checkCommands(root), /changed its command/u);
+      process.stdout.write(`${path}: ${name} no-op rejected\n`);
+    } finally {
+      await writeFile(appPath, JSON.stringify(app));
+    }
+  }
   await rejectScripts(
     { check: scripts.check.replace(" && pnpm test:boundaries", "") },
     /must run pnpm test:boundaries/u,

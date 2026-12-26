@@ -27,6 +27,28 @@ export async function assertCopyPath(
   }
 }
 
+function developmentIdentity(projectId: string): string {
+  // A new product starts with distinct development identity. It must choose its own
+  // publisher identifiers explicitly rather than inherit another product's release IDs.
+  return (
+    JSON.stringify(
+      {
+        id: projectId,
+        channel: "development",
+        name: `${projectId} Development`,
+        release: {
+          desktopBundleId: "org.example.document-studio",
+          iosBundleIdentifier: "org.example.document-studio",
+          androidPackage: "org.example.documentstudio",
+          urlScheme: "example-document-studio",
+        },
+      },
+      null,
+      2,
+    ) + "\n"
+  );
+}
+
 /** Derive identity from manifests so a retained copy never rewrites this algorithm. */
 export async function prepareConsumerIdentity(
   sourceRoot: string,
@@ -117,6 +139,9 @@ export async function prepareConsumerIdentity(
     "Project and workspace package names must be distinct.",
   );
   return (bytes, path) => {
+    if (path === "product-identity.json") {
+      return developmentIdentity(projectId);
+    }
     const selected = new Map(replacements);
     if (path === "package.json") {
       selected.set(rootName, `${scope}${projectId}`);
@@ -136,16 +161,6 @@ export async function prepareConsumerIdentity(
       assert.notEqual(replacement, undefined);
       return String(replacement);
     });
-    if (path === "apps/universal/app.config.ts") {
-      const appField = new RegExp(
-        `^(\\s*(?:slug|scheme):\\s*)(["'])${escapeIdentity(sourceProject)}\\2`,
-        "gmu",
-      );
-      return renamed.replace(
-        appField,
-        (_match: string, prefix: string, quote: string) => `${prefix}${quote}${projectId}${quote}`,
-      );
-    }
     const field =
       path === "foundation.config.yaml"
         ? "id"
@@ -183,7 +198,6 @@ export async function prepareConsumerCopy(persistent = false, sourceRoot = repos
     ".foundation-retired-evidence-",
     ".cache",
     "coverage",
-    ".expo",
     "dist",
   ]);
   const metadata = await lstat(join(sourceRoot, ".git")).catch((error: unknown) => {
@@ -229,6 +243,9 @@ export async function prepareConsumerCopy(persistent = false, sourceRoot = repos
     }
   }
   const includes = (path: string): boolean =>
+    path !== "apps/universal/expo-env.d.ts" &&
+    path !== "apps/universal/.expo" &&
+    !path.startsWith("apps/universal/.expo/") &&
     path.split("/").every((part) => !excluded.has(part)) &&
     (selected === undefined || selected.has(path));
   // A portable source without Git retains its explicit directory-copy contract.

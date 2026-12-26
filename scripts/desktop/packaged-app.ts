@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
-import { readFile, realpath } from "node:fs/promises";
+import { lstat, readFile, realpath } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { repositoryRoot } from "../command.ts";
+import { desktopPackageName, type ProductIdentity } from "./product-identity.ts";
 
 export const desktopRoot = fileURLToPath(new URL("../../apps/desktop/", import.meta.url));
 
 export interface DesktopManifest {
-  readonly productName: string;
   readonly dependencies: Readonly<Record<string, string>>;
   readonly devDependencies: { readonly electron: string };
 }
@@ -15,6 +15,55 @@ export interface DesktopManifest {
 export async function readDesktopManifest(): Promise<DesktopManifest> {
   const path = new URL("../../apps/desktop/package.json", import.meta.url);
   return JSON.parse(await readFile(path, "utf8")) as DesktopManifest;
+}
+
+/** pnpm's children live outside the direct-dependency archive; fail before packaging bytes. */
+export async function assertDesktopDependencyClosure(
+  manifest: DesktopManifest,
+  root = desktopRoot,
+): Promise<void> {
+  for (const name of Object.keys(manifest.dependencies)) {
+    const dependency = JSON.parse(
+      await readFile(join(root, "node_modules", name, "package.json"), "utf8"),
+    ) as Record<string, Record<string, unknown> | undefined>;
+    const children = new Set([
+      ...Object.keys(dependency.dependencies ?? {}),
+      ...Object.keys(dependency.optionalDependencies ?? {}),
+      // Electron is supplied by the host, not by an archived node_modules tree.
+      ...Object.keys(dependency.peerDependencies ?? {}).filter((child) => child !== "electron"),
+    ]);
+    assert.equal(
+      children.size,
+      0,
+      `DESKTOP_DEPENDENCY_CLOSURE: ${name} requires ${[...children].toSorted().join(", ")}; bundle the host before packaging`,
+    );
+  }
+}
+
+export function desktopPackageDirectory(
+  output: string,
+  identity: ProductIdentity,
+  platform = process.platform,
+  architecture = process.arch,
+): string {
+  return join(output, `${desktopPackageName(identity)}-${platform}-${architecture}`);
+}
+
+/** Even another build using the same ID is occupied; never infer ownership from a display name. */
+export async function assertPackageDestinationAvailable(
+  output: string,
+  identity: ProductIdentity,
+): Promise<void> {
+  const destination = desktopPackageDirectory(output, identity);
+  try {
+    await lstat(destination);
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+      return;
+    }
+    throw error;
+  }
+  throw new Error(`DESKTOP_OUTPUT_OCCUPIED: ${destination}; choose an empty destination`);
 }
 
 /** Resolves symbolic links in the existing part of a path that may not exist yet. */

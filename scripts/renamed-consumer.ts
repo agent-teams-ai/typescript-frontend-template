@@ -15,7 +15,14 @@ import { tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, sep } from "node:path";
 import { docsInfoV2, docsInitApply, docsInitPlan } from "@agent-teams/docs-protocol";
 import { assertCopyPath, prepareConsumerCopy, prepareConsumerIdentity } from "./copy-consumer.ts";
-import { qualifyConsumerInstall, repositoryRoot, runGit, runNode, runPnpm } from "./command.ts";
+import {
+  consumerQualificationTimeoutMs,
+  qualifyConsumerInstall,
+  repositoryRoot,
+  runGit,
+  runNode,
+  runPnpm,
+} from "./command.ts";
 import { inspectManagedCopySource } from "./managed-copy-source.ts";
 
 /** The port-property lint rule must run in the independent copy. */
@@ -35,9 +42,6 @@ async function qualifyPortSignatureLint(root: string): Promise<void> {
     await writeFile(path, original);
   }
 }
-
-/** A complete suite in a cold copy can outlast the default deadline on a busy machine. */
-const suiteTimeoutMs = 300_000;
 
 const copyArguments = process.argv.slice(2);
 const persistent = copyArguments[0] === "--persistent";
@@ -136,6 +140,7 @@ if (destination !== undefined) {
 const copySelection = await prepareConsumerCopy(destination !== undefined);
 const rewritePaths = [
   "package.json",
+  "product-identity.json",
   "pnpm-workspace.yaml",
   "foundation.config.yaml",
   "architecture/package-catalog.yaml",
@@ -242,7 +247,7 @@ try {
     await writeFile(join(root, "package.json"), managedSource.manifestBytes);
   }
   const qualify = async (script: string): Promise<void> => {
-    await runPnpm([script], root, [0], { timeoutMs: suiteTimeoutMs });
+    await runPnpm([script], root, [0], { timeoutMs: consumerQualificationTimeoutMs });
   };
   const rewrite = async (path: string): Promise<void> => {
     await assertCopyPath(root, path);
@@ -353,6 +358,8 @@ try {
   }
   cancellation.signal.throwIfAborted();
   await runPnpm(["clean"], root);
+  cancellation.signal.throwIfAborted();
+  await runPnpm(["identity:build"], root);
   cancellation.signal.throwIfAborted();
   await runPnpm(["exec", "stack-toolchain", "fix", "--", ...rewrittenSources], root);
   cancellation.signal.throwIfAborted();

@@ -5,7 +5,7 @@
   "type": "module",
   "main": "expo-router/entry",
   "scripts": {
-    "start": "expo start",
+    "start": "node ../../scripts/desktop/build-identity.ts --check && expo start",
     "typecheck": "tsc --noEmit",
     "export:single": "cross-env EXPO_WEB_OUTPUT=single expo export --platform web --output-dir dist/single --max-workers 2",
     "export:static": "cross-env EXPO_WEB_OUTPUT=static expo export --platform web --output-dir dist/static --max-workers 2",

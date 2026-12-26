@@ -1,4 +1,8 @@
-import type { DocumentApi, DocumentSnapshot } from "@starter/document-contracts";
+import type {
+  DocumentApi,
+  DocumentSnapshot,
+  RenameDocumentResult,
+} from "@starter/document-contracts";
 
 export type EditorPhase =
   | "loading"
@@ -15,17 +19,27 @@ export interface EditorSnapshot {
   readonly saved: DocumentSnapshot | null;
   readonly latest: DocumentSnapshot | null;
   readonly error: string;
+  readonly canSave: boolean;
 }
 
-const initial: EditorSnapshot = {
+export const initialEditorSnapshot: EditorSnapshot = {
   phase: "loading",
   title: "",
   saved: null,
   latest: null,
   error: "",
+  canSave: false,
 };
 
-function acceptLatest(state: EditorSnapshot, keepDraft: boolean): EditorSnapshot {
+type EditorState = Omit<EditorSnapshot, "canSave">;
+
+const readErrorState: EditorState = {
+  ...initialEditorSnapshot,
+  phase: "read-error",
+  error: "Unable to load the document.",
+};
+
+function acceptLatest(state: EditorSnapshot, keepDraft: boolean): EditorState {
   return {
     phase: "ready",
     title: keepDraft ? state.title : (state.latest?.title ?? ""),
@@ -35,47 +49,94 @@ function acceptLatest(state: EditorSnapshot, keepDraft: boolean): EditorSnapshot
   };
 }
 
+function unknownSaveState(before: EditorState): EditorState {
+  return {
+    ...before,
+    phase: "unknown",
+    error: "The save result is unknown. Check the latest version before retrying.",
+  };
+}
+
+function saveResultState(before: EditorState, result: RenameDocumentResult): EditorState {
+  if (result.status === "saved") {
+    return {
+      phase: "ready",
+      title: result.document.title,
+      saved: result.document,
+      latest: null,
+      error: "",
+    };
+  }
+  if (result.status === "invalid") {
+    return { ...before, error: "Enter a valid document title." };
+  }
+  if (result.status === "conflict") {
+    return {
+      ...before,
+      phase: "conflict",
+      error: "This document changed elsewhere. Review the latest version.",
+    };
+  }
+  return unknownSaveState(before);
+}
+
 /** One model belongs to one mounted application and one DocumentApi, never to the module. */
 export function createEditorModel(document: DocumentApi) {
-  let state = initial;
+  let state = initialEditorSnapshot;
   let generation = 0;
+  let closed = false;
   const listeners = new Set<() => void>();
-  const publish = (next: EditorSnapshot) => {
-    state = next;
+  const publish = (next: EditorState) => {
+    if (closed) {
+      return;
+    }
+    state = {
+      ...next,
+      canSave: next.phase === "ready" && next.title.trim() !== next.saved?.title,
+    };
     for (const listener of listeners) {
       listener();
     }
   };
-  const current = (token: number) => token === generation;
+  const current = (token: number) => !closed && token === generation;
 
   async function load() {
+    if (closed) {
+      return;
+    }
     const token = ++generation;
-    publish({ ...initial });
+    publish({ ...initialEditorSnapshot });
+    if (!current(token)) {
+      return;
+    }
     try {
       const result = await document.read();
       if (!current(token)) {
         return;
       }
       if (result.status === "unavailable") {
-        publish({ ...initial, phase: "read-error", error: "Unable to load the document." });
+        publish(readErrorState);
       } else {
         const saved = result.status === "found" ? result.document : null;
         publish({ phase: "ready", title: saved?.title ?? "", saved, latest: null, error: "" });
       }
     } catch {
       if (current(token)) {
-        publish({ ...initial, phase: "read-error", error: "Unable to load the document." });
+        publish(readErrorState);
       }
     }
   }
 
   async function save() {
-    if (state.phase !== "ready" || state.title.trim() === state.saved?.title) {
+    if (closed || !state.canSave) {
       return;
     }
     const token = ++generation;
     const before = state;
     publish({ ...state, phase: "saving", error: "" });
+    if (!current(token)) {
+      return;
+    }
     try {
       const result = await document.rename({
         title: before.title,
@@ -84,47 +145,24 @@ export function createEditorModel(document: DocumentApi) {
       if (!current(token)) {
         return;
       }
-      if (result.status === "saved") {
-        publish({
-          phase: "ready",
-          title: result.document.title,
-          saved: result.document,
-          latest: null,
-          error: "",
-        });
-      } else if (result.status === "invalid") {
-        publish({ ...before, error: "Enter a valid document title." });
-      } else if (result.status === "conflict") {
-        publish({
-          ...before,
-          phase: "conflict",
-          error: "This document changed elsewhere. Review the latest version.",
-        });
-      } else {
-        publish({
-          ...before,
-          phase: "unknown",
-          error: "The save result is unknown. Check the latest version before retrying.",
-        });
-      }
+      publish(saveResultState(before, result));
     } catch {
       if (current(token)) {
-        publish({
-          ...before,
-          phase: "unknown",
-          error: "The save result is unknown. Check the latest version before retrying.",
-        });
+        publish(unknownSaveState(before));
       }
     }
   }
 
   async function review() {
-    if (state.phase !== "conflict" && state.phase !== "unknown") {
+    if (closed || (state.phase !== "conflict" && state.phase !== "unknown")) {
       return;
     }
     const token = ++generation;
     const before = state;
     publish({ ...state, phase: "reviewing" });
+    if (!current(token)) {
+      return;
+    }
     try {
       const result = await document.read();
       if (!current(token)) {
@@ -149,36 +187,40 @@ export function createEditorModel(document: DocumentApi) {
 
   return {
     subscribe: (listener: () => void) => {
-      listeners.add(listener);
+      if (!closed) {
+        listeners.add(listener);
+      }
       return () => {
         listeners.delete(listener);
       };
     },
     getSnapshot: () => state,
-    getServerSnapshot: () => initial,
+    getServerSnapshot: () => initialEditorSnapshot,
     load,
     dispose: () => {
+      closed = true;
       generation++;
+      listeners.clear();
     },
     setTitle: (title: string) => {
-      if (state.phase === "ready") {
+      if (!closed && state.phase === "ready") {
         publish({ ...state, title, error: "" });
       }
     },
     save,
     review,
     retry: async () => {
-      if (state.phase === "read-error") {
+      if (!closed && state.phase === "read-error") {
         await load();
       }
     },
     useLatest: () => {
-      if (state.phase === "review") {
+      if (!closed && state.phase === "review") {
         publish(acceptLatest(state, false));
       }
     },
     keepEditing: () => {
-      if (state.phase === "review") {
+      if (!closed && state.phase === "review") {
         publish(acceptLatest(state, true));
       }
     },

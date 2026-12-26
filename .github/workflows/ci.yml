@@ -55,12 +55,24 @@ jobs:
           pnpm test:web:static chromium firefox webkit
           pnpm web:server
           pnpm test:web:server chromium firefox webkit
+      - name: Export both native bundles without booting devices
+        if: ${{ !cancelled() && matrix.major == 26 && steps.install.outcome == 'success' }}
+        env:
+          EXPO_NO_TELEMETRY: '1'
+          EXPO_OFFLINE: '1'
+        run: pnpm --dir apps/universal exec expo export --platform ios --platform android --output-dir dist/native --max-workers 2
 
   desktop:
     # Always reports, so it can be a required check. The steps run only for changes that can affect it.
-    name: Desktop
-    runs-on: ubuntu-24.04
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Desktop, os: ubuntu-24.04 }
+          - { name: 'Desktop (Windows)', os: windows-2022 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -104,6 +116,7 @@ jobs:
           version: 11.29.1
       - name: Test the desktop application
         if: steps.impact.outputs.affected != 'false'
+        shell: bash
         env:
           EXPO_NO_TELEMETRY: '1'
           EXPO_OFFLINE: '1'
@@ -112,6 +125,18 @@ jobs:
           pnpm --dir apps/desktop exec install-electron
           pnpm web:single
           pnpm --dir apps/desktop build
-          # Ubuntu blocks the user namespaces that the Chromium sandbox needs. Keep the sandbox on.
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-          xvfb-run --auto-servernum pnpm test:desktop
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            # Ubuntu blocks the user namespaces that the Chromium sandbox needs. Keep the sandbox on.
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          test_desktop() {
+            if [[ "$RUNNER_OS" == Linux ]]; then
+              xvfb-run --auto-servernum pnpm "$@"
+            else
+              pnpm "$@"
+            fi
+          }
+          test_desktop test:desktop
+          test_desktop test:desktop:identity
+          node scripts/desktop/package-desktop.ts "$RUNNER_TEMP/desktop-package"
+          test_desktop test:desktop "$RUNNER_TEMP/desktop-package"

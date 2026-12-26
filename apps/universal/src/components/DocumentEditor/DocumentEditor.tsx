@@ -10,7 +10,7 @@ import { DocumentRecovery } from "../DocumentRecovery/DocumentRecovery";
 import { useDocumentSession } from "../DocumentSession/DocumentSession";
 
 export function DocumentEditor() {
-  const { title, setTitle, saved, error, phase, save } = useDocumentSession();
+  const { title, setTitle, saved, error, phase, save, canSave } = useDocumentSession();
   const saving = phase === "saving";
   const editable = phase === "ready";
   const invalidTitle = editable ? error : "";
@@ -70,7 +70,7 @@ export function DocumentEditor() {
             tone="primary"
             label="Save document"
             pending={saving}
-            disabled={(!editable && !saving) || title.trim() === saved?.title}
+            disabled={!canSave && !saving}
             onPress={submit}
           />
           <DocumentRecovery />
@@ -93,7 +93,7 @@ export function DocumentEditor() {
             <LargeText role="heading" fontSize={20} fontWeight="700">
               Preview
             </LargeText>
-            <Text color="accent" fontSize={12} fontWeight="700">
+            <Text testID="preview-live" color="text" fontSize={12} fontWeight="700">
               LIVE
             </Text>
           </XStack>
@@ -124,7 +124,7 @@ export function DocumentEditor() {
       </XStack>
       <ThemeControls />
       <Link href="/appearance">
-        <Text color="accent" textDecorationLine="underline">
+        <Text testID="appearance-link" color="text" textDecorationLine="underline">
           Appearance settings
         </Text>
       </Link>

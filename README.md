@@ -2,25 +2,29 @@
 
 Public starter for shared TypeScript applications. Start with a working Document editor, two brands and two color modes. The [implementation plan](IMPLEMENTATION_PLAN.md) records the architecture, release boundaries and remaining work. [Bootstrap](BOOTSTRAP.md) explains project creation and organization admission.
 
-The hosted checks and organization admission pass on the default branch. The [qualification record](BOOTSTRAP.md#qualification-record) lists what ran on each host and what is still open. A product still qualifies its own release builds.
+The recorded admission run returned `configured_not_qualified`; managed Docs classification remains `pending_classification`. A green workflow does not establish qualification. The [qualification record](BOOTSTRAP.md#qualification-record) separates historical hosted checks, local observations and open work. Each product qualifies its own release builds.
 
 ## Start here
 
-Use Node 26.15.1 and pnpm 11.29.1. CI also runs the source checks on Node 24. Keep install scripts disabled.
+Use Node 26.15.1 and pnpm 11.29.1. CI also runs the source checks on Node 24. Keep install scripts disabled. Create the product before developing it; use a new absolute destination and a distinct workspace scope. [Bootstrap](BOOTSTRAP.md#starting-another-project) explains the copy guard and identity choices.
 
 ```sh
 pnpm install --frozen-lockfile --ignore-scripts --config.engine-strict=true --strict-peer-dependencies
+pnpm template:copy -- /absolute/existing-parent/my-product my-product @my-product/
+cd /absolute/existing-parent/my-product
 pnpm build
 pnpm frontend:check
 pnpm web
 ```
 
+Review `product-identity.json` in the copy and run `pnpm identity:build` after changing it. The generated name, product/channel profile and server preference namespace are independent of the palette. Web or native development can then run repeatedly without deleting Expo state before the source checks or another retained copy.
+
 The editor uses an in-memory store for one application session. A full reload or restart clears it. The document and unsaved draft survive navigation between the editor and Appearance within the same session. Press Enter in the title to save it. An Enter that confirms an input-method composition does not save, and a repeated Enter during a pending save is ignored. Try saving a title twice, entering an empty title, switching theme on either route, and editing in a narrow window. A failed or uncertain write requires reviewing the latest version before retrying; a conflict never silently overwrites the draft.
 
 | Goal | Command | Result to inspect |
 | --- | --- | --- |
-| Change the palette | `pnpm tokens:build` and `pnpm tokens:check` | [DTCG color sources](tokens) generate a typed [theme map](apps/universal/src/theme/tokens.ts) through Style Dictionary. The generator uses the roles, color conversion and contrast pairs of [`@agent-teams/ui-theme`](https://github.com/agent-teams-ai/ui-foundation/blob/main/packages/theme/README.md): 4.5 for text, 3 for the focus indicator and the outline of a field. |
-| Add a brand | Add two palettes and one entry in [brands.json](tokens/brands.json), then `pnpm tokens:build` | The first entry is the default. No screen or component changes. The generator refuses duplicate brands, missing colors and palettes that no brand uses. |
+| Change the palette | `pnpm tokens:build` and `pnpm tokens:check` | [DTCG color sources](tokens) generate a typed [theme map](apps/universal/src/theme/tokens.ts) through Style Dictionary. The generator uses the roles, color conversion and contrast pairs of `@agent-teams/ui-theme` (read its installed `README.md`): 4.5 for text, 3 for the focus indicator and the outline of a field. |
+| Add a brand | Add two palettes and one entry in [brands.json](tokens/brands.json), then `pnpm tokens:build` | The first entry is the default. Edit IDs, labels and palettes in `tokens/`, then regenerate; model and browser expectations read those raw inputs independently. The generator refuses duplicate brands, missing colors and unused palettes. |
 | Single page app | `pnpm web:single` | Local assets under `apps/universal/dist/single`. Configure document fallback on a web server. |
 | Static site | `pnpm web:static`, then `pnpm test:web:static` | HTML per generated route under `dist/static`. The test serves plain files, with a real 404 instead of an index fallback, and checks hydration. |
 | Server target | `pnpm web:server`, then `pnpm test:web:server` | Client and server files under `dist/server`. The test runs them over HTTP through the `expo-server` Node adapter and checks HTML before JavaScript, 404, hydration and [the theme of each visitor](BOOTSTRAP.md#themes-in-server-rendered-pages) under concurrent requests. Production hosting and authenticated content need their own tests. |
@@ -30,9 +34,9 @@ The editor uses an in-memory store for one application session. A full reload or
 | Desktop package | `pnpm desktop:package /absolute/output`, then `pnpm test:desktop /absolute/output` | An unsigned application for the current system, and the same checks against that package. Signing, update and distribution belong to the product. |
 | Complete source and consumer checks | `pnpm check` | Includes the library scenarios plus frontend checks. Run the browser and desktop tests separately. |
 
-All hosts share the [application contract](packages/document-contracts/src/features/document/application/api.ts). [The root layout](apps/universal/app/_layout.tsx) creates the `DocumentApi` with the memory adapter and injects it into the editor session. To use another store, change that one line. Add each new component in a dedicated folder. Keep native and web variants together with their public props and tests. Change the renderer without moving persistence, authorization or network state into the presentation layer.
+All hosts share the [application contract](packages/document-contracts/src/features/document/application/api.ts). [Application composition](apps/universal/composition/createDocumentApi.ts) selects the memory adapter, and [the root layout](apps/universal/app/_layout.tsx) creates and injects its `DocumentApi` once per mount. Change the adapter in composition. Screens and other routing files may use the contract but cannot import the adapter or assembly function. Add each new component in a dedicated folder. Keep native and web variants together with their public props and tests. Change the renderer without moving persistence, authorization or network state into the presentation layer.
 
-Use `TextField`, `Dialog` and `Button` of [`@agent-teams/ui-tamagui`](https://github.com/agent-teams-ai/ui-foundation/blob/main/packages/ui-tamagui/README.md) before writing a control, and Tamagui directly for layout and text. The desktop host uses [`@agent-teams/electron-shell`](https://github.com/agent-teams-ai/ui-foundation/blob/main/packages/electron-shell/README.md). See [shared UI packages](BOOTSTRAP.md#shared-ui-packages) for their source and updates.
+Use `TextField`, `Dialog` and `Button` of `@agent-teams/ui-tamagui` before writing a control, and Tamagui directly for layout and text. The desktop host uses `@agent-teams/electron-shell`. Read each installed package's `README.md` and `CHANGELOG.md` for the selected version. See [shared UI packages](BOOTSTRAP.md#shared-ui-packages) for their source and updates.
 
 
 ## A small feature with independent consumers
@@ -69,8 +73,10 @@ them, and [ADR-0003](docs/decisions/0003-frontend-stack-and-template-scope.md) e
 | `pnpm check:fast` | Generated token consistency and contrast, build, strict typing, formatting, FMS, coverage, typed lint and Docs authority |
 | `pnpm test` | Shared store semantics, persistence and restart, the copy tools and the CI selection |
 | `pnpm test:packed` | Isolated archive installations, frozen locks, public declarations, runtime behavior and dependency closure |
-| `pnpm test:boundaries` | Native source policy rejects forbidden portable/root imports and missing source/package ownership |
+| `pnpm test:boundaries` | Native source policy rejects forbidden portable/root imports, presentation-to-adapter or assembly imports, missing source/package ownership and no-op frontend checks |
 | `pnpm test:rename` | Native disposable copy, managed-asset refusal on enrolled sources and starter-only native scaffold and feature/library growth |
+| `pnpm identity:build` / `pnpm identity:check` | Generate/check the UI projection and desktop identity from `product-identity.json` |
+| `pnpm release:identity` | Refuse development channel, starter ID and sample publisher identifiers before a product release |
 | `pnpm template:copy -- DESTINATION PROJECT_ID @scope/` | Native copy and baseline checks, retaining a permanent project without the disposable growth fixture |
 | `pnpm check` / `pnpm sdk:check` | Complete source, consumer and copy route |
 | `pnpm sdk:pack` | Clean compiler output and actual native package archives |

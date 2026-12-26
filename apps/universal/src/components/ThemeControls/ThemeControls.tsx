@@ -11,26 +11,30 @@ export function ThemeControls() {
         PERSONALIZE YOUR SPACE
       </Text>
       <XStack gap={8} flexWrap="wrap">
-        {brandKeys.map((value) => (
-          <ChoiceButton
-            key={value}
-            label={brands[value].label}
-            selected={brand === value}
-            onPress={() => {
-              setBrand(value);
-            }}
-          />
-        ))}
-        {appearances.map((value) => (
-          <ChoiceButton
-            key={value}
-            label={value}
-            selected={appearance === value}
-            onPress={() => {
-              setAppearance(value);
-            }}
-          />
-        ))}
+        <XStack testID="brand-options" flexShrink={1} gap={8} flexWrap="wrap">
+          {brandKeys.map((value) => (
+            <ChoiceButton
+              key={value}
+              label={brands[value].label}
+              selected={brand === value}
+              onPress={() => {
+                setBrand(value);
+              }}
+            />
+          ))}
+        </XStack>
+        <XStack testID="appearance-options" flexShrink={1} gap={8} flexWrap="wrap">
+          {appearances.map((value) => (
+            <ChoiceButton
+              key={value}
+              label={value}
+              selected={appearance === value}
+              onPress={() => {
+                setAppearance(value);
+              }}
+            />
+          ))}
+        </XStack>
       </XStack>
     </YStack>
   );
