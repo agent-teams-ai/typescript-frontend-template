@@ -30,6 +30,8 @@
     "packages/document/dist",
     "apps/universal/dist",
     "apps/universal/.expo",
+    "apps/universal/.gitignore",
+    "apps/universal/expo-env.d.ts",
     "apps/desktop/dist"
   ],
   "extensions": [],

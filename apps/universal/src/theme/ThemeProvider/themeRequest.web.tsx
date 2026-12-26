@@ -1,8 +1,8 @@
 import { requestHeaders } from "expo-server";
 import { formatChoice, parseChoice, type ThemeChoice } from "./themeChoices";
-import { formatThemeCookie, readThemeCookie } from "./themeCookie";
+import { formatThemeCookie, readThemeCookie, themeCookieName } from "./themeCookie";
 
-const metaName = "theme-choice";
+const metaName = themeCookieName;
 
 function findRecordedChoice() {
   return document.querySelector<HTMLMetaElement>(`meta[name="${metaName}"]`);

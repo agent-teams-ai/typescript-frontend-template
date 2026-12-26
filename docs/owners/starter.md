@@ -25,7 +25,7 @@ Select the narrowest existing route that exercises the intended integration:
 | Work | Start from | Executable route and boundary |
 | --- | --- | --- |
 | Define a portable capability or implement its behavior | [Semantic contract](../../packages/document-contracts/src/features/document/application/api.ts), [ordinary consumer](../../tests/consumers/plain.ts) | `pnpm test` and `pnpm test:packed`; application-owned values and ports, portable behavior and explicit storage |
-| Show the capability on a screen | [Root layout](../../apps/universal/app/_layout.tsx), [document session](../../apps/universal/src/components/DocumentSession/DocumentSession.tsx) | `pnpm frontend:check`, `pnpm web:single` and `pnpm test:web`; the layout creates the API, screens depend on its contract |
+| Show the capability on a screen | [Application composition](../../apps/universal/composition/createDocumentApi.ts), [root layout](../../apps/universal/app/_layout.tsx), [document session](../../apps/universal/src/components/DocumentSession/DocumentSession.tsx) | `pnpm frontend:check`, `pnpm web:single` and `pnpm test:web`; composition selects the adapter, the layout creates its API and screens depend on the contract |
 | Add a database, offline client or another runtime | [Conditional infrastructure below](#select-infrastructure-at-its-real-boundary) | Select the owning adapter and qualify the actual target before claiming its guarantees |
 
 Module composition, live updates and plugins are outside this template, see
@@ -96,10 +96,13 @@ with the [local mapping](../../architecture/feature-module-standard.json).
    its semantic owner and persistence/transaction details with the adapter.
    Apply one behavioral contract to each substitute, including failures and
    concurrency within its declared scope.
-4. **Connect it at the edge.** The application selects the implementation and passes
-   it to its screens, as the [root layout](../../apps/universal/app/_layout.tsx) does.
-   Screens receive the contract and never import an adapter. Fixed private
-   dependencies remain ordinary imports.
+4. **Connect it at the edge.** Select the implementation in
+   [application composition](../../apps/universal/composition/createDocumentApi.ts)
+   and create/inject its API in the [root layout](../../apps/universal/app/_layout.tsx).
+   `universal.composition` owns only the layout and composition directory.
+   Presentation and other route files cannot reach that assembly or a storage
+   adapter; they use the contract and UI dependencies. Declare each added route
+   in the presentation roots. Keep private helpers inside their feature.
 5. **Prove the public boundary.** Build and install the archives outside source
    aliases, exercise useful output and independently specified rejecting cases,
    and connect the actual checks to the profile. Update source ownership and
@@ -116,6 +119,10 @@ These choices implement the shared
 at this starter's real boundaries. Avoid generic repositories, unowned service
 bags and duplicated policy. An adapter is an architectural role; independent
 installation and lifecycle make it an extension.
+
+The presentation session owns the lifetime of its commands. A replacement API or cleanup closes the old session; captured `save`, `load` and retry references cannot reopen it or start a new request. The hook creates a fresh model for each effect setup, including development remounts. Read-only snapshots remain usable after close. These client guards prevent stale dispatch; the receiver still checks current identity, grants and revision, and an uncertain in-flight write is reconciled before retry.
+
+Keep a new feature's session at the smallest route or workspace that must retain it. Document keeps one root session only because both existing routes share the editor draft. Adding a feature must not start all of its reads at the application root or retain subscriptions after its route closes. Renderer replacement preserves application contracts, pending-work ownership and recovery outcomes.
 
 ## Add a second feature and extract a library
 
@@ -278,6 +285,10 @@ ports and add the actual platform, transport or UI adapter. Node tests do not
 qualify Chromium, Electron, mobile, worker containment or hostile code. A process,
 Worker or valid signature is not isolation evidence.
 
+Product ID, channel and display identity belong to [`product-identity.json`](../../product-identity.json), independent of a brand palette or route. Read [profile and release identity rules](../../BOOTSTRAP.md#product-identity-and-existing-profiles) before rebranding or adopting an existing copy. The desktop Host selects endpoints and fixed connection policy before sessions start; screens cannot change that policy. A connected product owns target revocation, credentials and uncertain-write reconciliation.
+
+For themes, edit the raw manifest and palettes under `tokens/` and regenerate. Use verified foreground roles on their actual surface; an accent background role is not automatically a readable link color. Keep a non-color link cue. Expected brand IDs, labels and colors in consumer tests come independently from raw inputs, so a normal rebrand does not require editing those expectations. A new product-specific contrast pair is validated after overrides under the product's owner.
+
 ## Verification and maintenance
 
 Use `pnpm check:changed` for editing feedback, `pnpm check:fast` before handoff and
@@ -285,7 +296,7 @@ the complete `pnpm check` before delivery. Ordinary tests, packed
 consumers, restart observations, rejecting source-policy cases
 and the renamed project each prove different boundaries. A missing tool or an
 execution error must not be treated as the expected architecture rejection or a
-successful skipped test.
+successful skipped test. The existing command-integrity check also locks the required frontend chain, model tests, token/identity checks and app commands. A removed invocation or nested no-op must fail; browser and packaged-device checks remain explicit platform work.
 
 The [local maintenance route](../../BOOTSTRAP.md#maintaining-the-template) and
 [Central starter owner](https://github.com/agent-teams-ai/.github/blob/main/docs/development/maintained-typescript-starter.md)
@@ -293,5 +304,5 @@ own producer-impact reviews and coherent updates. Inspect current upstream
 source and relevant executed evidence before reusing an example. Current-owner
 `main` links above are navigation; exact commits, artifact hashes, commands and
 runtime/OS belong to the qualification record. Manifests, catalogs and native
-locks own version selection. A newer tutorial, library release or shared rule
+locks own version selection. Read the installed UI packages' `README.md` and `CHANGELOG.md` before an update; select the component version and its exact theme peer together. Existing copies use the [migration route](../../BOOTSTRAP.md#migrate-an-existing-copy), never a fresh scaffold over live source. A newer tutorial, library release or shared rule
 does not silently rewrite an accepted pin or certify a copied project's profile.

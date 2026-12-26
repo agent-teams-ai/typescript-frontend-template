@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { readObject } from "./artifacts.ts";
+import { readFile } from "node:fs/promises";
 
 /** The checks behind the architecture rules. Changing one of them needs a reviewed edit here. */
 const enforced: Readonly<Record<string, string>> = {
@@ -10,6 +10,45 @@ const enforced: Readonly<Record<string, string>> = {
   "test:boundaries": "node scripts/boundary-consumer.ts",
   "test:rename": "node scripts/renamed-consumer.ts",
 };
+
+/** Consumer-owned frontend invocations, including the app commands they delegate to. */
+const frontend = [
+  {
+    manifest: "package.json",
+    name: "frontend:check",
+    command:
+      "pnpm identity:check && pnpm tokens:check && pnpm --dir apps/universal typecheck && pnpm --dir apps/desktop build && pnpm test:frontend-model",
+  },
+  {
+    manifest: "package.json",
+    name: "identity:check",
+    command: "node scripts/desktop/build-identity.ts --check",
+  },
+  {
+    manifest: "package.json",
+    name: "tokens:check",
+    command: "node scripts/tokens/generate-themes.ts --check",
+  },
+  {
+    manifest: "package.json",
+    name: "test:frontend-model",
+    command: "node --test apps/universal/tests/*.test.ts",
+  },
+  { manifest: "apps/universal/package.json", name: "typecheck", command: "tsc --noEmit" },
+  {
+    manifest: "apps/desktop/package.json",
+    name: "build",
+    command: "node ../../scripts/desktop/build-identity.ts --desktop && tsc",
+  },
+] as const;
+
+async function scriptsAt(root: string, path: string): Promise<object> {
+  const manifest: unknown = JSON.parse(await readFile(join(root, path), "utf8"));
+  assert.ok(typeof manifest === "object" && manifest !== null, `Missing manifest: ${path}.`);
+  const scripts: unknown = Reflect.get(manifest, "scripts");
+  assert.ok(typeof scripts === "object" && scripts !== null, `Missing package scripts: ${path}.`);
+  return scripts;
+}
 
 function chain(scripts: object, name: string): readonly string[] {
   const script: unknown = Reflect.get(scripts, name);
@@ -24,8 +63,16 @@ function chain(scripts: object, name: string): readonly string[] {
 
 /** Refuses a full check that silently lost or replaced one of its parts. */
 export async function checkCommands(root: string): Promise<void> {
-  const { scripts } = await readObject(join(root, "package.json"));
-  assert.ok(typeof scripts === "object" && scripts !== null, "Missing package scripts.");
+  const scripts = await scriptsAt(root, "package.json");
+  for (const entry of frontend) {
+    const commands =
+      entry.manifest === "package.json" ? scripts : await scriptsAt(root, entry.manifest);
+    assert.equal(
+      Reflect.get(commands, entry.name),
+      entry.command,
+      `${entry.manifest}: ${entry.name} changed its command.`,
+    );
+  }
   const fast = chain(scripts, "check:fast");
   const complete = chain(scripts, "check");
   const architecture = "architecture:check";
@@ -36,7 +83,7 @@ export async function checkCommands(root: string): Promise<void> {
     assert.equal(Reflect.get(scripts, name), command, `${name} changed its command.`);
   }
   assert.ok(fast.includes(`pnpm ${architecture}`), `check:fast must run pnpm ${architecture}.`);
-  for (const name of ["check:fast", ...Object.keys(enforced)]) {
+  for (const name of ["check:fast", "frontend:check", ...Object.keys(enforced)]) {
     assert.ok(complete.includes(`pnpm ${name}`), `check must run pnpm ${name}.`);
   }
 }

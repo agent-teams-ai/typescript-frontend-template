@@ -25,7 +25,9 @@
     ".qualification",
     "apps/desktop/dist",
     "apps/universal/.expo",
+    "apps/universal/.gitignore",
     "apps/universal/dist",
+    "apps/universal/expo-env.d.ts",
     "packages/document-contracts/dist",
     "packages/document/dist"
   ],
@@ -33,7 +35,7 @@
   "derivedFrom": [
     {
       "path": "architecture/feature-module-standard.json",
-      "sha256": "a9f8d2ba451f5fd242acd0f1857a905c3627c609a098bd9ac512470dec65a3a8"
+      "sha256": "d8bfdb8605af86e057f34688d4cf18ef806a9edd9c18427679ffbfddc21bd2c9"
     },
     {
       "path": "architecture/foundation/quality-source-coverage.yaml",

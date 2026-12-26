@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { act, createElement } from "react";
+import { act, createElement, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { JSDOM } from "jsdom";
 import type {
@@ -20,7 +20,7 @@ function controlledDocument() {
 }
 
 /** Mounts the real hook and switches its document through an ordinary rerender. */
-async function mountEditor(initial: DocumentApi) {
+async function mountEditor(initial: DocumentApi, strict = false) {
   const { window } = new JSDOM();
   Object.assign(globalThis, { window, document: window.document, IS_REACT_ACT_ENVIRONMENT: true });
   const root = createRoot(window.document.createElement("div"));
@@ -31,7 +31,8 @@ async function mountEditor(initial: DocumentApi) {
   }
   const show = (document: DocumentApi) =>
     act(async () => {
-      root.render(createElement(Probe, { document }));
+      const probe = createElement(Probe, { document });
+      root.render(strict ? createElement(StrictMode, null, probe) : probe);
     });
   await show(initial);
   return {
@@ -102,6 +103,163 @@ void test("a late save of A does not change or unlock B", async () => {
     });
     assert.equal(view.current().phase, "ready");
     assert.deepEqual(view.current().saved, { title: "B draft", revision: 3 });
+  } finally {
+    await view.close();
+  }
+});
+
+void test("retained commands cannot dispatch after switching or unmounting", async () => {
+  let reads = 0;
+  let writes = 0;
+  const api: DocumentApi = {
+    read: async () => {
+      reads++;
+      return { status: "empty" };
+    },
+    rename: async () => {
+      writes++;
+      return { status: "unavailable" };
+    },
+  };
+  const view = await mountEditor(api);
+  let closed = false;
+  try {
+    await act(async () => {
+      view.current().setTitle("Queued on A");
+    });
+    const old = view.current();
+    const b = controlledDocument();
+    b.read.resolve({ status: "found", document: { title: "B", revision: 1 } });
+    await view.show(b.api);
+    const current = view.current();
+    await act(async () => {
+      old.setTitle("Stale edit");
+      await old.save();
+      await old.retry();
+      await old.review();
+      old.keepEditing();
+      old.useLatest();
+    });
+    assert.equal(reads, 1);
+    assert.equal(writes, 0);
+    assert.equal(view.current(), current);
+    await view.show(api);
+    await act(async () => {
+      view.current().setTitle("Queued before unmount");
+    });
+    const unmounted = view.current();
+    await view.close();
+    closed = true;
+    unmounted.setTitle("Stale after unmount");
+    await unmounted.save();
+    await old.save();
+    assert.equal(reads, 2);
+    assert.equal(writes, 0);
+  } finally {
+    if (!closed) {
+      await view.close();
+    }
+  }
+});
+
+void test("returning A to B to A creates fresh commands and rejects old completions", async () => {
+  const oldWrite = Promise.withResolvers<RenameDocumentResult>();
+  const returnedRead = Promise.withResolvers<ReadDocumentResult>();
+  let reads = 0;
+  let writes = 0;
+  const a: DocumentApi = {
+    read: async () => {
+      reads++;
+      return reads === 1
+        ? { status: "found", document: { title: "A", revision: 1 } }
+        : returnedRead.promise;
+    },
+    rename: async ({ title }) => {
+      writes++;
+      return writes === 1
+        ? oldWrite.promise
+        : { status: "saved", document: { title, revision: 6 } };
+    },
+  };
+  const b = controlledDocument();
+  b.read.resolve({ status: "found", document: { title: "B", revision: 2 } });
+  const view = await mountEditor(a);
+  try {
+    await act(async () => {
+      view.current().setTitle("Old A draft");
+    });
+    const old = view.current();
+    await act(async () => {
+      void old.save();
+    });
+    await view.show(b.api);
+    await view.show(a);
+    assert.notEqual(view.current().save, old.save);
+    assert.equal(view.current().phase, "loading");
+    await act(async () => {
+      await old.save();
+      old.setTitle("Stale A draft");
+      returnedRead.resolve({ status: "found", document: { title: "Reconciled A", revision: 5 } });
+    });
+    await act(async () => {
+      view.current().setTitle("New A draft");
+    });
+    await act(async () => {
+      oldWrite.resolve({ status: "saved", document: { title: "Old A draft", revision: 2 } });
+    });
+    assert.equal(writes, 1);
+    assert.equal(view.current().title, "New A draft");
+    assert.deepEqual(view.current().saved, { title: "Reconciled A", revision: 5 });
+    await act(async () => view.current().save());
+    assert.equal(writes, 2);
+    assert.deepEqual(view.current().saved, { title: "New A draft", revision: 6 });
+  } finally {
+    await view.close();
+  }
+});
+
+void test("Strict Mode leaves a live editor and revokes retained commands on replacement", async () => {
+  let reads = 0;
+  let writes = 0;
+  const api: DocumentApi = {
+    read: async () => {
+      reads++;
+      return { status: "empty" };
+    },
+    rename: async ({ title }) => {
+      writes++;
+      return { status: "saved", document: { title, revision: writes } };
+    },
+  };
+  const view = await mountEditor(api, true);
+  try {
+    assert.ok(reads >= 2, "development setup, cleanup, setup must run");
+    assert.equal(view.current().phase, "ready");
+    await act(async () => {
+      view.current().setTitle("Live draft");
+    });
+    const old = view.current();
+    await act(async () => {
+      await old.save();
+      await old.save();
+    });
+    assert.equal(writes, 1);
+    const b = controlledDocument();
+    b.read.resolve({ status: "empty" });
+    await view.show(b.api);
+    await view.show(api);
+    assert.notEqual(view.current().save, old.save);
+    await act(async () => {
+      old.setTitle("Revoked");
+      await old.save();
+    });
+    assert.equal(writes, 1);
+    await act(async () => {
+      view.current().setTitle("Fresh lifetime");
+    });
+    await act(async () => view.current().save());
+    assert.equal(writes, 2);
+    assert.equal(view.current().saved?.title, "Fresh lifetime");
   } finally {
     await view.close();
   }

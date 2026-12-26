@@ -1,0 +1,11 @@
+{
+  "id": "typescript-frontend-template",
+  "channel": "development",
+  "name": "Document Studio",
+  "release": {
+    "desktopBundleId": "org.example.document-studio",
+    "iosBundleIdentifier": "org.example.document-studio",
+    "androidPackage": "org.example.documentstudio",
+    "urlScheme": "example-document-studio"
+  }
+}

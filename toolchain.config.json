@@ -21,6 +21,7 @@
       "scripts",
       "tests",
       "apps/universal/app",
+      "apps/universal/composition",
       "apps/universal/src",
       "apps/universal/app.config.ts",
       "apps/universal/tamagui-config.ts",

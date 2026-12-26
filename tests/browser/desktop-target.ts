@@ -1,11 +1,14 @@
+import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { runNative } from "../../scripts/command.ts";
 import {
   desktopRoot,
-  readDesktopManifest,
+  desktopPackageDirectory,
   resolvePackageOutput,
 } from "../../scripts/desktop/packaged-app.ts";
+import { desktopPackageName, readProductIdentity } from "../../scripts/desktop/product-identity.ts";
 
 export interface DesktopTarget {
   readonly executablePath: string;
@@ -24,8 +27,20 @@ async function developmentTarget(): Promise<DesktopTarget> {
 
 /** Follows the packager's directory layout for the current system. */
 async function packagedTarget(output: string): Promise<DesktopTarget> {
-  const { productName } = await readDesktopManifest();
-  const directory = join(output, `${productName}-${process.platform}-${process.arch}`);
+  const identity = await readProductIdentity();
+  const productName = desktopPackageName(identity);
+  const directory = desktopPackageDirectory(output, identity);
+  if (process.platform === "darwin") {
+    const info = join(directory, `${productName}.app`, "Contents/Info.plist");
+    const result = await runNative("/usr/bin/plutil", [
+      "-extract",
+      "CFBundleDisplayName",
+      "raw",
+      "-n",
+      info,
+    ]);
+    assert.equal(result.stdout, identity.name, "the packaged display name matches the product");
+  }
   const executable = {
     darwin: join(`${productName}.app`, "Contents", "MacOS", productName),
     win32: `${productName}.exe`,
@@ -38,7 +53,7 @@ async function packagedTarget(output: string): Promise<DesktopTarget> {
 }
 
 /** Without a directory this is the development host, otherwise the application packaged there. */
-export async function selectDesktopTarget(output: string | undefined): Promise<DesktopTarget> {
+export async function selectDesktopTarget(output?: string): Promise<DesktopTarget> {
   return output === undefined
     ? developmentTarget()
     : packagedTarget(await resolvePackageOutput(output));

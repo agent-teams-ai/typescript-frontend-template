@@ -3,7 +3,12 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { readObject } from "./artifacts.ts";
-import { qualifyConsumerInstall, runGit, runPnpm } from "./command.ts";
+import {
+  consumerQualificationTimeoutMs,
+  qualifyConsumerInstall,
+  runGit,
+  runPnpm,
+} from "./command.ts";
 import { assertCopyPath, prepareConsumerCopy } from "./copy-consumer.ts";
 
 interface GrowthFeature {
@@ -470,7 +475,7 @@ export async function qualifyGrowth(root: string, scope: string, projectId: stri
       grown,
     );
     await runPnpm(["quality:topology:write"], grown);
-    await runPnpm(["check:fast"], grown);
+    await runPnpm(["check:fast"], grown, [0], { timeoutMs: consumerQualificationTimeoutMs });
     await runPnpm(["foundation:check"], grown);
     const packed = await runPnpm(["test:packed"], grown);
     for (const feature of features) {

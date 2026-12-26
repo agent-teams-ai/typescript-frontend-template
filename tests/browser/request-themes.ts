@@ -2,10 +2,23 @@ import assert from "node:assert/strict";
 import { request } from "node:http";
 import type { Page } from "playwright";
 import type { SmokeContext } from "./browser-run.ts";
+import { appearanceButton, brandButton, checkThemeContrast } from "./theme-contrast.ts";
+import {
+  inputBrands,
+  inputColor,
+  inputCookieName,
+  inputDefault,
+  type InputBrand,
+} from "../support/theme-inputs.ts";
 
-const cookieName = "theme-choice";
-const choices = ["ocean.Light", "ocean.Dark", "forest.Light", "forest.Dark"] as const;
+const appearances = ["Light", "Dark", "System"] as const;
+const choices = inputBrands.flatMap((brand) =>
+  appearances.map((appearance) => ({ brand, appearance })),
+);
 const paths = ["/", "/appearance"] as const;
+type VisitChoice = (typeof choices)[number];
+const encodedChoice = ({ brand, appearance }: VisitChoice) => `${brand.id}.${appearance}`;
+const fallback: VisitChoice = { brand: inputDefault, appearance: "Light" };
 
 interface RenderedPage {
   readonly status: number | undefined;
@@ -16,7 +29,10 @@ interface RenderedPage {
 /** Sends the exact cookie header, including values that a browser would refuse to store. */
 function render(url: string, cookie?: string): Promise<RenderedPage> {
   return new Promise((resolve, reject) => {
-    const headers = { accept: "text/html", ...(cookie === undefined ? {} : { cookie }) };
+    const headers = {
+      accept: "text/html",
+      ...(cookie === undefined ? {} : { cookie }),
+    };
     request(url, { headers, agent: false }, (response) => {
       const chunks: Buffer[] = [];
       response.on("data", (chunk: Buffer) => chunks.push(chunk));
@@ -34,39 +50,41 @@ function render(url: string, cookie?: string): Promise<RenderedPage> {
   });
 }
 
-/** The theme class on the rendered content, the recorded choice and the pressed buttons. */
-function describeHtml(html: string) {
-  return {
-    recorded: [...html.matchAll(/<meta name="theme-choice" content="([^"]*)"/gu)].map(([, c]) => c),
-    themes: [
-      ...new Set(
-        [...html.matchAll(/class="([^"]*)"/gu)]
-          .flatMap(([, names = ""]) => names.split(/\s+/u))
-          .filter((name) => /^t_(?:ocean|forest)/u.test(name)),
-      ),
-    ],
-    pressed: [...html.matchAll(/<button[^>]*aria-pressed="true"[^>]*>(.*?)<\/button>/gu)].map(
-      ([, content = ""]) => content.match(/(?<=^|>)[^<>]+/gu)?.join(""),
-    ),
-  };
-}
+const escapeHtml = (value: string) =>
+  value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#x27;");
 
-function expectedHtml(choice: string) {
-  const [brand = "", appearance = ""] = choice.split(".");
-  return {
-    recorded: [choice],
-    themes: [`t_${brand}${appearance}`],
-    pressed: [`${brand.slice(0, 1).toUpperCase()}${brand.slice(1)}`, appearance],
-  };
+/** Palette names and display labels are independent fields in the raw manifest. */
+function checkHtml(html: string, choice: VisitChoice): void {
+  const knownThemes = new Set(
+    inputBrands.flatMap(({ Light, Dark }) => [`t_${Light}`, `t_${Dark}`]),
+  );
+  const classes = [
+    ...new Set(
+      [...html.matchAll(/class="([^"]*)"/gu)]
+        .flatMap(([, names = ""]) => names.split(/\s+/u))
+        .filter((name) => knownThemes.has(name)),
+    ),
+  ];
+  assert.deepEqual(classes, [`t_${choice.brand[choice.appearance === "Dark" ? "Dark" : "Light"]}`]);
+  assert.ok(html.includes(`<meta name="${inputCookieName}" content="${encodedChoice(choice)}"`));
+  const pressed = [...html.matchAll(/<button[^>]*aria-pressed="true"[^>]*>(.*?)<\/button>/gu)].map(
+    ([, content = ""]) => content.match(/(?<=^|>)[^<>]+/gu)?.join(""),
+  );
+  assert.deepEqual(pressed, [escapeHtml(choice.brand.label), choice.appearance]);
 }
 
 async function checkConcurrentHtml(origin: string): Promise<void> {
-  const visits = Array.from({ length: 10 }, () =>
+  const visits = Array.from({ length: 4 }, () =>
     choices.flatMap((choice) => paths.map((path) => ({ choice, path }))),
   ).flat();
   const pages = await Promise.all(
     visits.map(({ choice, path }) =>
-      render(origin + path, `other=1; ${cookieName}=${choice}; last=2`),
+      render(origin + path, `other=1; ${inputCookieName}=${encodedChoice(choice)}; last=2`),
     ),
   );
   for (const [index, page] of pages.entries()) {
@@ -74,66 +92,112 @@ async function checkConcurrentHtml(origin: string): Promise<void> {
     assert.ok(visit);
     assert.equal(page.status, 200);
     assert.equal(page.cacheControl, "private, no-store", "personal HTML must not be shared");
-    assert.deepEqual(describeHtml(page.html), expectedHtml(visit.choice), visit.path);
+    checkHtml(page.html, visit.choice);
   }
-  const fallbacks = [undefined, "", `${cookieName}=`, `${cookieName}=constructor.Dark`].concat(
-    `${cookieName}="><script>alert(1)</script>`,
-    `not-${cookieName}=forest.Dark`,
-  );
+  const fallbacks = [
+    undefined,
+    "",
+    `${inputCookieName}=`,
+    `${inputCookieName}=constructor.Dark`,
+    `${inputCookieName}=removedBrand.Dark`,
+    `${inputCookieName}="><script>alert(1)</script>`,
+    `not-${inputCookieName}=${inputDefault.id}.Dark`,
+    `theme-choice=${inputDefault.id}.Dark`,
+    `other-product-development-theme-choice=${inputDefault.id}.Dark`,
+  ];
   for (const page of await Promise.all(fallbacks.map((cookie) => render(origin, cookie)))) {
-    assert.deepEqual(describeHtml(page.html), expectedHtml("ocean.Light"));
+    checkHtml(page.html, fallback);
   }
 }
-
-const forestDark = "rgb(237, 247, 239)";
 
 const previewColor = (page: Page) =>
   page.getByTestId("document-preview").evaluate((element) => getComputedStyle(element).color);
 
-/** Two visitors load at the same time. Each sees one theme before JavaScript and after hydration. */
+/** Every palette is checked before JavaScript, then after hydration with a dark system scheme. */
 async function checkVisitors({ origin, openPage }: SmokeContext): Promise<void> {
-  const expected = { "forest.Dark": forestDark, "ocean.Light": "rgb(20, 37, 56)" };
   await Promise.all(
-    Object.entries(expected).map(async ([choice, color]) => {
-      const cookie = { name: cookieName, value: choice, url: origin };
-      const plain = await openPage({ javaScriptEnabled: false });
+    choices.map(async (choice) => {
+      const value = encodedChoice(choice);
+      const cookie = { name: inputCookieName, value, url: origin };
+      const plain = await openPage({
+        javaScriptEnabled: false,
+        colorScheme: "dark",
+      });
       await plain.context().addCookies([cookie]);
       await plain.goto(origin);
-      assert.equal(await previewColor(plain), color, `${choice} before JavaScript`);
+      assert.equal(
+        await previewColor(plain),
+        inputColor(choice.brand, choice.appearance === "Dark" ? "Dark" : "Light"),
+        `${value} before JavaScript`,
+      );
+      await checkThemeContrast(plain);
       await plain.close();
 
-      const page = await openPage();
+      const page = await openPage({ colorScheme: "dark" });
       await page.context().addCookies([cookie]);
       await page.goto(origin, { waitUntil: "networkidle" });
-      assert.equal(await previewColor(page), color, `${choice} after hydration`);
+      assert.equal(
+        await previewColor(page),
+        inputColor(choice.brand, choice.appearance === "Light" ? "Light" : "Dark"),
+        `${value} after hydration`,
+      );
+      assert.equal(await brandButton(page, choice.brand).getAttribute("aria-pressed"), "true");
+      assert.equal(
+        await appearanceButton(page, choice.appearance).getAttribute("aria-pressed"),
+        "true",
+      );
       const title = page.getByTestId("document-title");
-      await title.fill(`Draft of ${choice}`);
+      await title.fill(`Draft of ${value}`);
       await title.press("Enter");
       await page.getByTestId("document-revision").filter({ hasText: "Revision 1" }).waitFor();
-      assert.equal(await title.inputValue(), `Draft of ${choice}`);
+      assert.equal(await title.inputValue(), `Draft of ${value}`);
+      await checkThemeContrast(page);
       await page.close();
     }),
   );
 }
 
 async function checkRemembered({ origin, openPage }: SmokeContext): Promise<void> {
+  const brand: InputBrand = inputBrands.at(-1) ?? inputDefault;
   const page = await openPage({ colorScheme: "dark" });
+  const foreignName = `other-${inputCookieName}`;
+  const foreignValue = `${inputDefault.id}.Dark`;
+  await page.context().addCookies([{ name: foreignName, value: foreignValue, url: origin }]);
   await page.goto(origin, { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: "Forest" }).click();
-  await page.getByRole("button", { name: "System", exact: true }).click();
-  assert.equal(await previewColor(page), forestDark, "System follows the dark color scheme");
+  assert.equal(
+    await previewColor(page),
+    inputColor(inputDefault, "Light"),
+    "a second product on this hostname cannot select our theme",
+  );
+  await brandButton(page, brand).click();
+  await appearanceButton(page, "System").click();
+  assert.equal(
+    await previewColor(page),
+    inputColor(brand, "Dark"),
+    "System follows the dark color scheme",
+  );
   await page.reload({ waitUntil: "networkidle" });
   assert.equal(
     await previewColor(page),
-    forestDark,
-    "a reload keeps the choice and the system mode",
+    inputColor(brand, "Dark"),
+    "reload keeps the choice and system mode",
   );
-  const system = page.getByRole("button", { name: "System", exact: true });
-  assert.equal(await system.getAttribute("aria-pressed"), "true");
+  assert.equal(await appearanceButton(page, "System").getAttribute("aria-pressed"), "true");
+  const stored = await page.context().cookies();
+  assert.equal(stored.find(({ name }) => name === inputCookieName)?.value, `${brand.id}.System`);
+  assert.equal(
+    stored.find(({ name }) => name === foreignName)?.value,
+    foreignValue,
+    "remembering our choice preserves the other product cookie",
+  );
+  assert.equal(
+    stored.some(({ name }) => name === "theme-choice"),
+    false,
+    "no shared legacy cookie is written",
+  );
   await page.close();
 }
 
-/** The server renders the theme of the request itself, never the previous visitor's or a default. */
 export async function checkRequestThemes(context: SmokeContext): Promise<void> {
   await checkConcurrentHtml(context.origin);
   await checkVisitors(context);

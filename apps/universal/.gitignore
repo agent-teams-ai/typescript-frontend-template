@@ -1,0 +1,5 @@
+# Local Expo development state and generated environment declarations.
+/.expo/
+# Expo CLI expects this exact line; keep declarations below subdirectories visible.
+expo-env.d.ts
+!*/**/expo-env.d.ts

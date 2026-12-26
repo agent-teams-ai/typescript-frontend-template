@@ -1,16 +1,42 @@
-import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { useLayoutEffect, useState, useSyncExternalStore } from "react";
 import type { DocumentApi } from "@starter/document-contracts";
-import { createEditorModel } from "./editorModel.ts";
+import { createEditorModel, initialEditorSnapshot } from "./editorModel.ts";
+
+type EditorModel = ReturnType<typeof createEditorModel>;
+interface EditorSession {
+  readonly document: DocumentApi;
+  readonly model: EditorModel;
+}
+
+function noAction(): void {
+  // No editor is active between committing a selection and its layout effect.
+}
+const noRequest = () => Promise.resolve();
+const inactive: Omit<EditorModel, "load" | "dispose"> = {
+  subscribe: () => noAction,
+  getSnapshot: () => initialEditorSnapshot,
+  getServerSnapshot: () => initialEditorSnapshot,
+  setTitle: noAction,
+  save: noRequest,
+  retry: noRequest,
+  review: noRequest,
+  useLatest: noAction,
+  keepEditing: noAction,
+};
 
 export function useDocumentEditor(document: DocumentApi) {
-  const model = useMemo(() => createEditorModel(document), [document]);
+  const [session, setSession] = useState<EditorSession | null>(null);
+  const model = session?.document === document ? session.model : inactive;
   const state = useSyncExternalStore(model.subscribe, model.getSnapshot, model.getServerSnapshot);
-  useEffect(() => {
-    void model.load();
+  useLayoutEffect(() => {
+    // Each setup owns fresh commands; Strict Mode cleanup never reopens old handles.
+    const next = createEditorModel(document);
+    setSession({ document, model: next });
+    void next.load();
     return () => {
-      model.dispose();
+      next.dispose();
     };
-  }, [model]);
+  }, [document]);
   return {
     ...state,
     setTitle: model.setTitle,

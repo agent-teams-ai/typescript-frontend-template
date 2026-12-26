@@ -124,6 +124,9 @@ export async function runPnpm(
   return runNode([executable, ...args], cwd, acceptedCodes, process.execPath, options);
 }
 
+// Resolving a new graph and checking a cold consumer can outlast a short tool command.
+export const consumerQualificationTimeoutMs = 300_000;
+
 /** Resolve a fresh consumer online, then verify its exact native lock offline. */
 export async function qualifyConsumerInstall(cwd: string): Promise<void> {
   const install = [
@@ -132,9 +135,10 @@ export async function qualifyConsumerInstall(cwd: string): Promise<void> {
     "--strict-peer-dependencies",
     "--config.engine-strict=true",
   ];
-  await runPnpm([...install, "--lockfile-only"], cwd);
+  const limits = { timeoutMs: consumerQualificationTimeoutMs };
+  await runPnpm([...install, "--lockfile-only"], cwd, [0], limits);
   const lock = await readFile(join(cwd, "pnpm-lock.yaml"));
-  await runPnpm([...install, "--frozen-lockfile"], cwd);
-  await runPnpm([...install, "--frozen-lockfile", "--offline"], cwd);
+  await runPnpm([...install, "--frozen-lockfile"], cwd, [0], limits);
+  await runPnpm([...install, "--frozen-lockfile", "--offline"], cwd, [0], limits);
   assert.deepEqual(await readFile(join(cwd, "pnpm-lock.yaml")), lock);
 }

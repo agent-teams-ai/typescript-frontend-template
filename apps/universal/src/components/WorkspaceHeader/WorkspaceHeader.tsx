@@ -1,4 +1,5 @@
 import { Text, XStack, YStack } from "tamagui";
+import { productIdentity } from "../../productIdentity";
 import { LargeText } from "../LargeText/LargeText";
 
 export function WorkspaceHeader() {
@@ -19,7 +20,7 @@ export function WorkspaceHeader() {
             </Text>
           </YStack>
           <LargeText fontSize={18} fontWeight="800" flexShrink={1}>
-            Document Studio
+            {productIdentity.name}
           </LargeText>
         </XStack>
         <Text color="muted" fontSize={12}>
@@ -27,7 +28,13 @@ export function WorkspaceHeader() {
         </Text>
       </XStack>
       <YStack gap={10} maxWidth={680}>
-        <Text color="accent" fontSize={12} fontWeight="800" letterSpacing={1}>
+        <Text
+          testID="workspace-label"
+          color="text"
+          fontSize={12}
+          fontWeight="800"
+          letterSpacing={1}
+        >
           YOUR WORKSPACE
         </Text>
         <LargeText

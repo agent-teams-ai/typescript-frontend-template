@@ -112,12 +112,14 @@ void test("disposed model ignores late read and late save results", async () => 
   const save = deferred<RenameDocumentResult>();
   const old = createEditorModel({ read: () => read.promise, rename: () => save.promise });
   const loading = old.load();
+  const oldSnapshot = old.getSnapshot();
   old.dispose();
   const current = createEditorModel(createDocument(createMemoryDocumentStore()));
   await current.load();
   current.setTitle("Current");
   read.resolve({ status: "found", document: { title: "Old", revision: 4 } });
   await loading;
+  assert.equal(old.getSnapshot(), oldSnapshot);
   assert.equal(current.getSnapshot().title, "Current");
   const stale = createEditorModel({
     read: async () => ({ status: "empty" }),
@@ -126,9 +128,177 @@ void test("disposed model ignores late read and late save results", async () => 
   await stale.load();
   stale.setTitle("Old");
   const writing = stale.save();
+  const savingSnapshot = stale.getSnapshot();
   stale.dispose();
   save.resolve({ status: "saved", document: { title: "Old", revision: 1 } });
   await writing;
   assert.equal(current.getSnapshot().title, "Current");
+  assert.equal(stale.getSnapshot(), savingSnapshot);
   assert.equal(stale.getSnapshot().phase, "saving");
+  current.dispose();
+});
+
+void test("disposal revokes retained commands and subscriptions without erasing the snapshot", async () => {
+  let reads = 0;
+  let writes = 0;
+  const model = createEditorModel({
+    read: async () => {
+      reads++;
+      return { status: "empty" };
+    },
+    rename: async () => {
+      writes++;
+      return { status: "unavailable" };
+    },
+  });
+  await model.load();
+  model.setTitle("Queued draft");
+  const snapshot = model.getSnapshot();
+  let notifications = 0;
+  model.subscribe(() => notifications++);
+  model.dispose();
+  model.dispose();
+  model.subscribe(() => notifications++);
+  model.setTitle("Stale edit");
+  await model.save();
+  await model.load();
+  await model.retry();
+  await model.review();
+  model.useLatest();
+  model.keepEditing();
+  assert.equal(reads, 1);
+  assert.equal(writes, 0);
+  assert.equal(notifications, 0);
+  assert.equal(model.getSnapshot(), snapshot);
+});
+
+void test("closed retry, review and resolution choices cannot reactivate a lifetime", async () => {
+  let reads = 0;
+  const failed = createEditorModel({
+    read: async () => {
+      reads++;
+      return { status: "unavailable" };
+    },
+    rename: async () => ({ status: "unavailable" }),
+  });
+  await failed.load();
+  const failedSnapshot = failed.getSnapshot();
+  failed.dispose();
+  await failed.retry();
+  assert.equal(reads, 1);
+  assert.equal(failed.getSnapshot(), failedSnapshot);
+
+  const conflicted = createEditorModel({
+    read: async () => {
+      reads++;
+      return { status: "found", document: { title: "Latest", revision: 3 } };
+    },
+    rename: async () => ({ status: "unavailable" }),
+  });
+  await conflicted.load();
+  conflicted.setTitle("Draft");
+  await conflicted.save();
+  const unknownSnapshot = conflicted.getSnapshot();
+  conflicted.dispose();
+  await conflicted.review();
+  assert.equal(reads, 2);
+  assert.equal(conflicted.getSnapshot(), unknownSnapshot);
+
+  const reviewing = createEditorModel({
+    read: async () => ({ status: "found", document: { title: "Latest", revision: 3 } }),
+    rename: async () => ({ status: "unavailable" }),
+  });
+  await reviewing.load();
+  reviewing.setTitle("Draft");
+  await reviewing.save();
+  await reviewing.review();
+  const reviewSnapshot = reviewing.getSnapshot();
+  reviewing.dispose();
+  reviewing.useLatest();
+  reviewing.keepEditing();
+  assert.equal(reviewing.getSnapshot(), reviewSnapshot);
+});
+
+void test("disposal during notification prevents the pending API dispatch", async () => {
+  let reads = 0;
+  let writes = 0;
+  const api: DocumentApi = {
+    read: async () => {
+      reads++;
+      return { status: "empty" };
+    },
+    rename: async () => {
+      writes++;
+      return { status: "unavailable" };
+    },
+  };
+  const loading = createEditorModel(api);
+  loading.subscribe(loading.dispose);
+  await loading.load();
+  assert.equal(reads, 0);
+  const saving = createEditorModel(api);
+  await saving.load();
+  saving.setTitle("Draft");
+  saving.subscribe(saving.dispose);
+  await saving.save();
+  assert.equal(reads, 1);
+  assert.equal(writes, 0);
+});
+
+void test("save eligibility is shared by normalization and dispatch while invalid input still reports an error", async () => {
+  const document = createDocument(createMemoryDocumentStore());
+  await document.rename({ title: "Saved title", expectedRevision: 0 });
+  let writes = 0;
+  const model = createEditorModel({
+    read: document.read,
+    rename: async (command) => {
+      writes++;
+      return document.rename(command);
+    },
+  });
+  assert.equal(model.getSnapshot().canSave, false);
+  await model.load();
+  assert.equal(model.getSnapshot().canSave, false);
+  model.setTitle("  Saved title  ");
+  assert.equal(model.getSnapshot().canSave, false);
+  await model.save();
+  assert.equal(writes, 0);
+  model.setTitle("  Changed title  ");
+  assert.equal(model.getSnapshot().canSave, true);
+  const save = model.save();
+  assert.equal(model.getSnapshot().canSave, false);
+  await save;
+  assert.equal(model.getSnapshot().title, "Changed title");
+  assert.equal(model.getSnapshot().canSave, false);
+  model.setTitle("   ");
+  assert.equal(model.getSnapshot().canSave, true);
+  await model.save();
+  assert.equal(model.getSnapshot().error, "Enter a valid document title.");
+  assert.equal(model.getSnapshot().canSave, true);
+  assert.equal(writes, 2);
+  model.dispose();
+});
+
+void test("late review failure cannot publish after disposal", async () => {
+  const review = Promise.withResolvers<ReadDocumentResult>();
+  let reads = 0;
+  const model = createEditorModel({
+    read: async () => {
+      reads++;
+      return reads === 1 ? { status: "empty" } : review.promise;
+    },
+    rename: async () => ({ status: "unavailable" }),
+  });
+  await model.load();
+  model.setTitle("Draft");
+  await model.save();
+  const reviewing = model.review();
+  const snapshot = model.getSnapshot();
+  let notifications = 0;
+  model.subscribe(() => notifications++);
+  model.dispose();
+  review.reject(new Error("late read failure"));
+  await reviewing;
+  assert.equal(model.getSnapshot(), snapshot);
+  assert.equal(notifications, 0);
 });
