@@ -142,7 +142,7 @@ async function qualify(parent: string, profile: ConsumerProfile): Promise<void> 
         "false",
       ],
       root,
-      [1],
+      [2],
     );
     assert.match(refused.stdout, /TS2322/u);
     assert.match(refused.stdout, /renameIfRevision|Only/u);

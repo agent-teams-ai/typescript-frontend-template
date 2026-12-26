@@ -70,11 +70,11 @@
     "playwright": "1.66.1",
     "stack-toolchain": "0.6.0",
     "style-dictionary": "5.8.1",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   },
   "engines": {
     "node": "^24.22.3 || ^26.12.1"
   },
-  "packageManager": "pnpm@11.28.10",
+  "packageManager": "pnpm@11.29.1",
   "repositoryAdmission": 1
 }

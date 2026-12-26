@@ -4,7 +4,7 @@ Start at [README](README.md). This frontend template adopts the [backend starter
 
 ## Starting another project
 
-Use Node 26.15.1 and pnpm 11.28.10. Use a new absolute destination outside the source under a directory you control.
+Use Node 26.15.1 and pnpm 11.29.1. Use a new absolute destination outside the source under a directory you control.
 
 ```sh
 pnpm install --frozen-lockfile --ignore-scripts --config.engine-strict=true --strict-peer-dependencies
