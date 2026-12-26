@@ -4,8 +4,8 @@ packages:
 catalogMode: strict
 catalog:
   '@agent-teams/electron-shell': 0.2.1
-  '@agent-teams/ui-tamagui': 0.1.0
-  '@agent-teams/ui-theme': 0.1.0
+  '@agent-teams/ui-tamagui': 0.1.1
+  '@agent-teams/ui-theme': 0.1.1
   '@react-native/metro-config': 0.88.2
   '@expo/metro-runtime': 58.0.19
   '@tamagui/config': 3.3.3
@@ -36,5 +36,5 @@ minimumReleaseAgeExclude:
   - '@agent-teams/electron-shell@0.2.1'
   - '@agent-teams/engineering-foundation@4.3.3'
   - '@agent-teams/feature-module-standard@0.4.16'
-  - '@agent-teams/ui-tamagui@0.1.0'
-  - '@agent-teams/ui-theme@0.1.0'
+  - '@agent-teams/ui-tamagui@0.1.1'
+  - '@agent-teams/ui-theme@0.1.1'
