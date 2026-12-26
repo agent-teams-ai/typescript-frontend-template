@@ -17,7 +17,7 @@ jobs:
   quality:
     # The name stays the same after an update, so it can be a required check.
     name: Node ${{ matrix.major }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
