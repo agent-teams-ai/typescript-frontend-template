@@ -7,8 +7,8 @@ settings:
 catalogs:
   default:
     '@agent-teams/electron-shell':
-      specifier: 0.2.0
-      version: 0.2.0
+      specifier: 0.2.1
+      version: 0.2.1
     '@agent-teams/ui-tamagui':
       specifier: 0.1.0
       version: 0.1.0
@@ -127,7 +127,7 @@ importers:
     dependencies:
       '@agent-teams/electron-shell':
         specifier: 'catalog:'
-        version: 0.2.0(electron@45.8.2(supports-color@8.1.1))
+        version: 0.2.1(electron@45.8.2(supports-color@8.1.1))
     devDependencies:
       '@types/node':
         specifier: 24.19.5
@@ -257,8 +257,8 @@ packages:
     resolution: {integrity: sha512-GwwoWOwBD61qi0mnyCNGUxSmx+iaH8iA9C0UirnoUm8M2XoIWbJL6MoLQ8ZRXnFcN46gI64bandjLLGnDDTuqg==}
     engines: {node: ^24.18.0 || ^26.0.0, pnpm: '>=11.17.0 <12'}
 
-  '@agent-teams/electron-shell@0.2.0':
-    resolution: {integrity: sha512-KFIUyBgiPJ9Q0DoEIu0mNhpj0YDyd5XuL7q1E0F4lC3e6nnjIfS5lUyawUl4+JYtF18Qzc2xTF40YoFXCHQuyQ==}
+  '@agent-teams/electron-shell@0.2.1':
+    resolution: {integrity: sha512-pQLmsFNF/CUBRWFjt5Oz0vdyBCLnOglJevzMqge1dMyCPikSxcSx7z5KyzDYl9uixTJjYMJgWn9lHKTNLvhk9Q==}
     peerDependencies:
       electron: ^45.8.2
 
@@ -5526,7 +5526,7 @@ snapshots:
       ajv: 8.20.0
       yaml: 2.9.0
 
-  '@agent-teams/electron-shell@0.2.0(electron@45.8.2(supports-color@8.1.1))':
+  '@agent-teams/electron-shell@0.2.1(electron@45.8.2(supports-color@8.1.1))':
     dependencies:
       electron: 45.8.2(supports-color@8.1.1)
 
