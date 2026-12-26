@@ -1,4 +1,5 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["local>agent-teams-ai/.github:renovate-config"]
+  "extends": ["local>agent-teams-ai/.github:renovate-config"],
+  "dependencyDashboardApproval": true
 }
