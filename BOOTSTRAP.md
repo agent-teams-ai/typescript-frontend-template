@@ -123,8 +123,27 @@ and generating the native lock. Remove obsolete entries before replaying the
 final frozen online and offline installations. The final workspace keeps only
 the selected current exceptions.
 
-Routine updates use the inherited Central Renovate preset. Dependabot remains
-the security-update owner. The Central preset intentionally reserves managed
+Routine updates remain visible in the inherited Central Renovate Dependency
+Dashboard. This repository sets `dependencyDashboardApproval: true`, so new
+routine branches and PRs wait for an explicit dashboard request. Review the
+dashboard regularly; its approval checkbox requests a bot PR and does not satisfy
+the commit identity check or authorize a merge. This creation gate does not make
+existing bot PRs eligible for merge; review those separately.
+
+For an update to deliver, start a fresh branch from current `main`, apply the
+reviewed versions and regenerate the native lock, using the owner's Git identity
+for work on their behalf. Open a fresh owner-authored Draft PR, link the relevant
+dashboard item or bot PR, and run the applicable checks above before review and
+delivery. Do not import or relabel bot commits as owner commits. Keep the current
+identity caller, admission pins and required checks; the proposed Renovate
+exception in [Central #628](https://github.com/agent-teams-ai/.github/pull/628)
+is not active.
+
+Dependabot remains the security-update owner. GitHub security alerts and automatic
+security fixes stay enabled; dashboard approval does not gate that independent
+route. Renovate's existing security-remediation behavior is also unchanged: its
+[`vulnerabilityAlerts` defaults](https://docs.renovatebot.com/configuration-options/#vulnerabilityalerts)
+bypass dashboard approval. The Central preset intentionally reserves managed
 Docs/Foundation cohort proposals for their qualification route, do not claim
 that Renovate automatically updates those disabled package rules, enable them
 locally by accident, or add a competing updater. The component owners' reviewed

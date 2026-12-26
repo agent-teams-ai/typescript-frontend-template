@@ -94,7 +94,8 @@ scaffold plans or inherit its remote permissions.
 The [Central maintained starter guide](https://github.com/agent-teams-ai/.github/blob/main/docs/development/maintained-typescript-starter.md)
 and [local maintenance route](BOOTSTRAP.md#maintaining-the-template) assign producer
 impact reviews, released cohort updates and fresh consumer qualification. The
-inherited Central Renovate preset owns routine dependency proposals, its reserved
+inherited Central Renovate preset lists routine updates in the Dependency Dashboard;
+new routine proposals require an explicit dashboard request. Its reserved
 Docs/Foundation cohort rules still require their owner qualification route.
 Changes to shared components must review this template and link the outcome.
 
