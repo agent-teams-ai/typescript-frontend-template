@@ -1,7 +1,6 @@
 import { Button, TextField, type TextFieldHandle } from "@agent-teams/ui-tamagui";
 import { Link } from "expo-router";
 import { useEffect, useRef } from "react";
-import { Platform } from "react-native";
 import { Text, XStack, YStack } from "tamagui";
 import { LargeText } from "../LargeText/LargeText";
 import { Screen } from "../Screen/Screen";
@@ -17,8 +16,7 @@ export function DocumentEditor() {
   const invalidTitle = editable ? error : "";
   const titleField = useRef<TextFieldHandle>(null);
   useEffect(() => {
-    // On Android the shared field still leaves its message behind the keyboard, see BOOTSTRAP.md.
-    if (Platform.OS !== "android" && invalidTitle) {
+    if (invalidTitle) {
       titleField.current?.focus();
     }
   }, [invalidTitle]);
