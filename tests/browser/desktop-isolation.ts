@@ -1,16 +1,17 @@
 import assert from "node:assert/strict";
-import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { _electron as electron } from "playwright";
 import { repositoryRoot } from "../../scripts/command.ts";
 import { prepareConsumerIdentity } from "../../scripts/copy-consumer.ts";
+import { desktopRoot, readDesktopManifest } from "../../scripts/desktop/packaged-app.ts";
 import type { ProductIdentity } from "../../scripts/desktop/product-identity.ts";
 import { selectDesktopTarget } from "./desktop-target.ts";
 
 // Real host bytes, a shared isolated appData directory, and non-secret markers. Nothing starts
 // against the operator's product profile; the fixture sets appData before importing the host.
-const temporary = await mkdtemp(join(tmpdir(), "desktop-products-"));
+const temporary = await mkdtemp(join(await realpath(tmpdir()), "desktop-products-"));
 const appData = join(temporary, "app-data");
 const target = await selectDesktopTarget();
 const sourceIdentity = await readFile(join(repositoryRoot, "product-identity.json"), "utf8");
@@ -19,17 +20,21 @@ await mkdir(appData);
 async function product(id: string): Promise<string> {
   const root = join(temporary, id, "apps/desktop");
   await mkdir(root, { recursive: true });
-  await cp(join(repositoryRoot, "apps/desktop/dist"), join(root, "dist"), { recursive: true });
-  await symlink(
-    join(repositoryRoot, "apps/desktop/node_modules"),
-    join(root, "node_modules"),
-    "junction",
-  );
-  await mkdir(join(temporary, id, "apps/universal/dist"), { recursive: true });
-  await symlink(
+  await cp(join(desktopRoot, "dist"), join(root, "dist"), { recursive: true });
+  // A junction to pnpm's node_modules can cross Windows drives and break its inner links.
+  // Copy the installed runtime packages and web output into each independent product.
+  const manifest = await readDesktopManifest();
+  for (const name of Object.keys(manifest.dependencies)) {
+    const dependency = join("node_modules", name);
+    await cp(join(desktopRoot, dependency), join(root, dependency), {
+      recursive: true,
+      dereference: true,
+    });
+  }
+  await cp(
     join(repositoryRoot, "apps/universal/dist/single"),
     join(temporary, id, "apps/universal/dist/single"),
-    "junction",
+    { recursive: true },
   );
   const rewrite = await prepareConsumerIdentity(repositoryRoot, id, `@${id}/`, () => true);
   await writeFile(
@@ -169,5 +174,5 @@ try {
     `PASS (${process.platform}): copied products, rebrand, stable/preview and both profile paths survive isolated restarts`,
   );
 } finally {
-  await rm(temporary, { recursive: true, force: true });
+  await rm(temporary, { recursive: true, force: true, maxRetries: 5 });
 }

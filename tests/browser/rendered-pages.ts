@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import type { SmokeContext } from "./browser-run.ts";
 import { inputColor, inputDefault, inputIdentity } from "../support/theme-inputs.ts";
 import { appearanceButton, checkAllThemeInputs } from "./theme-contrast.ts";
+import { checkStyleOwnership, expectedStyleOwner } from "./style-ownership.ts";
 
 /** Published routes with text that only their own pre-rendered HTML contains. */
 const routes = [
@@ -23,6 +24,10 @@ export async function checkRenderedPages({ page, origin, openPage }: SmokeContex
     assert.ok(response);
     assert.equal(response.status(), 200, route.path);
     const html = await response.text();
+    assert.ok(
+      html.includes(`<meta name="ui-theme-owner" content="${expectedStyleOwner}"`),
+      `${route.path} style ownership is emitted before hydration`,
+    );
     assert.ok(html.includes(`>${route.title}</title>`), `${route.path} title before JavaScript`);
     assert.ok(html.includes(route.text), `${route.path} content before JavaScript`);
     assert.ok(
@@ -52,6 +57,7 @@ export async function checkRenderedPages({ page, origin, openPage }: SmokeContex
   await plain.close();
 
   await page.goto(origin, { waitUntil: "networkidle" });
+  await checkStyleOwnership(page);
   const title = page.getByTestId("document-title");
   await title.fill("Hydrated document");
   await title.press("Enter");

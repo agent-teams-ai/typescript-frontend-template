@@ -1,6 +1,7 @@
 import { requestHeaders } from "expo-server";
 import { formatChoice, parseChoice, type ThemeChoice } from "./themeChoices";
 import { formatThemeCookie, readThemeCookie, themeCookieName } from "./themeCookie";
+import { themeNamespace } from "./themeNamespace";
 
 const metaName = themeCookieName;
 
@@ -40,5 +41,10 @@ export function rememberChoice(choice: ThemeChoice): void {
 
 /** React places the element in the document head and matches it again during hydration. */
 export function RequestChoice({ choice }: { readonly choice: ThemeChoice | null }) {
-  return choice === null ? null : <meta name={metaName} content={formatChoice(choice)} />;
+  return (
+    <>
+      <meta name="ui-theme-owner" content={themeNamespace} />
+      {choice === null ? null : <meta name={metaName} content={formatChoice(choice)} />}
+    </>
+  );
 }
