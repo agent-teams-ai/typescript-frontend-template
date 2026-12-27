@@ -230,7 +230,7 @@ process.on("SIGINT", interrupt);
 process.on("SIGTERM", terminate);
 let ownedRoot: string | undefined;
 let completed = false;
-const rewrittenSources: string[] = [];
+const rewrittenFiles: string[] = [];
 try {
   // Only a successfully created directory belongs to this operation. Keep the
   // signal owner installed until active work settles and cleanup completes.
@@ -274,8 +274,8 @@ try {
     } else {
       await writeFile(join(root, path), renamed);
     }
-    if (path.endsWith(".ts") || path.endsWith(".tsx")) {
-      rewrittenSources.push(path);
+    if (path === "toolchain.config.json" || path.endsWith(".ts") || path.endsWith(".tsx")) {
+      rewrittenFiles.push(path);
     }
   };
   const walk = async (path: string): Promise<void> => {
@@ -362,7 +362,7 @@ try {
   cancellation.signal.throwIfAborted();
   await runPnpm(["identity:build"], root);
   cancellation.signal.throwIfAborted();
-  await runPnpm(["exec", "stack-toolchain", "fix", "--", ...rewrittenSources], root);
+  await runPnpm(["exec", "stack-toolchain", "fix", "--", ...rewrittenFiles], root);
   cancellation.signal.throwIfAborted();
   await assertCopyPath(root, topologyPath);
   await runPnpm(["quality:topology:write"], root);
