@@ -23,7 +23,7 @@
     "quality:topology:write": "node scripts/quality-topology.ts --write",
     "architecture:check": "node scripts/check-features.ts",
     "test": "node --test tests/**/*.test.ts",
-    "test:packed": "node scripts/packed-consumers.ts",
+    "test:packed": "stack-toolchain consumer:check && node scripts/packed-consumers.ts",
     "test:rename": "node scripts/renamed-consumer.ts",
     "test:boundaries": "node scripts/boundary-consumer.ts",
     "sdk:pack": "pnpm clean && pnpm build && node scripts/pack.ts",
@@ -72,7 +72,7 @@
     "expo-server": "catalog:",
     "node-or-bun": "0.3.0",
     "playwright": "1.66.1",
-    "stack-toolchain": "0.6.0",
+    "stack-toolchain": "0.7.0",
     "style-dictionary": "5.8.1",
     "typescript": "7.1.2"
   },

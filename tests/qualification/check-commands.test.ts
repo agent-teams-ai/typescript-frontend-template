@@ -68,5 +68,8 @@ await test("complete frontend command path cannot lose a check or delegate to a 
     /apps\/desktop\/package.json: build changed/u,
   );
   await mutate("package.json", "check", `${check} && false || true`, /only pnpm scripts/u);
+  for (const command of ["node scripts/packed-consumers.ts", "stack-toolchain consumer:check"]) {
+    await mutate("package.json", "test:packed", command, /test:packed changed its command/u);
+  }
   await checkCommands(root);
 });

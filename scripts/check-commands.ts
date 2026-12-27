@@ -6,7 +6,7 @@ import { readFile } from "node:fs/promises";
 const enforced: Readonly<Record<string, string>> = {
   "foundation:check": "agent-teams-foundation check",
   test: "node --test tests/**/*.test.ts",
-  "test:packed": "node scripts/packed-consumers.ts",
+  "test:packed": "stack-toolchain consumer:check && node scripts/packed-consumers.ts",
   "test:boundaries": "node scripts/boundary-consumer.ts",
   "test:rename": "node scripts/renamed-consumer.ts",
 };

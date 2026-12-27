@@ -114,8 +114,8 @@ importers:
         specifier: 1.66.1
         version: 1.66.1
       stack-toolchain:
-        specifier: 0.6.0
-        version: 0.6.0(eslint@10.16.0(supports-color@8.1.1))
+        specifier: 0.7.0
+        version: 0.7.0(eslint@10.16.0(supports-color@8.1.1))
       style-dictionary:
         specifier: 5.8.1
         version: 5.8.1
@@ -5109,8 +5109,8 @@ packages:
     resolution: {integrity: sha512-UjgapumWlbMhkBgzT7Ykc5YXUT46F0iKu8SGXq0bcwP5dz/h0Plj6enJqjz1Zbq2l5WaqYnrVbwWOWMyF3F47g==}
     engines: {node: '>=0.10.0'}
 
-  stack-toolchain@0.6.0:
-    resolution: {integrity: sha512-iNSdyShrQCyeCFRc9rtXuSLCZwfTDiocgPdogrM9HQESahO7oJ3g0NsiGBVwtOeQVl224019gfjdZCd18QGI6Q==}
+  stack-toolchain@0.7.0:
+    resolution: {integrity: sha512-wwUwh1GHIQaeYUKKZlPV4uGRPhi5pyuN8ZZT8Lo4vY3tduqtqEKKFgTGmoO276UocBvcqpoSEddQJkbKlisvog==}
     engines: {node: ^24.18.0 || ^26.0.0}
     hasBin: true
     peerDependencies:
@@ -12010,7 +12010,7 @@ snapshots:
 
   source-map@0.6.1: {}
 
-  stack-toolchain@0.6.0(eslint@10.16.0(supports-color@8.1.1)):
+  stack-toolchain@0.7.0(eslint@10.16.0(supports-color@8.1.1)):
     dependencies:
       '@eslint/core': 1.2.1
       '@typescript-eslint/scope-manager': 8.73.0

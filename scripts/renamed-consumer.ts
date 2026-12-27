@@ -141,6 +141,7 @@ const copySelection = await prepareConsumerCopy(destination !== undefined);
 const rewritePaths = [
   "package.json",
   "product-identity.json",
+  "toolchain.config.json",
   "pnpm-workspace.yaml",
   "foundation.config.yaml",
   "architecture/package-catalog.yaml",

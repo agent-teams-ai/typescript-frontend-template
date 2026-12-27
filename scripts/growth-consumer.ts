@@ -402,27 +402,26 @@ async function addCatalog(root: string, scope: string, features: readonly Growth
   );
 }
 
-async function addInstalledProfiles(root: string) {
-  await updateText(root, "scripts/packed-consumers.ts", (bytes) => {
-    const anchor = '    { id: "contracts", packages: [contracts], peers: {}, portable: true },';
-    const profiles = [
-      anchor,
-      "    {",
-      '      id: "csv-format",',
-      '      packages: [packedPackage(packages, "csv-format")],',
-      "      peers: {},",
-      "      portable: true,",
-      '      source: "tests/csv-format/consumer.ts",',
-      "    },",
-      "    {",
-      '      id: "document-export",',
-      '      packages: [contracts, feature, packedPackage(packages, "csv-format"), packedPackage(packages, "document-export")],',
-      "      peers: {},",
-      "      portable: true,",
-      '      source: "tests/document-export/consumer.ts",',
-      "    },",
-    ].join("\n");
-    return replaceOnce(bytes, anchor, profiles);
+async function addInstalledProfiles(root: string, scope: string) {
+  await updateJson(root, "toolchain.config.json", (value) => {
+    const consumers = object(value.consumers);
+    consumers.profiles = [
+      ...items(consumers.profiles),
+      {
+        id: "csv-format",
+        packages: [scope + "csv-format"],
+        entry: "tests/csv-format/consumer.ts",
+        portable: true,
+      },
+      {
+        id: "document-export",
+        packages: ["document-contracts", "document", "csv-format", "document-export"].map(
+          (id) => scope + id,
+        ),
+        entry: "tests/document-export/consumer.ts",
+        portable: true,
+      },
+    ];
   });
 }
 
@@ -460,7 +459,7 @@ export async function qualifyGrowth(root: string, scope: string, projectId: stri
     await addArchitecture(grown, features);
     await addBuildScope(grown, scope, features);
     await addSourcePolicy(grown, scope, features);
-    await addInstalledProfiles(grown);
+    await addInstalledProfiles(grown, scope);
     await qualifyConsumerInstall(grown);
     await runPnpm(["clean"], grown);
     await runPnpm(
@@ -469,7 +468,7 @@ export async function qualifyGrowth(root: string, scope: string, projectId: stri
         "stack-toolchain",
         "fix",
         "--",
-        "scripts/packed-consumers.ts",
+        "toolchain.config.json",
         ...features.flatMap((f) => [apiPath(f), consumerPath(f.id)]),
       ],
       grown,

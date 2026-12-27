@@ -1,15 +1,18 @@
 import assert from "node:assert/strict";
 import { copyFile, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, isAbsolute, join } from "node:path";
 import {
   assertPackedConsumerCoverage,
   packPackages,
-  packedPackage,
   readObject,
   type PackedPackage,
 } from "./artifacts.ts";
 import { qualifyConsumerInstall, repositoryRoot, runNode, runPnpm } from "./command.ts";
+import { assertCopyPath } from "./copy-consumer.ts";
+
+// Stack owns the native packed-consumer gate. This supplement retains frozen
+// online/offline replay, the runtime builtin tripwire and the contract variance probe.
 
 function dependencyNames(report: unknown): readonly string[] {
   const names = new Set<string>();
@@ -41,11 +44,82 @@ interface ConsumerProfile {
   readonly packages: readonly PackedPackage[];
   readonly peers: Readonly<Record<string, string>>;
   readonly portable: boolean;
-  readonly source?: string;
+  readonly source: string;
+  readonly files: readonly string[];
+}
+
+function object(value: unknown): Record<string, unknown> {
+  assert.ok(typeof value === "object" && value !== null && !Array.isArray(value));
+  return Object.fromEntries(Object.entries(value));
+}
+
+function strings(value: unknown): readonly string[] {
+  assert.ok(Array.isArray(value));
+  return value.map((entry: unknown) => {
+    assert.ok(typeof entry === "string");
+    return entry;
+  });
+}
+
+/** Native configuration owns the roster; this supplement retains the extra product probes. */
+export async function consumerProfiles(
+  sourceRoot: string,
+  packages: readonly PackedPackage[],
+): Promise<readonly ConsumerProfile[]> {
+  await assertCopyPath(sourceRoot, "toolchain.config.json");
+  const config = await readObject(join(sourceRoot, "toolchain.config.json"));
+  const profiles = object(config.consumers).profiles;
+  assert.ok(Array.isArray(profiles));
+  const ids = new Set<string>();
+  const entries: readonly unknown[] = profiles;
+  const selected: ConsumerProfile[] = [];
+  for (const value of entries) {
+    const profile = object(value);
+    assert.ok(typeof profile.id === "string" && typeof profile.entry === "string");
+    assert.match(profile.id, /^[a-z0-9][a-z0-9-]*$/u);
+    assert.ok(!ids.has(profile.id), "Consumer profile IDs must be unique");
+    ids.add(profile.id);
+    const portable = profile.portable ?? false;
+    assert.ok(typeof portable === "boolean");
+    const files = strings(profile.files ?? []);
+    assert.equal(new Set([profile.entry, ...files]).size, files.length + 1);
+    for (const file of [profile.entry, ...files]) {
+      assert.ok(!isAbsolute(file) && !file.startsWith("-") && !/[\\:\0]/u.test(file));
+      assert.ok(
+        !["package.json", "pnpm-workspace.yaml", "tsconfig.json", "portable-hook.ts"].includes(
+          file,
+        ),
+      );
+      await assertCopyPath(sourceRoot, file);
+    }
+    const peers = Object.fromEntries(
+      await Promise.all(
+        strings(profile.install ?? []).map(async (name) => {
+          assert.match(name, /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/u);
+          const manifest = await readObject(join(sourceRoot, "node_modules", name, "package.json"));
+          assert.ok(typeof manifest.version === "string");
+          return [name, manifest.version] as const;
+        }),
+      ),
+    );
+    selected.push({
+      id: profile.id,
+      packages: strings(profile.packages).map((name) => {
+        const packed = packages.find((candidate) => candidate.name === name);
+        assert.ok(packed, `Missing packed package: ${name}`);
+        return packed;
+      }),
+      peers,
+      portable,
+      source: profile.entry,
+      files,
+    });
+  }
+  return selected;
 }
 
 async function qualify(parent: string, profile: ConsumerProfile): Promise<void> {
-  const { id, packages, peers, portable, source } = profile;
+  const { id, packages, peers, portable, source, files } = profile;
   const root = join(parent, id);
   await mkdir(root);
   const rootManifest = await readObject(join(repositoryRoot, "package.json"));
@@ -83,8 +157,11 @@ async function qualify(parent: string, profile: ConsumerProfile): Promise<void> 
     dependencyNames(parsed),
     [...Object.keys(archives), ...Object.keys(peers)].toSorted(),
   );
-  const consumer = "consumer.ts";
-  await copyFile(join(repositoryRoot, source ?? `tests/consumers/${id}.ts`), join(root, consumer));
+  const consumer = source;
+  for (const file of [source, ...files]) {
+    await mkdir(dirname(join(root, file)), { recursive: true });
+    await copyFile(join(repositoryRoot, file), join(root, file));
+  }
   await writeFile(
     join(root, "tsconfig.json"),
     `${JSON.stringify(
@@ -126,7 +203,7 @@ async function qualify(parent: string, profile: ConsumerProfile): Promise<void> 
   await runNode([...(portable ? ["--import", hook] : []), join(root, consumer)], root);
   if (id === "contracts") {
     await writeFile(
-      join(root, "consumer.ts"),
+      join(root, consumer),
       [
         'import type { DocumentStore, RenameDocument } from "@starter/document-contracts";',
         'const narrower: (value: RenameDocument & { readonly title: "Only" }) => Promise<never> = () => Promise.reject();',
@@ -152,22 +229,19 @@ async function qualify(parent: string, profile: ConsumerProfile): Promise<void> 
   );
 }
 
-const root = await mkdtemp(join(tmpdir(), "starter-packed-consumers-"));
-try {
-  const packages = await packPackages(join(root, "archives"));
-  const contracts = packedPackage(packages, "document-contracts");
-  const feature = packedPackage(packages, "document");
-  const consumers: readonly ConsumerProfile[] = [
-    { id: "contracts", packages: [contracts], peers: {}, portable: true },
-    { id: "plain", packages: [contracts, feature], peers: {}, portable: true },
-  ];
-  assertPackedConsumerCoverage(
-    packages,
-    consumers.map((consumer) => consumer.packages),
-  );
-  for (const consumer of consumers) {
-    await qualify(root, consumer);
+if (import.meta.main) {
+  const root = await mkdtemp(join(tmpdir(), "starter-packed-consumers-"));
+  try {
+    const packages = await packPackages(join(root, "archives"));
+    const consumers = await consumerProfiles(repositoryRoot, packages);
+    assertPackedConsumerCoverage(
+      packages,
+      consumers.map((consumer) => consumer.packages),
+    );
+    for (const consumer of consumers) {
+      await qualify(root, consumer);
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
   }
-} finally {
-  await rm(root, { recursive: true, force: true });
 }
