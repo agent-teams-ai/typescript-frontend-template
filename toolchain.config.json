@@ -34,5 +34,22 @@
   },
   "format": {
     "paths": ["packages", "scripts", "tests", "toolchain.config.json", "apps", "tokens"]
+  },
+  "consumers": {
+    "packageRoots": ["packages"],
+    "profiles": [
+      {
+        "id": "contracts",
+        "packages": ["@starter/document-contracts"],
+        "entry": "tests/consumers/contracts.ts",
+        "portable": true
+      },
+      {
+        "id": "plain",
+        "packages": ["@starter/document-contracts", "@starter/document"],
+        "entry": "tests/consumers/plain.ts",
+        "portable": true
+      }
+    ]
   }
 }

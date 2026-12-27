@@ -72,7 +72,7 @@ them, and [ADR-0003](docs/decisions/0003-frontend-stack-and-template-scope.md) e
 | `pnpm check:changed` | The Foundation agent workflow selects the native route for changed files |
 | `pnpm check:fast` | Generated token consistency and contrast, build, strict typing, formatting, FMS, coverage, typed lint and Docs authority |
 | `pnpm test` | Shared store semantics, persistence and restart, the copy tools and the CI selection |
-| `pnpm test:packed` | Isolated archive installations, frozen locks, public declarations, runtime behavior and dependency closure |
+| `pnpm test:packed` | Stack `consumer:check` over the profiles in `toolchain.config.json`, then frozen online/offline replay, the portable runtime tripwire and the contract variance rejection |
 | `pnpm test:boundaries` | Native source policy rejects forbidden portable/root imports, presentation-to-adapter or assembly imports, missing source/package ownership and no-op frontend checks |
 | `pnpm test:rename` | Native disposable copy, managed-asset refusal on enrolled sources and starter-only native scaffold and feature/library growth |
 | `pnpm identity:build` / `pnpm identity:check` | Generate/check the UI projection and desktop identity from `product-identity.json` |

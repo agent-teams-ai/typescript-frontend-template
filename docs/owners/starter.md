@@ -163,7 +163,7 @@ contract while keeping format selection and delivery with its own owner:
    and this repository's Library profile; do not copy a second implementation
    or assume every architectural layer needs its own package.
 7. **Prove independent use.** Add a useful consumer source and an explicit
-   profile to the existing [installed-consumer route](../../scripts/packed-consumers.ts).
+   profile to `consumers.profiles` in [the toolchain configuration](../../toolchain.config.json).
    Every packed package must occur in at least one installed profile. Extend the
    compiler project references, strict typecheck/lint scope and native topology
    for the new source; a generated package by itself is not qualified. The
@@ -173,6 +173,14 @@ contract while keeping format selection and delivery with its own owner:
    refusal and applicable ownership/cleanup. A cross-Host claim needs the same
    artifact in independently wired Hosts for the claimed targets. Update the
    accepted profile and migration notes alongside the implementation.
+
+   `pnpm test:packed` first runs Stack's `consumer:check`. The
+   [product supplement](../../scripts/packed-consumers.ts) reads the same roster
+   and retains frozen online/offline replay, the portable runtime builtin
+   tripwire and the contract variance rejection. Keep both commands: the native
+   gate and these additional checks establish different guarantees. Renamed
+   copies rewrite the configuration's package identities; growth adds its
+   profiles there rather than rewriting the runner's source.
 
 **Native scaffold handoff (Foundation 4.3.3).** Use the existing native
 Plan/review/Apply route for new library boundaries. After an applied, committed

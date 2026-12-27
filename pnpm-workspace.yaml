@@ -38,3 +38,4 @@ minimumReleaseAgeExclude:
   - '@agent-teams/feature-module-standard@0.4.16'
   - '@agent-teams/ui-tamagui@0.2.0'
   - '@agent-teams/ui-theme@0.2.0'
+  - 'stack-toolchain@0.7.0'
