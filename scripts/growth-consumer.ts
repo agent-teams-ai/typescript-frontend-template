@@ -477,9 +477,17 @@ export async function qualifyGrowth(root: string, scope: string, projectId: stri
     await runPnpm(["quality:topology:write"], grown);
     await runPnpm(["check:fast"], grown, [0], { timeoutMs: consumerQualificationTimeoutMs });
     await runPnpm(["foundation:check"], grown);
-    const feature = features.find(({ id }) => id === "document-export");
-    assert.ok(feature, "growth must generate Document Export");
-    const sourcePath = apiPath(feature);
+    const packed = await runPnpm(["test:packed"], grown);
+    for (const feature of features) {
+      assert.ok(
+        packed.stdout.includes(
+          feature.id + ": native archive, frozen install, declarations, runtime and closure PASS",
+        ),
+      );
+    }
+    const probeFeature = features.find(({ id }) => id === "document-export");
+    assert.ok(probeFeature, "growth must generate Document Export");
+    const sourcePath = apiPath(probeFeature);
     const target = join(grown, sourcePath);
     const original = await readFile(target);
     try {
@@ -490,7 +498,7 @@ export async function qualifyGrowth(root: string, scope: string, projectId: stri
           Buffer.from('\nexport const qualificationTypeProbe: number = "wrong type";\n'),
         ]),
       );
-      const rejected = await runPnpm(["check"], grown, [1], {
+      const rejected = await runPnpm(["check"], grown, [1, 2], {
         timeoutMs: consumerQualificationTimeoutMs,
       });
       const diagnostics = (rejected.stdout + rejected.stderr).replaceAll("\\", "/");
@@ -503,16 +511,8 @@ export async function qualifyGrowth(root: string, scope: string, projectId: stri
     } finally {
       await writeFile(target, original);
     }
-    const packed = await runPnpm(["test:packed"], grown);
-    for (const feature of features) {
-      assert.ok(
-        packed.stdout.includes(
-          feature.id + ": native archive, frozen install, declarations, runtime and closure PASS",
-        ),
-      );
-    }
     process.stdout.write(
-      "Growth: Document Export and independent CSV library, architecture, build and installed consumers PASS\n",
+      "Growth: Document Export and independent CSV library, architecture, build, installed consumers and TS2322 rejection PASS\n",
     );
   } finally {
     await rm(grown, { recursive: true, force: true });
