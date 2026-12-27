@@ -173,6 +173,27 @@ Roll back source, lock and built assets to the last qualified product release as
 
 ## Qualification record
 
+### UI 0.2.0 baseline
+
+[CI on `539151d`](https://github.com/agent-teams-ai/typescript-frontend-template/actions/runs/51978037854)
+ran `pnpm check` on Node 24 and 26. The Node 26 job exercised single-page,
+static and server exports in Chromium, Firefox and WebKit and built Hermes
+bundles for iOS and Android. Both Windows and Linux ran the Electron development
+host, profile isolation and the unsigned packaged app with Electron 45.8.2.
+
+On macOS arm64, a clean clone of that revision passed the frozen install and
+`pnpm template:copy` from this guide. The new product saved a title in Chromium
+and in its unsigned packaged app. Both showed its own display name and theme
+owner. The packaged app used dedicated `userData` and `sessionData` paths.
+The source clone stayed clean. The installed UI pair was 0.2.0, from the
+[verified npm release](https://github.com/agent-teams-ai/ui-foundation/actions/runs/51973075157).
+
+Native release builds, physical phones, screen readers, signed desktop builds,
+installed Safari and managed Docs admission remain open. The Hermes builds
+verify bundling only. Repeat the applicable checks for the revision you ship.
+
+### Historical observations
+
 Hosted results belong to commit [`67e2b9b`](https://github.com/agent-teams-ai/typescript-frontend-template/commit/67e2b9b) of 25 December 2026. That commit still had the profiles that [ADR-0003](docs/decisions/0003-frontend-stack-and-template-scope.md) removed, and their results are in [its record](https://github.com/agent-teams-ai/typescript-frontend-template/blob/4a47934/BOOTSTRAP.md#qualification-record). The other rows were observed locally on macOS arm64 using Node 26.12.1 and pnpm 11.28.10, unless a row names another version. The Docs row dates from 21 December 2026. The browser, server theme and packaged desktop rows date from 25 December 2026 and describe a newer tree without a hosted result. The ordinary qualification, iOS, Android and Shared packages rows were repeated on 26 December 2026. Any other row dates from 24 December 2026. Re-run before distribution. These observations are not release receipts. The integration changes and new regression routes above still require results tied to their delivery commit; this historical table does not qualify the changed tree.
 
 | Check | Observation |
