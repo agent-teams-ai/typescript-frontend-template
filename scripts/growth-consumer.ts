@@ -402,7 +402,7 @@ async function addCatalog(root: string, scope: string, features: readonly Growth
   );
 }
 
-async function addInstalledProfiles(root: string, scope: string) {
+export async function addInstalledProfiles(root: string, scope: string) {
   await updateJson(root, "toolchain.config.json", (value) => {
     const consumers = object(value.consumers);
     consumers.profiles = [
@@ -422,6 +422,7 @@ async function addInstalledProfiles(root: string, scope: string) {
         portable: true,
       },
     ];
+    value.consumers = consumers;
   });
 }
 
