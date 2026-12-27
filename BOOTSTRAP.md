@@ -216,7 +216,7 @@ See the [pinned original qualification record](https://github.com/agent-teams-ai
 
 ### Central admission policy
 
-The [caller](.github/workflows/repository-admission.yml) pins Central at [`d96d1203`](https://github.com/agent-teams-ai/.github/blob/d96d12033ba62024a812c4b7949f6872cc03c808/.github/workflows/repository-admission-check.yml). The recorded hosted result is `configured_not_qualified`; workflow success is not admission qualification. That revision accepts two properties of an application repository.
+The [caller](.github/workflows/repository-admission.yml) pins Central at [`279e401`](https://github.com/agent-teams-ai/.github/blob/279e401def9aba5e47577b657f382ea12b3860df/.github/workflows/repository-admission-check.yml). The recorded hosted result is `configured_not_qualified`; workflow success is not admission qualification. That revision accepts two properties of an application repository.
 
 1. Root `pnpm-lock.yaml` and `bun.lock` can use the remaining 4 MiB read budget, locally and via the GitHub reader. The 871,326-byte lock fits. Other files retain the 256 KiB ceiling.
 2. Only the private universal app explicitly sets `skipLibCheck`. Its FMS application root is an independent, non-emitting package with local inputs. Keep strict source checks, desktop, tools and shared libraries fully checked. The app setting also skips diagnostics *inside our own declaration files*. Write owned contracts in checked `.ts` or a fully checked library. Keep ambient declarations minimal. A type error in ordinary source still fails the build.
