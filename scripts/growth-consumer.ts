@@ -477,6 +477,32 @@ export async function qualifyGrowth(root: string, scope: string, projectId: stri
     await runPnpm(["quality:topology:write"], grown);
     await runPnpm(["check:fast"], grown, [0], { timeoutMs: consumerQualificationTimeoutMs });
     await runPnpm(["foundation:check"], grown);
+    const feature = features.find(({ id }) => id === "document-export");
+    assert.ok(feature, "growth must generate Document Export");
+    const sourcePath = apiPath(feature);
+    const target = join(grown, sourcePath);
+    const original = await readFile(target);
+    try {
+      await writeFile(
+        target,
+        Buffer.concat([
+          original,
+          Buffer.from('\nexport const qualificationTypeProbe: number = "wrong type";\n'),
+        ]),
+      );
+      const rejected = await runPnpm(["check"], grown, [1], {
+        timeoutMs: consumerQualificationTimeoutMs,
+      });
+      const diagnostics = (rejected.stdout + rejected.stderr).replaceAll("\\", "/");
+      assert.ok(
+        diagnostics
+          .split("\n")
+          .some((line) => line.includes(sourcePath) && line.includes("TS2322")),
+        "the ordinary check must report the intentional type error in the new package",
+      );
+    } finally {
+      await writeFile(target, original);
+    }
     const packed = await runPnpm(["test:packed"], grown);
     for (const feature of features) {
       assert.ok(
