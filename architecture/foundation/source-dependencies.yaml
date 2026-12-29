@@ -9,6 +9,8 @@ governedRoots:
   - apps/desktop/src
   - packages/document-contracts/src
   - packages/document/src
+  - packages/document-gm-contracts/src
+  - packages/document-gm/src
   - scripts
   - tests
 boundaries:
@@ -17,6 +19,16 @@ boundaries:
     packageExports: ["."]
     entrypoints: [packages/document-contracts/src/features/document/application/api.ts]
     allow: {boundaries: [], packages: [], builtins: [], runtimeReferences: []}
+  - id: document.gm-contracts
+    roots: [packages/document-gm-contracts/src]
+    packageExports: ["."]
+    entrypoints: [packages/document-gm-contracts/src/features/document/contracts/capabilities.ts]
+    allow: {boundaries: [document.ports], packages: ["@starter/document-contracts", "@get-modular/assembly"], builtins: [], runtimeReferences: []}
+  - id: document.gm-composition
+    roots: [packages/document-gm/src]
+    packageExports: ["."]
+    entrypoints: [packages/document-gm/src/composition/create-document.ts, packages/document-gm/src/features/document/composition/document.module.ts, packages/document-gm/src/features/document/composition/document.group.ts]
+    allow: {boundaries: [document.ports, document.gm-contracts, document.composition], packages: ["@starter/document", "@starter/document-contracts", "@starter/document-gm-contracts", "@get-modular/assembly", "@get-modular/core", "@get-modular/resources"], builtins: [], runtimeReferences: []}
   - id: document.domain
     roots: [packages/document/src/features/document/domain]
     entrypoints: [packages/document/src/features/document/domain/title.ts, packages/document/src/features/document/domain/revision.ts]
@@ -58,16 +70,16 @@ boundaries:
     roots: [tests]
     entrypoints: [tests/support/theme-inputs.ts]
     allow:
-      boundaries: [repository.tools, document.ports, document.composition, document.memory, document.file]
-      packages: [expo-server, playwright, "@agent-teams/docs-protocol", "@starter/document", "@starter/document-contracts"]
+      boundaries: [repository.tools, document.ports, document.composition, document.memory, document.file, document.gm-composition]
+      packages: [expo-server, playwright, "@agent-teams/docs-protocol", "@starter/document", "@starter/document-contracts", "@starter/document-gm", "@starter/document-gm-contracts", "@get-modular/assembly"]
       builtins: [node:http, node:assert/strict, node:fs, node:fs/promises, node:module, node:os, node:path, node:test, node:url]
       runtimeReferences: []
   - id: universal.composition
     roots: [apps/universal/app/_layout.tsx, apps/universal/composition]
-    entrypoints: []
+    entrypoints: [apps/universal/composition/startDocumentSession.ts]
     allow:
-      boundaries: [universal.ui, document.ports, document.composition, document.memory]
-      packages: ["@starter/document", "@starter/document-contracts", expo-router, react]
+      boundaries: [universal.ui, document.ports, document.composition, document.memory, document.gm-composition]
+      packages: ["@starter/document", "@starter/document-contracts", "@starter/document-gm", "@agent-teams/ui-tamagui", expo-router, react, tamagui]
       builtins: []
       runtimeReferences: []
   - id: universal.ui
@@ -81,9 +93,9 @@ boundaries:
   - id: universal.tests
     dependencyMode: development
     roots: [apps/universal/tests]
-    entrypoints: [apps/universal/tests/document-switch.test.ts, apps/universal/tests/editor-state.test.ts, apps/universal/tests/theme-choice.test.ts, apps/universal/tests/theme-cookie.test.ts]
+    entrypoints: [apps/universal/tests/document-switch.test.ts, apps/universal/tests/editor-state.test.ts, apps/universal/tests/session-lifetime.test.ts, apps/universal/tests/theme-choice.test.ts, apps/universal/tests/theme-cookie.test.ts]
     allow:
-      boundaries: [universal.ui, repository.tests, document.ports, document.composition, document.memory]
+      boundaries: [universal.ui, universal.composition, repository.tests, document.ports, document.composition, document.memory]
       packages: ["@starter/document", "@starter/document-contracts", jsdom, react, react-dom]
       builtins: [node:assert/strict, node:test]
       runtimeReferences: []

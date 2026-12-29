@@ -91,7 +91,7 @@ representation and infrastructure remain in the selected adapter.
 | node-or-bun | Explicit Node adapter for finite tool subprocesses in qualification | [Canonical process rule](https://github.com/agent-teams-ai/.github/blob/main/docs/development-tools.md#node-or-bun-process-execution) |
 | MikroORM/PostgreSQL | Applicable when a project selects PostgreSQL, no database is required by the portable example | [ORM-first policy](https://github.com/agent-teams-ai/.github/blob/main/docs/backend-stack.md#orm-first-persistence-and-direct-driver-exceptions), implement the same store port and qualify real transactions, concurrency, isolation and recovery |
 | Sync Foundation | Applicable for offline client replicas and pending commands | [Consumer readiness](https://github.com/agent-teams-ai/sync-foundation/blob/main/docs/integration/consumer-readiness.md), one queue/retry owner and feature-owned settlement |
-| Get Modular, Live Module Updates, Extension Foundation | Not used, see [ADR-0003](docs/decisions/0003-frontend-stack-and-template-scope.md) | The [backend template](https://github.com/agent-teams-ai/typescript-backend-template) has working examples. `live-module-updates` 0.5.0 on npm also exports `/browser`, which its owner [checked](https://github.com/agent-teams-ai/live-module-updates/blob/main/docs/status.md) in Chromium and Electron on Linux x64. A product qualifies it in its own renderer |
+| Get Modular, Live Module Updates, Extension Foundation | Integration in progress under the [modular frontend plan](IMPLEMENTATION_PLAN.md#required-modular-frontend) | The [backend template](https://github.com/agent-teams-ai/typescript-backend-template) supplies the authoring reference. Each frontend host requires its own qualification. |
 
 Adding a library does not add its runtime behavior. Do not copy a second updater,
 registry, grant store, outbox, queue or ORM API into a new project. Reuse the
@@ -172,6 +172,15 @@ For copies based on the reviewed [`4090baa8faedbcd5e4f10b85e449ac49a34dbdc6`](ht
 Roll back source, lock and built assets to the last qualified product release as one change. Preserve old profiles and unresolved command receipts; rolling back client code does not undo a server write or safely reverse a data migration. Restore an old namespace only after proving its ownership. Record withheld targets and any migration still pending rather than claiming the whole product is qualified.
 
 ## Qualification record
+
+### Modular frontend qualification in progress
+
+The modular Document integration is under development. No release qualification
+is claimed for this worktree. Physical iOS and Android release runs, signed
+macOS, Windows and Linux installations, and mobile development replacement-on
+and replacement-off runs remain open. Record the actual device or signing input,
+revision and result when each becomes available. The existing UI baseline below
+applies to its recorded revision.
 
 ### UI 0.2.0 baseline
 

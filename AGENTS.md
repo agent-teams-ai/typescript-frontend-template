@@ -15,11 +15,10 @@ and [contract-first authoring](https://github.com/agent-teams-ai/.github/blob/ma
 Use [the concrete growth recipe](docs/owners/starter.md#add-a-second-feature-and-extract-a-library)
 to update actual ownership, public exports, dependency facts and installed consumers.
 
-The stack and the scope of this template are decided in
-[ADR-0003](docs/decisions/0003-frontend-stack-and-template-scope.md). Module composition,
-live updates and plugins are not part of it: do not add them back, use the backend
-template as their example. The same decision records the restart fallback to the
-[live-update-first rule](https://github.com/agent-teams-ai/.github/blob/main/docs/engineering-quality-standard.md#live-update-first-start-here).
+The UI stack is recorded in [ADR-0003](docs/decisions/0003-frontend-stack-and-template-scope.md).
+The owner has directed the modular frontend described in [the implementation plan](IMPLEMENTATION_PLAN.md#required-modular-frontend).
+[ADR-0004](docs/decisions/0004-modular-frontend-foundation.md) records the proposed successor.
+Qualify Get Modular, live replacement and extension admission on each supported host.
 
 Use narrow owner-defined contracts. Domain/application code and contract packages
 for portable semantics must not import MikroORM, database drivers, Node, UI or

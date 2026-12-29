@@ -3,6 +3,9 @@ packages:
   - apps/*
 catalogMode: strict
 catalog:
+  '@get-modular/assembly': 0.9.0
+  '@get-modular/core': 0.9.0
+  '@get-modular/resources': 0.3.0
   '@agent-teams/electron-shell': 0.2.1
   '@agent-teams/ui-tamagui': 0.2.0
   '@agent-teams/ui-theme': 0.2.0

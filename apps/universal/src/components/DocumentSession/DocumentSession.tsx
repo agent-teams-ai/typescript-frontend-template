@@ -6,7 +6,7 @@ const Context = createContext<ReturnType<typeof useDocumentEditor> | null>(null)
 
 interface DocumentSessionProps {
   /** Keep one instance across renders: another one starts a new session. */
-  readonly document: DocumentApi;
+  readonly document: DocumentApi | null;
   readonly children: ReactNode;
 }
 

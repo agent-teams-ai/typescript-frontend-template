@@ -18,6 +18,8 @@
     "paths": [
       "packages/document-contracts/src",
       "packages/document/src",
+      "packages/document-gm-contracts/src",
+      "packages/document-gm/src",
       "scripts",
       "tests",
       "apps/universal/app",
@@ -29,26 +31,60 @@
     ],
     "syntax": {
       "config": ".oxlintrc.json",
-      "paths": ["packages", "scripts", "tests", "apps"]
+      "paths": [
+        "packages",
+        "scripts",
+        "tests",
+        "apps"
+      ]
     }
   },
   "format": {
-    "paths": ["packages", "scripts", "tests", "toolchain.config.json", "apps", "tokens"]
+    "paths": [
+      "packages",
+      "scripts",
+      "tests",
+      "toolchain.config.json",
+      "apps",
+      "tokens"
+    ]
   },
   "consumers": {
-    "packageRoots": ["packages"],
+    "packageRoots": [
+      "packages"
+    ],
     "profiles": [
       {
         "id": "contracts",
-        "packages": ["@starter/document-contracts"],
+        "packages": [
+          "@starter/document-contracts"
+        ],
         "entry": "tests/consumers/contracts.ts",
         "portable": true
       },
       {
         "id": "plain",
-        "packages": ["@starter/document-contracts", "@starter/document"],
+        "packages": [
+          "@starter/document-contracts",
+          "@starter/document"
+        ],
         "entry": "tests/consumers/plain.ts",
         "portable": true
+      },
+      {
+        "id": "gm",
+        "packages": [
+          "@starter/document-contracts",
+          "@starter/document-gm-contracts",
+          "@starter/document",
+          "@starter/document-gm"
+        ],
+        "install": [
+          "@get-modular/assembly",
+          "@get-modular/core",
+          "@get-modular/resources"
+        ],
+        "entry": "tests/consumers/gm.ts"
       }
     ]
   }

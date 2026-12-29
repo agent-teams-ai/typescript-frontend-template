@@ -24,11 +24,12 @@ const inactive: Omit<EditorModel, "load" | "dispose"> = {
   keepEditing: noAction,
 };
 
-export function useDocumentEditor(document: DocumentApi) {
+export function useDocumentEditor(document: DocumentApi | null) {
   const [session, setSession] = useState<EditorSession | null>(null);
   const model = session?.document === document ? session.model : inactive;
   const state = useSyncExternalStore(model.subscribe, model.getSnapshot, model.getServerSnapshot);
   useLayoutEffect(() => {
+    if (document === null) return undefined;
     // Each setup owns fresh commands; Strict Mode cleanup never reopens old handles.
     const next = createEditorModel(document);
     setSession({ document, model: next });

@@ -78,7 +78,7 @@ export async function checkCommands(root: string): Promise<void> {
   const architecture = "architecture:check";
   for (const [name, command] of Object.entries({
     ...enforced,
-    [architecture]: "node scripts/check-features.ts",
+    [architecture]: "node scripts/check-features.ts && node scripts/check-consumer-standard.ts",
   })) {
     assert.equal(Reflect.get(scripts, name), command, `${name} changed its command.`);
   }

@@ -1,8 +1,7 @@
-import { createDocument } from "@starter/document";
 import { createMemoryDocumentStore } from "@starter/document/memory";
-import type { DocumentApi } from "@starter/document-contracts";
+import { createDocumentComposition } from "@starter/document-gm";
 
-/** Application-owned adapter selection, instantiated once per mounted root. */
-export function createDocumentApi(): DocumentApi {
-  return createDocument(createMemoryDocumentStore());
+/** Each mounted application owns a store and its composition lifetime. */
+export function createDocumentApi() {
+  return createDocumentComposition(createMemoryDocumentStore());
 }

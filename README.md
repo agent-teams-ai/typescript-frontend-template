@@ -61,9 +61,10 @@ The [owner document](docs/owners/starter.md),
 This is the Universal SDK **Library** profile: ordinary compilation, explicit exports
 and real installed archive consumers.
 
-Module composition, live updates and plugins are not part of this template. The
-[backend template](https://github.com/agent-teams-ai/typescript-backend-template) shows
-them, and [ADR-0003](docs/decisions/0003-frontend-stack-and-template-scope.md) explains why.
+The current implementation uses direct composition. The owner has directed the
+[modular frontend plan](IMPLEMENTATION_PLAN.md#required-modular-frontend), including
+Get Modular, live updates and extension contributions. Their integration and
+platform qualification are pending.
 
 ## Native checks and tools
 

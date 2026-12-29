@@ -10,15 +10,20 @@
     "apps/desktop",
     "apps/universal",
     "packages/document",
-    "packages/document-contracts"
+    "packages/document-contracts",
+    "packages/document-gm",
+    "packages/document-gm-contracts"
   ],
   "sourceRoots": [
     "apps/desktop",
     "apps/universal",
     "packages/document-contracts/src",
+    "packages/document-gm-contracts/src",
+    "packages/document-gm/src",
     "packages/document/src"
   ],
   "testRoots": [
+    "tests/composition",
     "tests/document"
   ],
   "excludedRoots": [
@@ -29,13 +34,15 @@
     "apps/universal/dist",
     "apps/universal/expo-env.d.ts",
     "packages/document-contracts/dist",
+    "packages/document-gm-contracts/dist",
+    "packages/document-gm/dist",
     "packages/document/dist"
   ],
   "toolingFiles": [],
   "derivedFrom": [
     {
       "path": "architecture/feature-module-standard.json",
-      "sha256": "d8bfdb8605af86e057f34688d4cf18ef806a9edd9c18427679ffbfddc21bd2c9"
+      "sha256": "2eae6ab2c285dea2d67055058ded53d522a1b4c6b2425d3698a65186ecbc8fe6"
     },
     {
       "path": "architecture/foundation/quality-source-coverage.yaml",

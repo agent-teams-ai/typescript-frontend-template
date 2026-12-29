@@ -16,6 +16,10 @@ MADR-compatible decision records capture durable architectural choices, their co
 
 - [ADR-0003: Frontend stack and minimal template scope](0003-frontend-stack-and-template-scope.md)
 
+## Proposed decisions
+
+- [ADR-0004: Modular frontend foundation](0004-modular-frontend-foundation.md)
+
 ## Superseded decisions
 
 - [ADR-0002: Explicit module contracts and qualified live and plugin profiles](0002-explicit-module-contracts-and-qualified-live-and-plugin-profiles.md)

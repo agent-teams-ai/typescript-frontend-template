@@ -18,6 +18,15 @@ catalogs:
     '@expo/metro-runtime':
       specifier: 58.0.19
       version: 58.0.19
+    '@get-modular/assembly':
+      specifier: 0.9.0
+      version: 0.9.0
+    '@get-modular/core':
+      specifier: 0.9.0
+      version: 0.9.0
+    '@get-modular/resources':
+      specifier: 0.3.0
+      version: 0.3.0
     '@react-native/metro-config':
       specifier: 0.88.2
       version: 0.88.2
@@ -92,12 +101,27 @@ importers:
       '@electron/packager':
         specifier: 20.3.1
         version: 20.3.1(supports-color@8.1.1)
+      '@get-modular/assembly':
+        specifier: 'catalog:'
+        version: 0.9.0
+      '@get-modular/core':
+        specifier: 'catalog:'
+        version: 0.9.0
+      '@get-modular/resources':
+        specifier: 'catalog:'
+        version: 0.3.0
       '@starter/document':
         specifier: workspace:*
         version: link:packages/document
       '@starter/document-contracts':
         specifier: workspace:*
         version: link:packages/document-contracts
+      '@starter/document-gm':
+        specifier: workspace:*
+        version: link:packages/document-gm
+      '@starter/document-gm-contracts':
+        specifier: workspace:*
+        version: link:packages/document-gm-contracts
       '@types/debug':
         specifier: 4.1.13
         version: 4.1.13
@@ -156,6 +180,9 @@ importers:
       '@starter/document-contracts':
         specifier: workspace:*
         version: link:../../packages/document-contracts
+      '@starter/document-gm':
+        specifier: workspace:*
+        version: link:../../packages/document-gm
       '@tamagui/config':
         specifier: 'catalog:'
         version: 3.3.3(4b102d661b3de52fe967365b216b3d6a)
@@ -231,6 +258,39 @@ importers:
         version: link:../document-contracts
 
   packages/document-contracts: {}
+
+  packages/document-gm:
+    dependencies:
+      '@get-modular/assembly':
+        specifier: 'catalog:'
+        version: 0.9.0
+      '@get-modular/core':
+        specifier: 'catalog:'
+        version: 0.9.0
+      '@get-modular/resources':
+        specifier: 'catalog:'
+        version: 0.3.0
+      '@starter/document':
+        specifier: workspace:*
+        version: link:../document
+      '@starter/document-contracts':
+        specifier: workspace:*
+        version: link:../document-contracts
+      '@starter/document-gm-contracts':
+        specifier: workspace:*
+        version: link:../document-gm-contracts
+
+  packages/document-gm-contracts:
+    dependencies:
+      '@get-modular/assembly':
+        specifier: 'catalog:'
+        version: 0.9.0
+      '@get-modular/core':
+        specifier: 'catalog:'
+        version: 0.9.0
+      '@starter/document-contracts':
+        specifier: workspace:*
+        version: link:../document-contracts
 
 packages:
 
@@ -1008,6 +1068,18 @@ packages:
 
   '@floating-ui/utils@0.2.13':
     resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
+
+  '@get-modular/assembly@0.9.0':
+    resolution: {integrity: sha512-LFjMMV6NdCcH4VqWymINdGtPYXLhsDEByyoplhkIhoxnKDgoLNDdG1LhWvMO96foEbWkF3dOrFg0UKl0OtraFg==}
+    engines: {node: '>=24.18.0 <25 || >=26.10.0 <27'}
+
+  '@get-modular/core@0.9.0':
+    resolution: {integrity: sha512-h2vQBCjA8qq9cg0NutO7+Yr5XCeV+8g7FV9x2NuCKasqwkazJVqZ5naw0PcywqUmxkCXenrygXCHIlkyFCN7pA==}
+    engines: {node: '>=24.18.0 <25 || >=26.10.0 <27'}
+
+  '@get-modular/resources@0.3.0':
+    resolution: {integrity: sha512-+iYMhlWc+BdghulCrjQDyEZKwLam2lCM9/fMOiiLq6zVNlI7AYKUx/Rw0c14Xqx8oeTkbEp7dccdp0RJniD1vA==}
+    engines: {node: '>=24.18.0 <25 || >=26.10.0 <27'}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -6616,6 +6688,14 @@ snapshots:
       react-native: 0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1)
 
   '@floating-ui/utils@0.2.13': {}
+
+  '@get-modular/assembly@0.9.0':
+    dependencies:
+      '@get-modular/core': 0.9.0
+
+  '@get-modular/core@0.9.0': {}
+
+  '@get-modular/resources@0.3.0': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

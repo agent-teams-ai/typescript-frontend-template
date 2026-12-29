@@ -28,12 +28,11 @@ Select the narrowest existing route that exercises the intended integration:
 | Show the capability on a screen | [Application composition](../../apps/universal/composition/createDocumentApi.ts), [root layout](../../apps/universal/app/_layout.tsx), [document session](../../apps/universal/src/components/DocumentSession/DocumentSession.tsx) | `pnpm frontend:check`, `pnpm web:single` and `pnpm test:web`; composition selects the adapter, the layout creates its API and screens depend on the contract |
 | Add a database, offline client or another runtime | [Conditional infrastructure below](#select-infrastructure-at-its-real-boundary) | Select the owning adapter and qualify the actual target before claiming its guarantees |
 
-Module composition, live updates and plugins are outside this template, see
-[ADR-0003](../decisions/0003-frontend-stack-and-template-scope.md). It also records the
-restart fallback to the organization's live-update-first rule. A product that needs
-a replaceable part follows the
-[backend template](https://github.com/agent-teams-ai/typescript-backend-template/blob/main/docs/owners/starter.md)
-and qualifies the result in its own renderer.
+The current implementation uses direct composition. The owner has directed the
+[modular frontend plan](../../IMPLEMENTATION_PLAN.md#required-modular-frontend),
+including Get Modular, live updates and extension contributions. Their integration
+and qualification remain pending. The backend template provides a reference for
+the authoring workflow and ownership boundaries.
 
 Before implementation, identify canonical state, current grants, pending work,
 resource custody and supported old/new readers or writers. Make the intended
