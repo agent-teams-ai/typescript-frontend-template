@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { startDocumentSession } from "../composition/startDocumentSession.ts";
 
+const fail = (error: unknown) => assert.fail(String(error));
+
 test("a late setup is closed once and never publishes after teardown", async () => {
   const pending = Promise.withResolvers<{ close(): Promise<void> }>();
   let closed = 0;
@@ -37,7 +39,6 @@ test("a late first setup cannot overwrite the second mount", async () => {
       closed.push(id);
     },
   });
-  const fail = (error: unknown) => assert.fail(String(error));
   const stopFirst = startDocumentSession(
     () => first.promise,
     (value) => ready.push(value.id),
@@ -71,7 +72,7 @@ test("a ready session closes once and setup failures are suppressed after teardo
         closed++;
       },
     }),
-    () => undefined,
+    () => null,
     (error) => errors.push(error),
     (error) => errors.push(error),
   );
@@ -80,13 +81,13 @@ test("a ready session closes once and setup failures are suppressed after teardo
   stopReady();
   const stopFailed = startDocumentSession(
     () => failed.promise,
-    () => undefined,
+    () => null,
     (error) => errors.push(error),
     (error) => errors.push(error),
   );
   stopFailed();
   failed.reject(new Error("late setup failure"));
-  await failed.promise.catch(() => undefined);
+  await failed.promise.catch(() => null);
   assert.equal(closed, 1);
   assert.deepEqual(errors, []);
 });

@@ -38,7 +38,9 @@ test("a missing store is refused before constructing the feature", async () => {
     inputs: {},
   });
   assert.equal(result.status, "failed");
-  if (result.status !== "failed") throw new Error("Expected an unresolved binding");
+  if (result.status !== "failed") {
+    throw new Error("Expected an unresolved binding");
+  }
   assert.equal(result.error.code, "assembly.prepare.unresolved-binding");
 });
 

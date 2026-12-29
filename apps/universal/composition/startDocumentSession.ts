@@ -14,18 +14,26 @@ export function startDocumentSession<T extends { close(): Promise<void> }>(
     (session) => {
       if (!active) {
         close(session);
-        return;
+        return null;
       }
       opened = session;
       onReady(session);
+      return null;
     },
     (error: unknown) => {
-      if (active) onFailure(error);
+      if (active) {
+        onFailure(error);
+      }
+      return null;
     },
   );
   return () => {
-    if (!active) return;
+    if (!active) {
+      return;
+    }
     active = false;
-    if (opened) close(opened);
+    if (opened) {
+      close(opened);
+    }
   };
 }

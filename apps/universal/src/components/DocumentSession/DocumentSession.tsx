@@ -5,7 +5,7 @@ import { useDocumentEditor } from "../DocumentEditorState/useDocumentEditor";
 const Context = createContext<ReturnType<typeof useDocumentEditor> | null>(null);
 
 interface DocumentSessionProps {
-  /** Keep one instance across renders: another one starts a new session. */
+  /** Null keeps the shell inactive; a different document starts a new session. */
   readonly document: DocumentApi | null;
   readonly children: ReactNode;
 }

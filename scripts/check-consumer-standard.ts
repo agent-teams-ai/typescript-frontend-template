@@ -23,4 +23,6 @@ if (
 const actual = createHash("sha256")
   .update(await readFile(new URL(evidence, root)))
   .digest("hex");
-if (actual !== digest) throw new Error("Retained Consumer Module Standard evidence has changed.");
+if (actual !== digest) {
+  throw new Error("Retained Consumer Module Standard evidence has changed.");
+}

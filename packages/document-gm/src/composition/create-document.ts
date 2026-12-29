@@ -30,7 +30,9 @@ export async function createDocumentComposition(store: DocumentStore) {
     try {
       await close();
     } catch (cleanupError) {
-      throw new AggregateError([error, cleanupError], "Document activation and cleanup failed.");
+      throw new AggregateError([error, cleanupError], "Document activation and cleanup failed.", {
+        cause: cleanupError,
+      });
     }
     throw error;
   }

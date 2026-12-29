@@ -29,7 +29,9 @@ export function useDocumentEditor(document: DocumentApi | null) {
   const model = session?.document === document ? session.model : inactive;
   const state = useSyncExternalStore(model.subscribe, model.getSnapshot, model.getServerSnapshot);
   useLayoutEffect(() => {
-    if (document === null) return undefined;
+    if (document === null) {
+      return;
+    }
     // Each setup owns fresh commands; Strict Mode cleanup never reopens old handles.
     const next = createEditorModel(document);
     setSession({ document, model: next });
