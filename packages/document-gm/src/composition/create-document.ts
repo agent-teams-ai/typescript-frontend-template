@@ -1,8 +1,10 @@
 import { assemblyFor } from "@get-modular/assembly";
-import { createScope } from "@get-modular/resources";
-import type { DocumentStore } from "@starter/document-contracts";
+import type { DocumentApi, DocumentStore } from "@starter/document-contracts";
 import { StoreCapability, type DocumentCapabilities } from "@starter/document-gm-contracts";
 import { prepareDocument } from "./document.root.js";
+import { createDocumentLifetime } from "./document-lifetime.js";
+
+export { DocumentSessionClosedError } from "./document-lifetime.js";
 
 /** The application owns the store and closes the composition when its session ends. */
 export async function createDocumentComposition(store: DocumentStore) {
@@ -10,13 +12,7 @@ export async function createDocumentComposition(store: DocumentStore) {
   if (preparation.status !== "prepared") {
     throw new Error("Document composition was refused.", { cause: preparation });
   }
-  const lifetime = createScope({ name: "document-host" });
-  const close = async () => {
-    const report = await lifetime.control.close();
-    if (!report.complete) {
-      throw new Error("Document cleanup did not complete.", { cause: report });
-    }
-  };
+  const lifetime = createDocumentLifetime();
   try {
     const result = await preparation.prepared.run({
       scope: lifetime.resources,
@@ -25,10 +21,16 @@ export async function createDocumentComposition(store: DocumentStore) {
     if (result.status !== "succeeded") {
       throw new Error("Document activation failed.", { cause: result });
     }
-    return { document: result.roots.document, close };
+    lifetime.registerDrain();
+    const selected = result.roots.document;
+    const document: DocumentApi = {
+      read: () => lifetime.invoke(() => selected.read()),
+      rename: (command) => lifetime.invoke(() => selected.rename(command)),
+    };
+    return { document, close: lifetime.close };
   } catch (error) {
     try {
-      await close();
+      await lifetime.close();
     } catch (cleanupError) {
       throw new AggregateError([error, cleanupError], "Document activation and cleanup failed.", {
         cause: cleanupError,

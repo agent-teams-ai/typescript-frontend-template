@@ -85,6 +85,20 @@ The backend template is reference material, not an application dependency.
 - Replace the direct memory-only construction in `apps/universal/composition/createDocumentApi.ts` with the selected GM composition. The Host owns one store per application session. Inject the application facade into `apps/universal/app/_layout.tsx` and `DocumentSession`. Keep construction that acquires resources out of render. Handle setup, pending, failed, retry, ready and teardown. A late setup result closes its own resources without replacing the active session. Isolate server requests, renderer windows and mobile sessions. Navigation within a session must keep the same owner.
 - Run the existing store contract against the selected adapters. Prove normal save, conflicting revision, failed read and retry. Omit a required provider and then select two incompatible candidates. Both must fail before opening storage, with the consumer, slot, candidate and remedy visible. Run `pnpm quality:topology:write` only for changed topology, review its diff, then `pnpm architecture:check`, `pnpm test:boundaries` and `pnpm test:packed`. Verify a contracts-only consumer still installs independently.
 
+The first draft uses `starter/document` and `starter/document-store` as fixed
+GM identities. Independent applications currently run separate graphs; combining
+two copies in one graph has not been qualified and can collide. Before accepting
+the copy workflow, distinguish a genuinely shared capability identity from each
+product's module and implementation identities, and test two independently
+renamed copies together. Do not infer uniqueness from their npm package names.
+
+The current static Document factory does not own resources or subscriptions.
+The draft Host aborts its scope before draining calls, but cannot yet detach a
+disposer-only subscription acquired inside an assembled module before that
+drain. Do not generalize it to such modules: establish and test explicit
+unsubscribe → drain → provider release with the shared lifecycle owner first.
+The module graph's existing GM scope remains the one resource owner.
+
 ### FE2. Keep state and the screen consistent
 
 1. Leave `apps/universal/src/components/DocumentEditorState` responsible for the draft and pending UI. Save through `DocumentApi.rename({ title, expectedRevision })`. Only the owner's successful compare-and-write can advance the confirmed revision. Resolve a conflict from the current snapshot. On uncertain completion read the outcome before another write. Never let a delayed result overwrite a newer draft.
@@ -131,12 +145,30 @@ In a fresh renamed copy, load a document, edit and save, navigate away and back,
 
 The current memory store offers session continuity only. For restart recovery select a product-owned persistent adapter behind the same port, test atomic revisions, isolated products and failure recovery on the relevant device. Do not report memory reset as durable recovery. Run `pnpm identity:build` and `pnpm release:identity` with product-owned release identifiers before signing. Never embed private signing material or use starter identifiers as a product. If signing or a physical device is unavailable, leave that row open, name the missing input and finish other targets.
 
+Before treating the static GM composition as mobile-compatible, exercise
+`createScope`, a resource `setup` and `close` on the actual Hermes runtime.
+The installed `@get-modular/resources@0.3.0` uses `Promise.try` and
+`Symbol.asyncDispose`; a successful Metro export alone does not establish that
+the device provides the required behavior. Record the runtime result and, if it
+fails, resolve compatibility through the shared package owner before admission.
+
 ### FE6. Make the next fifty upgrades repeatable
 
 1. Version shared UI, GM, LMU, EF and tool dependencies at their source. Use Renovate for versioned packages, compatible lock changes and reviewable PRs. Pin reusable Central workflows by reviewed revision. Keep product names, storage identities, platform grants, distribution and UI choices local. Share a deterministic migration or conformance check with Engineering Foundation or its existing tool owner when the same change crosses templates.
 2. For copied files record a versioned migration with source range, target, owned paths, expected original structure, preview, explicit apply, check and reversal. Update only owned fields. A second application produces an empty diff. An edited target reports a conflict with its path and preserves local content. A failed apply restores the previous consistent set. Never regenerate an existing product from the starter.
 3. On every starter release, use the existing qualification jobs for two independent fixtures. Create a clean project with `pnpm template:copy -- /absolute/existing-parent/my-project my-project @my-org/`. Upgrade a copy of the previous supported release with a changed screen, custom feature, branding and stored revision. Check the diff, second run, conflict, rollback, install and FE5 behavior. Verify both outside the source workspace with frozen dependencies, no workspace links, private registry access or organization account required for ordinary development.
 4. Give a fresh author the public guide and a contract only. Add one independent contribution in the copied app. Record which files they changed. Reject duplicating point schemas, wiring inventories or touching an unrelated feature. Repeat with a second clean product before claiming general portability.
+
+**Shared mutation candidate.** Engineering Foundation owns
+`@agent-teams/repository-mutation`, which already has known-file plans,
+preimage checks, receipts and recovery. It is a narrower reusable option than a
+second frontend-owned transaction engine: template-specific version selection,
+field ownership and conflict messages stay in the template, while the shared
+kernel owns file effects and recovery. Its current README explicitly says apply
+and recovery are unsupported on Windows. Do not claim a cross-platform migration
+until the owner qualifies that path or a different existing mechanism. A thin
+template-specific planner is roughly 100–300 lines before fixtures; the Windows
+adapter and its qualification need a separate estimate from that owner.
 
 ### FE7. Accept only what actually ran
 

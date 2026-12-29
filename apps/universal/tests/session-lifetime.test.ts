@@ -4,7 +4,7 @@ import { startDocumentSession } from "../composition/startDocumentSession.ts";
 
 const fail = (error: unknown) => assert.fail(String(error));
 
-test("a late setup is closed once and never publishes after teardown", async () => {
+void test("a late setup is closed once and never publishes after teardown", async () => {
   const pending = Promise.withResolvers<{ close(): Promise<void> }>();
   let closed = 0;
   let published = 0;
@@ -29,7 +29,7 @@ test("a late setup is closed once and never publishes after teardown", async () 
   assert.deepEqual(errors, []);
 });
 
-test("a late first setup cannot overwrite the second mount", async () => {
+void test("a late first setup cannot overwrite the second mount", async () => {
   const first = Promise.withResolvers<{ id: string; close(): Promise<void> }>();
   const ready: string[] = [];
   const closed: string[] = [];
@@ -62,7 +62,7 @@ test("a late first setup cannot overwrite the second mount", async () => {
   assert.deepEqual(closed, ["first", "second"]);
 });
 
-test("a ready session closes once and setup failures are suppressed after teardown", async () => {
+void test("a ready session closes once and setup failures are suppressed after teardown", async () => {
   const failed = Promise.withResolvers<{ close(): Promise<void> }>();
   const errors: unknown[] = [];
   let closed = 0;
@@ -92,7 +92,7 @@ test("a ready session closes once and setup failures are suppressed after teardo
   assert.deepEqual(errors, []);
 });
 
-test("cleanup failure is reported even when setup finishes after teardown", async () => {
+void test("cleanup failure is reported even when setup finishes after teardown", async () => {
   const pending = Promise.withResolvers<{ close(): Promise<void> }>();
   const cleanupFailure = new Error("close failed");
   const errors: unknown[] = [];

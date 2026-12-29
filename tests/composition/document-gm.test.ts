@@ -116,3 +116,40 @@ void test("an unavailable read can be retried without replacing the composition"
     await composition.close();
   }
 });
+
+void test("closing revokes new calls, drains an admitted call and preserves the borrowed store", async () => {
+  const store = createMemoryDocumentStore();
+  const held = Promise.withResolvers<void>();
+  const entered = Promise.withResolvers<void>();
+  const composition = await createDocumentComposition({
+    ...store,
+    renameIfRevision: async (command) => {
+      entered.resolve();
+      await held.promise;
+      return store.renameIfRevision(command);
+    },
+  });
+  const pending = composition.document.rename({ title: "Held", expectedRevision: 0 });
+  await entered.promise;
+  const closing = composition.close();
+  assert.equal(composition.close(), closing);
+  await assert.rejects(composition.document.read(), { code: "document.session.closed" });
+  await assert.rejects(composition.document.rename({ title: "Refused", expectedRevision: 0 }), {
+    code: "document.session.closed",
+  });
+  let finished = false;
+  void closing.then(() => {
+    finished = true;
+    return null;
+  });
+  await Promise.resolve();
+  assert.equal(finished, false);
+  held.resolve();
+  assert.equal((await pending).status, "saved");
+  await closing;
+  assert.deepEqual(await store.load(), {
+    status: "found",
+    document: { title: "Held", revision: 1 },
+  });
+  await assert.rejects(composition.document.read(), { code: "document.session.closed" });
+});
