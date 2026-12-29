@@ -120,6 +120,17 @@ lookup, session ownership and recovery, and be tested on both mobile platforms.
 Do not promote the backend fixture as production infrastructure. This question
 does not establish that the portable runtime cannot run on Hermes.
 
+**Effect execution probe.** On macOS arm64 and Node 26.15.1, a disposable
+installed-package Host using `@get-modular/effect@0.4.0`, Effect 4.2.2 and
+Core/Assembly 0.9.0 acquired a real file, was interrupted during a deliberately
+late acquisition, then released the descriptor exactly once. A native typed
+construction failure also propagated. The reproducible probe and its limits are
+retained in [draft PR #32](https://github.com/agent-teams-ai/typescript-frontend-template/pull/32).
+This exercises Effect ownership, not the frontend, LMU integration or a mobile
+runtime. Keep the simple renderer on Promise GM; select Effect only for a Host
+that needs its typed failures or structured resource lifetime, with no parallel
+owner for the same resource.
+
 1. Select build capabilities in the composition root. Use separate decisions for local replacement and external plugin admission. A single product flag can disable all live replacement. OS, build and Host restrictions can narrow that choice. A persisted preference, URL or plugin cannot widen it. Provide one documented toggle, a visible current mode and an actionable typed refusal.
 2. With replacement on, hold an authorized A read, edit an unsaved draft, publish B, issue a new call to B, then settle A. Observe the original caller's defined outcome, no stale UI write, no early resource release, one finalizer and no second store. Keep the draft and confirmed revision. Dispose twice and verify no duplicate cleanup. A rejected or failed candidate C leaves B active. Exercise rollback by activating a fresh approved generation, without reviving a revoked handle.
 3. With replacement off, start the same feature through GM, invoke the same action and verify a refusal before candidate import, acquisition or storage writes. Keep the existing implementation working. Include a paired enabled run to detect an accidentally permanent off switch.

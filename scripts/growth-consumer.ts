@@ -360,23 +360,30 @@ async function addSourcePolicy(root: string, scope: string, features: readonly G
     const before = parts[0];
     const tail = parts[1];
     assert.ok(parts.length === 2 && before !== undefined && tail !== undefined);
+    const nextBoundary = "  - id: universal.composition\n";
+    const testParts = tail.split(nextBoundary);
+    const testSection = testParts[0];
+    const following = testParts[1];
+    assert.ok(testParts.length === 2 && testSection !== undefined && following !== undefined);
     const changed = replaceOnce(
-      tail,
-      "document.file]",
-      "document.file, csv.format, document.export]",
+      testSection,
+      "document.file,",
+      "document.file, csv.format, document.export,",
     );
     return (
       before +
       tests +
       replaceOnce(
         changed,
-        '"' + scope + 'document-contracts"]',
+        '"' + scope + 'document-contracts",',
         '"' +
           scope +
           'document-contracts", ' +
           features.map((f) => JSON.stringify(scope + f.id)).join(", ") +
-          "]",
-      )
+          ",",
+      ) +
+      nextBoundary +
+      following
     );
   });
 }
