@@ -20,8 +20,12 @@ export default function RootLayout() {
     return startDocumentSession(
       createDocumentApi,
       setComposition,
-      () => setFailed(true),
-      (error) => console.error("Document cleanup failed", error),
+      () => {
+        setFailed(true);
+      },
+      (error) => {
+        console.error("Document cleanup failed", error);
+      },
     );
   }, [attempt]);
 
@@ -33,7 +37,12 @@ export default function RootLayout() {
       {failed ? (
         <>
           <Text>Could not start the document. Try again.</Text>
-          <Button label="Retry" onPress={() => setAttempt((value) => value + 1)} />
+          <Button
+            label="Retry"
+            onPress={() => {
+              setAttempt((value) => value + 1);
+            }}
+          />
         </>
       ) : !composition ? (
         <Text>Loading document…</Text>

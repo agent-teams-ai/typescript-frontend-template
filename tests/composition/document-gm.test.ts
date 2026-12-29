@@ -1,13 +1,24 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { assemblyFor } from "@get-modular/assembly";
-import type { DocumentCapabilities } from "@starter/document-gm-contracts";
+import { assemblyFor, declareModule, formatFailure, input } from "@get-modular/assembly";
+import { StoreCapability, type DocumentCapabilities } from "@starter/document-gm-contracts";
 import { documentEntry } from "../../packages/document-gm/dist/features/document/composition/document.module.js";
 import { documentGroup } from "../../packages/document-gm/dist/features/document/composition/document.group.js";
 import { createMemoryDocumentStore } from "@starter/document/memory";
 import { createDocumentComposition } from "@starter/document-gm";
 
-test("the composed document uses the host store and preserves revision checks", async () => {
+const makeInput = (name: string) =>
+  input<DocumentCapabilities>()(
+    declareModule({
+      moduleId: `test/${name}`,
+      implementationId: `test/${name}/selected`,
+      owner: { authority: "test", path: [name] },
+      provides: [StoreCapability.provide()],
+      slots: [],
+    }),
+  );
+
+void test("the composed document uses the host store and preserves revision checks", async () => {
   const store = createMemoryDocumentStore();
   const composition = await createDocumentComposition(store);
   try {
@@ -30,21 +41,48 @@ test("the composed document uses the host store and preserves revision checks", 
   });
 });
 
-test("a missing store is refused before constructing the feature", async () => {
+void test("a missing store is refused before constructing the feature", async () => {
   const result = await assemblyFor<DocumentCapabilities>().prepare({
     profileId: "test/missing-store",
     modules: [documentGroup],
     roots: { document: documentEntry },
     inputs: {},
   });
-  assert.equal(result.status, "failed");
   if (result.status !== "failed") {
     throw new Error("Expected an unresolved binding");
   }
   assert.equal(result.error.code, "assembly.prepare.unresolved-binding");
 });
 
-test("closing one composition leaves the borrowed store available for the next", async () => {
+void test("multiple store candidates are refused before opening storage", async () => {
+  const result = await assemblyFor<DocumentCapabilities>().prepare({
+    profileId: "test/ambiguous-store",
+    modules: [documentGroup],
+    roots: { document: documentEntry },
+    inputs: { first: makeInput("first"), second: makeInput("second") },
+  });
+  if (result.status !== "failed") {
+    throw new Error("Expected an ambiguous binding");
+  }
+  assert.equal(result.error.code, "assembly.prepare.unresolved-binding");
+  assert.deepEqual(result.error.cause, [
+    {
+      consumerImplementationId: "starter/document/portable",
+      slotId: "store",
+      capabilityId: "starter/document-store",
+      cardinality: "required",
+      groupPath: ["document"],
+      candidates: ["test/first/selected", "test/second/selected"],
+    },
+  ]);
+  const diagnostic = formatFailure(result, { includeAuthoringContext: true });
+  assert.match(diagnostic, /choose a provider/u);
+  assert.match(diagnostic, /starter\/document\/portable/u);
+  assert.match(diagnostic, /test\/first\/selected/u);
+  assert.match(diagnostic, /test\/second\/selected/u);
+});
+
+void test("closing one composition leaves the borrowed store available for the next", async () => {
   const store = createMemoryDocumentStore();
   const first = await createDocumentComposition(store);
   assert.equal(
@@ -63,7 +101,7 @@ test("closing one composition leaves the borrowed store available for the next",
   }
 });
 
-test("an unavailable read can be retried without replacing the composition", async () => {
+void test("an unavailable read can be retried without replacing the composition", async () => {
   const store = createMemoryDocumentStore();
   let available = false;
   const composition = await createDocumentComposition({
