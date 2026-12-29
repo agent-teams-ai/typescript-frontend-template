@@ -108,6 +108,28 @@ void test("a late save of A does not change or unlock B", async () => {
   }
 });
 
+void test("the mounted editor keeps edits made while a save is pending", async () => {
+  const document = controlledDocument();
+  document.read.resolve({ status: "empty" });
+  const view = await mountEditor(document.api);
+  try {
+    await act(async () => view.current().setTitle("Submitted"));
+    await act(async () => {
+      void view.current().save();
+    });
+    assert.equal(view.current().phase, "saving");
+    await act(async () => view.current().setTitle("Newer draft"));
+    await act(async () => {
+      document.rename.resolve({ status: "saved", document: { title: "Submitted", revision: 1 } });
+    });
+    assert.equal(view.current().title, "Newer draft");
+    assert.equal(view.current().saved?.revision, 1);
+    assert.equal(view.current().canSave, true);
+  } finally {
+    await view.close();
+  }
+});
+
 void test("retained commands cannot dispatch after switching or unmounting", async () => {
   let reads = 0;
   let writes = 0;

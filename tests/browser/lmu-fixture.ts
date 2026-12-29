@@ -19,17 +19,13 @@ import {
 } from "live-module-updates/browser";
 import type { CandidateDescription } from "live-module-updates";
 
-function expect(condition: unknown, message: string): asserts condition {
+function expect(condition: boolean, message: string): asserts condition {
   if (!condition) {
     throw new Error(message);
   }
 }
 
-async function runBrowserQualification(): Promise<string> {
-  const journal = await openBrowserAuthorityStore({
-    databaseName: `frontend-lmu-test-${crypto.randomUUID()}`,
-    persistence: "best-effort",
-  });
+function createFixture() {
   const entered = Promise.withResolvers<void>();
   const resume = Promise.withResolvers<void>();
   const actualStore = createMemoryDocumentStore();
@@ -89,10 +85,6 @@ async function runBrowserQualification(): Promise<string> {
     contract: { id: DocumentCapability.id, revision: String(DocumentCapability.revision) },
     profile: "cooperative-operation-v1",
   };
-  let session: BrowserHostSession | undefined;
-  let ownershipReleased: (() => boolean) | undefined;
-  let committedGeneration: string | undefined;
-  let passed = false;
   const domain: BrowserDomainOptions = {
     domainId: "test/frontend-document",
     incarnation: "test-installation",
@@ -109,6 +101,20 @@ async function runBrowserQualification(): Promise<string> {
     },
     limits: { maxAttempts: 4, maxCandidates: 1, maxRetainedPredecessors: 1, maxActiveWork: 4 },
   };
+  return { entered, resume, actualStore, loads, calls, releases, initial, domain, options };
+}
+
+async function runBrowserQualification(): Promise<string> {
+  const journal = await openBrowserAuthorityStore({
+    databaseName: `frontend-lmu-test-${crypto.randomUUID()}`,
+    persistence: "best-effort",
+  });
+  const { entered, resume, actualStore, loads, calls, releases, initial, domain, options } =
+    createFixture();
+  let session: BrowserHostSession | undefined;
+  let ownershipReleased: (() => boolean) | undefined;
+  let committedGeneration: string | undefined;
+  let passed = false;
   try {
     session = await journal.create(domain);
     const attached = await session.attach(options);

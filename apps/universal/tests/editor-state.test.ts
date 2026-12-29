@@ -56,6 +56,44 @@ void test("loads an existing revision and ignores duplicate saves while pending"
   assert.equal(model.getSnapshot().phase, "ready");
 });
 
+void test("a pending save never replaces a newer draft, including an uncertain outcome", async () => {
+  for (const outcome of ["saved", "conflict", "unknown", "invalid"] as const) {
+    const pending = deferred<RenameDocumentResult>();
+    const model = createEditorModel({
+      read: async () => ({ status: "empty" }),
+      rename: () => pending.promise,
+    });
+    await model.load();
+    model.setTitle("Submitted");
+    const saving = model.save();
+    model.setTitle("Newer draft");
+    pending.resolve(
+      outcome === "saved"
+        ? { status: "saved", document: { title: "Submitted", revision: 1 } }
+        : outcome === "conflict"
+          ? { status: "conflict", actualRevision: 1 }
+          : outcome === "invalid"
+            ? { status: "invalid", field: "title" }
+            : { status: "unavailable" },
+    );
+    await saving;
+    assert.equal(model.getSnapshot().title, "Newer draft");
+    assert.equal(
+      model.getSnapshot().phase,
+      outcome === "saved" || outcome === "invalid" ? "ready" : outcome,
+    );
+    if (outcome === "invalid") {
+      assert.equal(model.getSnapshot().error, "");
+      assert.equal(model.getSnapshot().canSave, true);
+    }
+    if (outcome === "saved") {
+      assert.equal(model.getSnapshot().saved?.revision, 1);
+      assert.equal(model.getSnapshot().canSave, true);
+    }
+    model.dispose();
+  }
+});
+
 void test("conflict preserves the draft until an explicit choice", async () => {
   const document = createDocument(createMemoryDocumentStore());
   const first = createEditorModel(document);

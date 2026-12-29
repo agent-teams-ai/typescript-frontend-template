@@ -55,7 +55,6 @@ export function DocumentEditor() {
             onChange={setTitle}
             onSubmit={submit}
             error={invalidTitle}
-            readOnly={saving}
             disabled={!editable && !saving}
             placeholder="e.g. A fresh perspective"
           />

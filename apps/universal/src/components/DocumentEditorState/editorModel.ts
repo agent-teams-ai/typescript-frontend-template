@@ -57,27 +57,36 @@ function unknownSaveState(before: EditorState): EditorState {
   };
 }
 
-function saveResultState(before: EditorState, result: RenameDocumentResult): EditorState {
+function saveResultState(
+  before: EditorState,
+  draft: string,
+  result: RenameDocumentResult,
+): EditorState {
   if (result.status === "saved") {
     return {
       phase: "ready",
-      title: result.document.title,
+      title: draft === before.title ? result.document.title : draft,
       saved: result.document,
       latest: null,
       error: "",
     };
   }
   if (result.status === "invalid") {
-    return { ...before, error: "Enter a valid document title." };
+    return {
+      ...before,
+      title: draft,
+      error: draft === before.title ? "Enter a valid document title." : "",
+    };
   }
   if (result.status === "conflict") {
     return {
       ...before,
+      title: draft,
       phase: "conflict",
       error: "This document changed elsewhere. Review the latest version.",
     };
   }
-  return unknownSaveState(before);
+  return unknownSaveState({ ...before, title: draft });
 }
 
 /** One model belongs to one mounted application and one DocumentApi, never to the module. */
@@ -145,10 +154,10 @@ export function createEditorModel(document: DocumentApi) {
       if (!current(token)) {
         return;
       }
-      publish(saveResultState(before, result));
+      publish(saveResultState(before, state.title, result));
     } catch {
       if (current(token)) {
-        publish(unknownSaveState(before));
+        publish(unknownSaveState({ ...before, title: state.title }));
       }
     }
   }
@@ -203,7 +212,7 @@ export function createEditorModel(document: DocumentApi) {
       listeners.clear();
     },
     setTitle: (title: string) => {
-      if (!closed && state.phase === "ready") {
+      if (!closed && (state.phase === "ready" || state.phase === "saving")) {
         publish({ ...state, title, error: "" });
       }
     },

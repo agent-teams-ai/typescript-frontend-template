@@ -21,9 +21,6 @@ void test("the facade captures and freezes a command before dispatch", async () 
     command: { title: "Before", expectedRevision: 0 },
   });
   assert.ok(Object.isFrozen(captured));
-  if (captured?.kind !== "rename") {
-    throw new Error("Expected a captured rename");
-  }
   assert.ok(Object.isFrozen(captured.command));
   response.resolve({
     status: "returned",
@@ -35,9 +32,6 @@ void test("the facade captures and freezes a command before dispatch", async () 
   });
   const result = await pending;
   assert.deepEqual(result, { status: "saved", document: { title: "Before", revision: 1 } });
-  if (result.status !== "saved") {
-    throw new Error("Expected a saved document");
-  }
   assert.ok(Object.isFrozen(result));
   assert.ok(Object.isFrozen(result.document));
 });
