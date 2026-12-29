@@ -24,7 +24,8 @@
   },
   "peerDependencies": {
     "@get-modular/assembly": "catalog:",
-    "@get-modular/core": "catalog:"
+    "@get-modular/core": "catalog:",
+    "@get-modular/observation": "catalog:"
   },
   "agentTeamsArchitecture": {
     "role": "contracts",

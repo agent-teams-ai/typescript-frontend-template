@@ -35,6 +35,7 @@
   "peerDependencies": {
     "@get-modular/assembly": "catalog:",
     "@get-modular/core": "catalog:",
+    "@get-modular/observation": "catalog:",
     "@get-modular/resources": "catalog:",
     "live-module-updates": "catalog:"
   },

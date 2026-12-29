@@ -182,6 +182,7 @@
         "packages/document-gm/src/features/document/composition/document.group.ts"
       ],
       "moduleComposition": [
+        "packages/document-gm/src/composition/confirmed-view.ts",
         "packages/document-gm/src/composition/create-document.ts",
         "packages/document-gm/src/composition/document-lifetime.ts",
         "packages/document-gm/src/composition/document-results.ts",
@@ -189,6 +190,7 @@
         "packages/document-gm/src/composition/live-facade.ts",
         "packages/document-gm/src/composition/testing.ts",
         "packages/document-gm/src/composition/document.root.ts",
+        "packages/document-gm/src/composition/host-confirmed.inputs.ts",
         "packages/document-gm/src/composition/host-store.declaration.ts",
         "packages/document-gm/src/composition/host-store.inputs.ts"
       ],

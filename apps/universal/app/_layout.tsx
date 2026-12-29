@@ -31,7 +31,7 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider>
-      <DocumentSession document={composition?.document ?? null}>
+      <DocumentSession document={composition?.document ?? null} views={composition?.views ?? null}>
         <Stack screenOptions={{ headerShown: false }} />
       </DocumentSession>
       {failed ? (

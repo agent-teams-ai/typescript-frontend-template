@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { assemblyFor, declareModule, formatFailure, input } from "@get-modular/assembly";
 import { StoreCapability, type DocumentCapabilities } from "@starter/document-gm-contracts";
-import { documentEntry, documentGroup } from "@starter/document-gm/testing";
+import { confirmedViewEntry, documentEntry, documentGroup } from "@starter/document-gm/testing";
 import { createMemoryDocumentStore } from "@starter/document/memory";
 import { createDocumentComposition } from "@starter/document-gm";
 
@@ -51,6 +51,23 @@ void test("a missing store is refused before constructing the feature", async ()
     throw new Error("Expected an unresolved binding");
   }
   assert.equal(result.error.code, "assembly.prepare.unresolved-binding");
+});
+
+void test("a view without its required confirmed-state provider is refused", async () => {
+  const result = await assemblyFor<DocumentCapabilities>().prepare({
+    profileId: "test/missing-confirmed",
+    modules: [confirmedViewEntry],
+    roots: { view: confirmedViewEntry },
+    inputs: {},
+  });
+  assert.equal(result.status, "failed");
+  if (result.status === "failed") {
+    assert.equal(result.error.code, "assembly.prepare.unresolved-binding");
+    assert.match(
+      formatFailure(result, { includeAuthoringContext: true }),
+      /starter\/document-confirmed/u,
+    );
+  }
 });
 
 void test("multiple store candidates are refused before opening storage", async () => {
@@ -172,4 +189,158 @@ void test("closing revokes new calls, drains an admitted call and preserves the 
     document: { title: "Held", revision: 1 },
   });
   await assert.rejects(composition.document.read(), { code: "document.session.closed" });
+});
+
+void test("views follow confirmed state and closing one view never revokes another", async () => {
+  const { delivered } = await import("@get-modular/observation/testing");
+  const composition = await createDocumentComposition(createMemoryDocumentStore());
+  const first = composition.views.open();
+  const second = composition.views.open();
+  let firstChanges = 0;
+  let secondChanges = 0;
+  first.subscribe(() => {
+    firstChanges++;
+  });
+  second.subscribe(() => {
+    secondChanges++;
+  });
+  try {
+    assert.equal(first.getSnapshot(), first.getSnapshot());
+    await composition.document.read();
+    await delivered();
+    assert.equal(firstChanges, 1);
+    assert.equal(secondChanges, 1);
+    await first.close();
+    await composition.document.rename({ title: "Updated", expectedRevision: 0 });
+    await delivered();
+    assert.equal(firstChanges, 1);
+    assert.equal(secondChanges, 2);
+    const reopened = composition.views.open();
+    assert.deepEqual(reopened.getSnapshot(), {
+      status: "found",
+      document: { title: "Updated", revision: 1 },
+    });
+    assert.equal(reopened.getSnapshot(), reopened.getSnapshot());
+    await reopened.close();
+  } finally {
+    await first.close();
+    await second.close();
+    await composition.close();
+  }
+});
+
+void test("stale reads and saves never roll back confirmed revisions; contradictions fail", async () => {
+  const delayedRead =
+    Promise.withResolvers<import("@starter/document-contracts").ReadDocumentResult>();
+  const delayedSave =
+    Promise.withResolvers<import("@starter/document-contracts").StoreRenameResult>();
+  let reads = 0;
+  let writes = 0;
+  const composition = await createDocumentComposition({
+    load: async () =>
+      ++reads === 1
+        ? delayedRead.promise
+        : { status: "found", document: { title: "Contradiction", revision: 2 } },
+    renameIfRevision: async () =>
+      ++writes === 1
+        ? delayedSave.promise
+        : { status: "saved", document: { title: "New", revision: 2 } },
+  });
+  const view = composition.views.open();
+  try {
+    const oldRead = composition.document.read();
+    const oldSave = composition.document.rename({ title: "Old", expectedRevision: 0 });
+    await composition.document.rename({ title: "New", expectedRevision: 1 });
+    delayedRead.resolve({ status: "empty" });
+    delayedSave.resolve({ status: "saved", document: { title: "Old", revision: 1 } });
+    await Promise.all([oldRead, oldSave]);
+    assert.deepEqual(view.getSnapshot(), {
+      status: "found",
+      document: { title: "New", revision: 2 },
+    });
+    await assert.rejects(composition.document.read(), { code: "document.confirmed.inconsistent" });
+    assert.deepEqual(view.getSnapshot(), {
+      status: "found",
+      document: { title: "New", revision: 2 },
+    });
+  } finally {
+    await view.close();
+    await composition.close();
+  }
+});
+
+void test("close aborts view delivery before draining an admitted write", async () => {
+  const { delivered } = await import("@get-modular/observation/testing");
+  const held = Promise.withResolvers<void>();
+  const entered = Promise.withResolvers<void>();
+  const store = createMemoryDocumentStore();
+  const composition = await createDocumentComposition({
+    ...store,
+    renameIfRevision: async (command) => {
+      entered.resolve();
+      await held.promise;
+      return store.renameIfRevision(command);
+    },
+  });
+  const view = composition.views.open();
+  let calls = 0;
+  view.subscribe(() => {
+    calls++;
+  });
+  await composition.document.read();
+  const write = composition.document.rename({ title: "In flight", expectedRevision: 0 });
+  await entered.promise;
+  const close = composition.close();
+  await delivered();
+  assert.equal(calls, 0);
+  held.resolve();
+  assert.equal((await write).status, "saved");
+  await close;
+  assert.equal(calls, 0);
+  assert.deepEqual(await store.load(), {
+    status: "found",
+    document: { title: "In flight", revision: 1 },
+  });
+});
+
+void test("independent compositions retain distinct confirmed identities", async () => {
+  const a = await createDocumentComposition(createMemoryDocumentStore());
+  const b = await createDocumentComposition(createMemoryDocumentStore());
+  const av = a.views.open();
+  const bv = b.views.open();
+  try {
+    await Promise.all([a.document.read(), b.document.read()]);
+    await a.document.rename({ title: "A", expectedRevision: 0 });
+    assert.deepEqual(av.getSnapshot(), { status: "found", document: { title: "A", revision: 1 } });
+    assert.deepEqual(bv.getSnapshot(), { status: "empty" });
+  } finally {
+    await av.close();
+    await bv.close();
+    await a.close();
+    await b.close();
+  }
+});
+
+void test("an uncertain write blocks every later write even after a successful read", async () => {
+  let writes = 0;
+  const composition = await createDocumentComposition({
+    load: async () => ({ status: "empty" }),
+    renameIfRevision: async () => {
+      writes++;
+      return { status: "unavailable" };
+    },
+  });
+  try {
+    assert.equal(
+      (await composition.document.rename({ title: "First", expectedRevision: 0 })).status,
+      "unavailable",
+    );
+    await composition.document.read();
+    await assert.rejects(composition.document.rename({ title: "Second", expectedRevision: 0 }), {
+      code: "document.write.uncertain",
+    });
+    assert.equal(writes, 1);
+  } finally {
+    await composition.close();
+  }
 });

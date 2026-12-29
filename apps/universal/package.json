@@ -15,6 +15,7 @@
     "@agent-teams/ui-tamagui": "catalog:",
     "@agent-teams/ui-theme": "catalog:",
     "@expo/metro-runtime": "catalog:",
+    "@get-modular/observation": "catalog:",
     "@starter/document": "workspace:*",
     "@starter/document-contracts": "workspace:*",
     "@starter/document-gm": "workspace:*",

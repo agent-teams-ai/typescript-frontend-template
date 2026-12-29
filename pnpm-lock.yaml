@@ -24,6 +24,9 @@ catalogs:
     '@get-modular/core':
       specifier: 0.9.0
       version: 0.9.0
+    '@get-modular/observation':
+      specifier: 0.3.0
+      version: 0.3.0
     '@get-modular/resources':
       specifier: 0.3.0
       version: 0.3.0
@@ -110,6 +113,9 @@ importers:
       '@get-modular/core':
         specifier: 'catalog:'
         version: 0.9.0
+      '@get-modular/observation':
+        specifier: 'catalog:'
+        version: 0.3.0(@get-modular/resources@0.3.0)
       '@get-modular/resources':
         specifier: 'catalog:'
         version: 0.3.0
@@ -183,6 +189,9 @@ importers:
       '@expo/metro-runtime':
         specifier: 'catalog:'
         version: 58.0.19(@expo/log-box@58.0.16)(expo@58.1.5)(react-dom@19.3.1(react@19.3.1))(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
+      '@get-modular/observation':
+        specifier: 'catalog:'
+        version: 0.3.0(@get-modular/resources@0.3.0)
       '@starter/document':
         specifier: workspace:*
         version: link:../../packages/document
@@ -276,6 +285,9 @@ importers:
       '@get-modular/core':
         specifier: 'catalog:'
         version: 0.9.0
+      '@get-modular/observation':
+        specifier: 'catalog:'
+        version: 0.3.0(@get-modular/resources@0.3.0)
       '@get-modular/resources':
         specifier: 'catalog:'
         version: 0.3.0
@@ -300,6 +312,9 @@ importers:
       '@get-modular/core':
         specifier: 'catalog:'
         version: 0.9.0
+      '@get-modular/observation':
+        specifier: 'catalog:'
+        version: 0.3.0(@get-modular/resources@0.3.0)
       '@starter/document-contracts':
         specifier: workspace:*
         version: link:../document-contracts
@@ -1244,6 +1259,12 @@ packages:
   '@get-modular/core@0.9.0':
     resolution: {integrity: sha512-h2vQBCjA8qq9cg0NutO7+Yr5XCeV+8g7FV9x2NuCKasqwkazJVqZ5naw0PcywqUmxkCXenrygXCHIlkyFCN7pA==}
     engines: {node: '>=24.18.0 <25 || >=26.10.0 <27'}
+
+  '@get-modular/observation@0.3.0':
+    resolution: {integrity: sha512-FWrIiQMUx7bs68dqCubZ53M4V2q/PBRsm/aFwVR/+i6S/2ldKCutSeQ8MZd+eRFWnhaBUsIVoHLzJu6IHyQHEw==}
+    engines: {node: '>=24.18.0 <25 || >=26.10.0 <27'}
+    peerDependencies:
+      '@get-modular/resources': ^0.3.0
 
   '@get-modular/resources@0.3.0':
     resolution: {integrity: sha512-+iYMhlWc+BdghulCrjQDyEZKwLam2lCM9/fMOiiLq6zVNlI7AYKUx/Rw0c14Xqx8oeTkbEp7dccdp0RJniD1vA==}
@@ -6960,6 +6981,10 @@ snapshots:
       '@get-modular/core': 0.9.0
 
   '@get-modular/core@0.9.0': {}
+
+  '@get-modular/observation@0.3.0(@get-modular/resources@0.3.0)':
+    dependencies:
+      '@get-modular/resources': 0.3.0
 
   '@get-modular/resources@0.3.0': {}
 

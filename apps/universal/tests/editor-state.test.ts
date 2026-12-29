@@ -4,10 +4,51 @@ import { createDocument } from "@starter/document";
 import { createMemoryDocumentStore } from "@starter/document/memory";
 import type {
   DocumentApi,
+  ConfirmedDocument,
   ReadDocumentResult,
   RenameDocumentResult,
 } from "@starter/document-contracts";
-import { createEditorModel } from "../src/components/DocumentEditorState/editorModel.ts";
+import { createEditorModel as createModel } from "../src/components/DocumentEditorState/editorModel.ts";
+
+/** A controlled confirmed owner for model-only tests. Integration uses the real GM view. */
+function createEditorModel(document: DocumentApi) {
+  let confirmed: ConfirmedDocument = { status: "unloaded" };
+  const listeners = new Set<() => void>();
+  const update = (next: ConfirmedDocument) => {
+    confirmed = next;
+    for (const listener of listeners) {
+      listener();
+    }
+  };
+  const api: DocumentApi = {
+    read: async () => {
+      const result = await document.read();
+      if (result.status !== "unavailable") {
+        update(result);
+      }
+      return result;
+    },
+    rename: async (command) => {
+      const result = await document.rename(command);
+      if (result.status === "saved") {
+        update({ status: "found", document: result.document });
+      }
+      return result;
+    },
+  };
+  return createModel(api, {
+    getSnapshot: () => confirmed,
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    close: async () => {
+      listeners.clear();
+    },
+  });
+}
 
 function deferred<T>() {
   let complete!: (value: T) => void;
@@ -107,7 +148,7 @@ void test("conflict preserves the draft until an explicit choice", async () => {
   assert.equal(second.getSnapshot().title, "My draft");
   await second.review();
   assert.equal(second.getSnapshot().latest?.title, "Other");
-  second.keepEditing();
+  second.keepEditing(second.getSnapshot().latest?.revision ?? 0);
   assert.equal(second.getSnapshot().title, "My draft");
   assert.equal(second.getSnapshot().saved?.revision, 1);
   await second.save();
@@ -140,9 +181,15 @@ void test("read failure is not empty and unknown write requires reconciliation",
   await model.save();
   assert.equal(writes, 1);
   await model.review();
-  assert.equal(model.getSnapshot().latest?.title, "Possibly saved");
-  model.useLatest();
-  assert.equal(model.getSnapshot().saved?.revision, 1);
+  model.useLatest(model.getSnapshot().latest?.revision ?? 0);
+  model.keepEditing(model.getSnapshot().latest?.revision ?? 0);
+  await model.load();
+  assert.equal(model.getSnapshot().phase, "unknown");
+  model.setTitle("Kept locally");
+  assert.equal(model.getSnapshot().title, "Kept locally");
+  assert.equal(model.getSnapshot().canSave, false);
+  await model.save();
+  assert.equal(writes, 1);
 });
 
 void test("disposed model ignores late read and late save results", async () => {
@@ -202,8 +249,8 @@ void test("disposal revokes retained commands and subscriptions without erasing 
   await model.load();
   await model.retry();
   await model.review();
-  model.useLatest();
-  model.keepEditing();
+  model.useLatest(model.getSnapshot().latest?.revision ?? 0);
+  model.keepEditing(model.getSnapshot().latest?.revision ?? 0);
   assert.equal(reads, 1);
   assert.equal(writes, 0);
   assert.equal(notifications, 0);
@@ -217,7 +264,7 @@ void test("closed retry, review and resolution choices cannot reactivate a lifet
       reads++;
       return { status: "unavailable" };
     },
-    rename: async () => ({ status: "unavailable" }),
+    rename: async () => ({ status: "conflict", actualRevision: 3 }),
   });
   await failed.load();
   const failedSnapshot = failed.getSnapshot();
@@ -231,7 +278,7 @@ void test("closed retry, review and resolution choices cannot reactivate a lifet
       reads++;
       return { status: "found", document: { title: "Latest", revision: 3 } };
     },
-    rename: async () => ({ status: "unavailable" }),
+    rename: async () => ({ status: "conflict", actualRevision: 1 }),
   });
   await conflicted.load();
   conflicted.setTitle("Draft");
@@ -244,7 +291,7 @@ void test("closed retry, review and resolution choices cannot reactivate a lifet
 
   const reviewing = createEditorModel({
     read: async () => ({ status: "found", document: { title: "Latest", revision: 3 } }),
-    rename: async () => ({ status: "unavailable" }),
+    rename: async () => ({ status: "conflict", actualRevision: 3 }),
   });
   await reviewing.load();
   reviewing.setTitle("Draft");
@@ -252,8 +299,8 @@ void test("closed retry, review and resolution choices cannot reactivate a lifet
   await reviewing.review();
   const reviewSnapshot = reviewing.getSnapshot();
   reviewing.dispose();
-  reviewing.useLatest();
-  reviewing.keepEditing();
+  reviewing.useLatest(reviewing.getSnapshot().latest?.revision ?? 0);
+  reviewing.keepEditing(reviewing.getSnapshot().latest?.revision ?? 0);
   assert.equal(reviewing.getSnapshot(), reviewSnapshot);
 });
 
@@ -325,7 +372,7 @@ void test("late review failure cannot publish after disposal", async () => {
       reads++;
       return reads === 1 ? { status: "empty" } : review.promise;
     },
-    rename: async () => ({ status: "unavailable" }),
+    rename: async () => ({ status: "conflict", actualRevision: 1 }),
   });
   await model.load();
   model.setTitle("Draft");

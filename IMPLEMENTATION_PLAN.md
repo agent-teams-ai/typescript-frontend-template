@@ -103,6 +103,18 @@ The module graph's existing GM scope remains the one resource owner.
 
 1. Leave `apps/universal/src/components/DocumentEditorState` responsible for the draft and pending UI. Save through `DocumentApi.rename({ title, expectedRevision })`. Only the owner's successful compare-and-write can advance the confirmed revision. Resolve a conflict from the current snapshot. On uncertain completion read the outcome before another write. Never let a delayed result overwrite a newer draft.
 2. A second view reads a named, immutable confirmed snapshot through a declared slot. Subscribe only when it must react. Give the subscriber its own resources and detach before drain. Closing the view must leave rename usable. Reopen it to read the latest value. No global bus, duplicate revision cache, resolver in React or command encoded as an event.
+
+**Static candidate and remaining boundary.** The static GM session now owns a
+confirmed observation store outside the Document module and exposes scoped views
+through a required slot. Model tests cover two views, delayed replies, revision
+conflicts and detachment on abort. The review buttons retain the revision shown
+to the user; their React rendering and interaction still require hosted tests.
+An unknown write blocks further writes in that session while preserving the
+editable draft in memory. A read alone cannot establish that a late write has
+settled: safe recovery across sessions needs an owning store's settlement or
+idempotency contract. This is not yet implemented. The low-level LMU facade is
+not wired to the confirmed owner; FE3 must supply one session-level owner and
+the same views for either selected runtime without a second generation owner.
 3. Keep the application facade stable through a live swap. A deliberate change of application identity creates a fresh editor session. Test both cases, a double mount, a delayed read after close and two simultaneous server requests using the existing `tests/document` and `apps/universal/tests` suites. Reuse `pnpm test:frontend-model`. Keep theme and navigation checks.
 
 ### FE3. Implement the LMU switch

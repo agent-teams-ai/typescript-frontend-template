@@ -23,12 +23,12 @@ boundaries:
     roots: [packages/document-gm-contracts/src]
     packageExports: ["."]
     entrypoints: [packages/document-gm-contracts/src/features/document/contracts/capabilities.ts]
-    allow: {boundaries: [document.ports], packages: ["@starter/document-contracts", "@get-modular/assembly"], builtins: [], runtimeReferences: []}
+    allow: {boundaries: [document.ports], packages: ["@starter/document-contracts", "@get-modular/assembly", "@get-modular/observation"], builtins: [], runtimeReferences: []}
   - id: document.gm-composition
     roots: [packages/document-gm/src]
     packageExports: ["."]
     entrypoints: [packages/document-gm/src/composition/create-document.ts, packages/document-gm/src/composition/live-document.ts, packages/document-gm/src/composition/testing.ts, packages/document-gm/src/features/document/composition/document.module.ts, packages/document-gm/src/features/document/composition/document.group.ts]
-    allow: {boundaries: [document.ports, document.gm-contracts, document.composition], packages: ["@starter/document", "@starter/document-contracts", "@starter/document-gm-contracts", "@get-modular/assembly", "@get-modular/core", "@get-modular/resources", live-module-updates], builtins: [], runtimeReferences: []}
+    allow: {boundaries: [document.ports, document.gm-contracts, document.composition], packages: ["@starter/document", "@starter/document-contracts", "@starter/document-gm-contracts", "@get-modular/assembly", "@get-modular/core", "@get-modular/observation", "@get-modular/resources", live-module-updates], builtins: [], runtimeReferences: []}
   - id: document.domain
     roots: [packages/document/src/features/document/domain]
     entrypoints: [packages/document/src/features/document/domain/title.ts, packages/document/src/features/document/domain/revision.ts]
@@ -71,7 +71,7 @@ boundaries:
     entrypoints: [tests/support/theme-inputs.ts]
     allow:
       boundaries: [repository.tools, document.ports, document.composition, document.memory, document.file, document.gm-composition]
-      packages: [esbuild, expo-server, playwright, "@agent-teams/docs-protocol", "@starter/document", "@starter/document-contracts", "@starter/document-gm", "@starter/document-gm-contracts", "@get-modular/assembly", "@get-modular/core", "@get-modular/resources", live-module-updates]
+      packages: [esbuild, expo-server, playwright, "@agent-teams/docs-protocol", "@starter/document", "@starter/document-contracts", "@starter/document-gm", "@starter/document-gm-contracts", "@get-modular/assembly", "@get-modular/core", "@get-modular/observation", "@get-modular/resources", live-module-updates]
       builtins: [node:http, node:assert/strict, node:fs, node:fs/promises, node:module, node:os, node:path, node:test, node:url, node:vm]
       runtimeReferences: []
   - id: universal.composition
@@ -93,10 +93,10 @@ boundaries:
   - id: universal.tests
     dependencyMode: development
     roots: [apps/universal/tests]
-    entrypoints: [apps/universal/tests/document-switch.test.ts, apps/universal/tests/editor-state.test.ts, apps/universal/tests/session-lifetime.test.ts, apps/universal/tests/theme-choice.test.ts, apps/universal/tests/theme-cookie.test.ts]
+    entrypoints: [apps/universal/tests/document-switch.test.ts, apps/universal/tests/editor-confirmed.test.ts, apps/universal/tests/editor-state.test.ts, apps/universal/tests/session-lifetime.test.ts, apps/universal/tests/theme-choice.test.ts, apps/universal/tests/theme-cookie.test.ts]
     allow:
-      boundaries: [universal.ui, universal.composition, repository.tests, document.ports, document.composition, document.memory]
-      packages: ["@starter/document", "@starter/document-contracts", jsdom, react, react-dom]
+      boundaries: [universal.ui, universal.composition, repository.tests, document.ports, document.composition, document.memory, document.gm-composition]
+      packages: ["@starter/document", "@starter/document-contracts", "@starter/document-gm", "@get-modular/observation", jsdom, react, react-dom]
       builtins: [node:assert/strict, node:test]
       runtimeReferences: []
   - id: universal.config
