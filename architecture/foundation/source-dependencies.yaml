@@ -27,8 +27,8 @@ boundaries:
   - id: document.gm-composition
     roots: [packages/document-gm/src]
     packageExports: ["."]
-    entrypoints: [packages/document-gm/src/composition/create-document.ts, packages/document-gm/src/composition/testing.ts, packages/document-gm/src/features/document/composition/document.module.ts, packages/document-gm/src/features/document/composition/document.group.ts]
-    allow: {boundaries: [document.ports, document.gm-contracts, document.composition], packages: ["@starter/document", "@starter/document-contracts", "@starter/document-gm-contracts", "@get-modular/assembly", "@get-modular/core", "@get-modular/resources"], builtins: [], runtimeReferences: []}
+    entrypoints: [packages/document-gm/src/composition/create-document.ts, packages/document-gm/src/composition/live-document.ts, packages/document-gm/src/composition/testing.ts, packages/document-gm/src/features/document/composition/document.module.ts, packages/document-gm/src/features/document/composition/document.group.ts]
+    allow: {boundaries: [document.ports, document.gm-contracts, document.composition], packages: ["@starter/document", "@starter/document-contracts", "@starter/document-gm-contracts", "@get-modular/assembly", "@get-modular/core", "@get-modular/resources", live-module-updates], builtins: [], runtimeReferences: []}
   - id: document.domain
     roots: [packages/document/src/features/document/domain]
     entrypoints: [packages/document/src/features/document/domain/title.ts, packages/document/src/features/document/domain/revision.ts]
@@ -71,7 +71,7 @@ boundaries:
     entrypoints: [tests/support/theme-inputs.ts]
     allow:
       boundaries: [repository.tools, document.ports, document.composition, document.memory, document.file, document.gm-composition]
-      packages: [expo-server, playwright, "@agent-teams/docs-protocol", "@starter/document", "@starter/document-contracts", "@starter/document-gm", "@starter/document-gm-contracts", "@get-modular/assembly"]
+      packages: [expo-server, playwright, "@agent-teams/docs-protocol", "@starter/document", "@starter/document-contracts", "@starter/document-gm", "@starter/document-gm-contracts", "@get-modular/assembly", "@get-modular/core", "@get-modular/resources", live-module-updates]
       builtins: [node:http, node:assert/strict, node:fs, node:fs/promises, node:module, node:os, node:path, node:test, node:url]
       runtimeReferences: []
   - id: universal.composition

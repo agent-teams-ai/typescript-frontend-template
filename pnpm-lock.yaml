@@ -54,6 +54,9 @@ catalogs:
     expo-system-ui:
       specifier: 58.0.7
       version: 58.0.7
+    live-module-updates:
+      specifier: 0.6.0
+      version: 0.6.0
     react:
       specifier: 19.3.1
       version: 19.3.1
@@ -131,6 +134,9 @@ importers:
       expo-server:
         specifier: 'catalog:'
         version: 58.1.2
+      live-module-updates:
+        specifier: 'catalog:'
+        version: 0.6.0(@get-modular/resources@0.3.0)
       node-or-bun:
         specifier: 0.3.0
         version: 0.3.0
@@ -279,6 +285,9 @@ importers:
       '@starter/document-gm-contracts':
         specifier: workspace:*
         version: link:../document-gm-contracts
+      live-module-updates:
+        specifier: 'catalog:'
+        version: 0.6.0(@get-modular/resources@0.3.0)
 
   packages/document-gm-contracts:
     dependencies:
@@ -4369,6 +4378,21 @@ packages:
   lightningcss@1.33.0:
     resolution: {integrity: sha512-WkUDrojuJs0xkgGf2udWxa3yGBRxPtxUkB79i6aCZLRgc7PM8fZe9TosfPDcvEpQZbuFASnHYmRLBLUbmLOIIA==}
     engines: {node: '>= 12.0.0'}
+
+  live-module-updates@0.6.0:
+    resolution: {integrity: sha512-8QmFeimPNSEwrHrfwMbZJfdOEyNUyMfxQUvkFT4D7Ufz/SPmK+XSKUgAuWMUK9lvMuxoqDAbvAPt7qng+SyBQQ==}
+    engines: {node: '>=24.22.3 <25 || >=26.12.1 <27'}
+    peerDependencies:
+      '@get-modular/resources': ^0.2.2 || ^0.3.0
+      '@mikro-orm/core': 7.2.14
+      '@mikro-orm/postgresql': 7.2.14
+    peerDependenciesMeta:
+      '@get-modular/resources':
+        optional: true
+      '@mikro-orm/core':
+        optional: true
+      '@mikro-orm/postgresql':
+        optional: true
 
   locate-path@6.0.0:
     resolution: {integrity: sha512-iPZK6eYjbxRu3uB4/WZ3EsEIMJFMqAoopl3R+zuq0UjcAm/MO6KCweDgPfP3elTztoKP3KtnVHxTn2NHBSDVUw==}
@@ -10958,6 +10982,10 @@ snapshots:
       lightningcss-linux-x64-musl: 1.33.0
       lightningcss-win32-arm64-msvc: 1.33.0
       lightningcss-win32-x64-msvc: 1.33.0
+
+  live-module-updates@0.6.0(@get-modular/resources@0.3.0):
+    optionalDependencies:
+      '@get-modular/resources': 0.3.0
 
   locate-path@6.0.0:
     dependencies:

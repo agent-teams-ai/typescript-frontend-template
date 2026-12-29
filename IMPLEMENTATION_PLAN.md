@@ -120,6 +120,20 @@ lookup, session ownership and recovery, and be tested on both mobile platforms.
 Do not promote the backend fixture as production infrastructure. This question
 does not establish that the portable runtime cannot run on Hermes.
 
+The current Electron renderer uses `app://local/`, whereas the published LMU
+browser-authority qualification used a stable HTTPS origin and persistent
+partition. This does not prove `app://` fails. Qualify the actual scheme and
+storage behavior, or agree a supported alternative with the shell owner and
+explicitly migrate identity and existing data before changing origins.
+
+An exploratory Node 26.15.1 run used `live-module-updates@0.6.0`, the actual
+GM preparation adapter and the backend's finite TEST authority: an A rename
+remained in flight while B published and saved, A then returned a revision
+conflict, both generation finalizers ran once, and the borrowed store retained
+B's value. This is not a production authority, browser or mobile qualification,
+nor proof of the disabled policy. The installed adapter has separate tests for
+late load, acquisition cleanup and both `NoScope` and resource-owning entries.
+
 **Effect execution probe.** On macOS arm64 and Node 26.15.1, a disposable
 installed-package Host using `@get-modular/effect@0.4.0`, Effect 4.2.2 and
 Core/Assembly 0.9.0 acquired a real file, was interrupted during a deliberately
@@ -138,6 +152,13 @@ of the same generation. Reconsider the kernel only for a distinct EF-owned
 in-flight boundary that LMU does not already retain, after its owner defines the
 authorization and cleanup contract.
 
+When LMU is integrated, close its admission before closing any parent scope;
+do not put generation scopes or the borrowed store below an ancestor whose
+abort would terminate admitted work. Preserve the original close outcome,
+check actual ownership release and use LMU's explicit cleanup retry. Replace
+the draft static lifetime owner for that generation rather than layering a
+second owner over it.
+
 1. Select build capabilities in the composition root. Use separate decisions for local replacement and external plugin admission. A single product flag can disable all live replacement. OS, build and Host restrictions can narrow that choice. A persisted preference, URL or plugin cannot widen it. Provide one documented toggle, a visible current mode and an actionable typed refusal.
 2. With replacement on, hold an authorized A read, edit an unsaved draft, publish B, issue a new call to B, then settle A. Observe the original caller's defined outcome, no stale UI write, no early resource release, one finalizer and no second store. Keep the draft and confirmed revision. Dispose twice and verify no duplicate cleanup. A rejected or failed candidate C leaves B active. Exercise rollback by activating a fresh approved generation, without reviving a revoked handle.
 3. With replacement off, start the same feature through GM, invoke the same action and verify a refusal before candidate import, acquisition or storage writes. Keep the existing implementation working. Include a paired enabled run to detect an accidentally permanent off switch.
@@ -149,6 +170,25 @@ Use a Document title review as the first point. Compare the backend's `title-fin
 - Render a built-in review through the same feature contract. Select fixed contributors at composition. Let EF own dynamic admission, rows and revocation. Do not mutate a prepared static list. Keep the public point in the owner's contract. An independent author depends on this contract and supported author tools alone. Derive manifest and types with Kit, without hand-maintained revision tables. Keep implementation imports and access to GM in the Host.
 - In a clean consumer pack and admit a real plugin A. Show its distinct finding. Deny a second request without granting a capability. An incompatible required schema must fail before execution. Replace A with compatible B under the enabled policy while A has pending work. Verify old actions are refused, stale results discarded, subscriptions released and B visible once. Disable B, retain built-in review and save. Verify denial under disabled policy separately.
 - Keep executable loading, validated cross-process messages and permissions at the qualified Host boundary. Use EF's installed client and real asset delivery when a plugin owns a view. For this data-only finding the ordinary application renders the result. A data-only proof cannot qualify arbitrary plugin views. If a platform lacks an admitted EF host, keep a packaged contribution there and record the missing integration. No private replacement of EF, broad bridge, fake production loader or extra permission dialog in shared UI.
+
+The published `@extension-foundation/core@0.2.0` matches inert contribution
+metadata; it is not an executable plugin Host. The published
+`@extension-foundation/node-artifact@0.2.0` targets trusted Node Hosts, and the
+owner's release matrix identifies a Chromium TEST cohort rather than a
+qualified mobile Host. At EF commit `0c300325`, `@extension-foundation/host`
+and `@extension-foundation/kit` are private packages; neither is available from
+the public npm registry. Request the supported, published author kit and Host
+admission contract for the actual browser and mobile boundaries; do not present
+metadata matching or a packaged built-in as proof of dynamic plugin execution.
+The same EF source revision has core capability and UI exports absent from the
+published `core@0.2.0` archive. Match the exact private cohort and archive bytes
+for a TEST; a matching visible version is not evidence that its APIs match.
+The current author API's `check` can refuse the operation, while `observe`
+returns no finding and `add` is for a view or menu action. The requested
+independent advisory findings need an owner-confirmed data-only collect route
+or a narrow shared point with ordered contributions, isolated failures, schema
+validation and generation-scoped revocation. Do not recast an advisory as a
+blocking `check` merely to fit the current API.
 
 ### FE5. Prove the same journey on every target
 
@@ -166,9 +206,10 @@ The current memory store offers session continuity only. For restart recovery se
 Before treating the static GM composition as mobile-compatible, exercise
 `createScope`, a resource `setup` and `close` on the actual Hermes runtime.
 The installed `@get-modular/resources@0.3.0` uses `Promise.try` and
-`Symbol.asyncDispose`; a successful Metro export alone does not establish that
-the device provides the required behavior. Record the runtime result and, if it
-fails, resolve compatibility through the shared package owner before admission.
+`Symbol.asyncDispose`, and the draft Host uses `Promise.withResolvers`. A
+successful Metro export alone does not establish that the device provides the
+required behavior. Record the runtime result and, if it fails, resolve
+compatibility with the relevant owner before admission.
 
 ### FE6. Make the next fifty upgrades repeatable
 

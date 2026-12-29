@@ -16,6 +16,10 @@
     "./testing": {
       "types": "./dist/composition/testing.d.ts",
       "import": "./dist/composition/testing.js"
+    },
+    "./live": {
+      "types": "./dist/composition/live-document.d.ts",
+      "import": "./dist/composition/live-document.js"
     }
   },
   "scripts": {
@@ -31,7 +35,13 @@
   "peerDependencies": {
     "@get-modular/assembly": "catalog:",
     "@get-modular/core": "catalog:",
-    "@get-modular/resources": "catalog:"
+    "@get-modular/resources": "catalog:",
+    "live-module-updates": "catalog:"
+  },
+  "peerDependenciesMeta": {
+    "live-module-updates": {
+      "optional": true
+    }
   },
   "agentTeamsArchitecture": {
     "role": "composition-adapter",

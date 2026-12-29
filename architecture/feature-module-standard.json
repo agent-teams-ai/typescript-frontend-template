@@ -184,6 +184,7 @@
       "moduleComposition": [
         "packages/document-gm/src/composition/create-document.ts",
         "packages/document-gm/src/composition/document-lifetime.ts",
+        "packages/document-gm/src/composition/live-document.ts",
         "packages/document-gm/src/composition/testing.ts",
         "packages/document-gm/src/composition/document.root.ts",
         "packages/document-gm/src/composition/host-store.declaration.ts",

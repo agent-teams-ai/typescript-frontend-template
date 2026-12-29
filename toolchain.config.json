@@ -62,6 +62,22 @@
         ],
         "install": ["@get-modular/assembly", "@get-modular/core", "@get-modular/resources"],
         "entry": "tests/consumers/gm.ts"
+      },
+      {
+        "id": "live",
+        "packages": [
+          "@starter/document-contracts",
+          "@starter/document-gm-contracts",
+          "@starter/document",
+          "@starter/document-gm"
+        ],
+        "install": [
+          "@get-modular/assembly",
+          "@get-modular/core",
+          "@get-modular/resources",
+          "live-module-updates"
+        ],
+        "entry": "tests/consumers/live.ts"
       }
     ]
   }

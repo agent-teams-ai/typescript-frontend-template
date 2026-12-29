@@ -182,6 +182,13 @@ and replacement-off runs remain open. Record the actual device or signing input,
 revision and result when each becomes available. The existing UI baseline below
 applies to its recorded revision.
 
+On draft commit `cadcbb7`, [hosted CI](https://github.com/agent-teams-ai/typescript-frontend-template/actions/runs/52585314976)
+passed Node 24 and 26, clean-copy and installed-consumer checks, growth with a
+deliberate type error, and the single, static and server web journeys in Chromium,
+Firefox and WebKit. It exported iOS and Android bundles without booting devices;
+those exports do not establish native runtime behavior. Later commits require
+their own checks. No live replacement or plugin admission is qualified by that run.
+
 ### UI 0.2.0 baseline
 
 [CI on `539151d`](https://github.com/agent-teams-ai/typescript-frontend-template/actions/runs/51978037854)

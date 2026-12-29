@@ -31,18 +31,22 @@ void test("scope aborts before draining and releases the provider after admitted
 void test("a failed resource release can be retried without admitting new calls", async () => {
   const lifetime = createDocumentLifetime();
   let releases = 0;
+  let nested: Promise<void> | undefined;
   await lifetime.resources.setup({
     name: "provider",
     setup: () => "provider",
     cleanup: () => {
       releases++;
       if (releases === 1) {
+        nested = lifetime.close();
         throw new Error("temporary failure");
       }
     },
   });
   lifetime.registerDrain();
-  await assert.rejects(lifetime.close(), /cleanup did not complete/u);
+  const first = lifetime.close();
+  await assert.rejects(first, /cleanup did not complete/u);
+  assert.equal(nested, first);
   await assert.rejects(
     lifetime.invoke(async () => "late"),
     { code: "document.session.closed" },
