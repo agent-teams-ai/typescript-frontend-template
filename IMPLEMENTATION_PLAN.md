@@ -131,6 +131,13 @@ runtime. Keep the simple renderer on Promise GM; select Effect only for a Host
 that needs its typed failures or structured resource lifetime, with no parallel
 owner for the same resource.
 
+The optional `@get-modular/lifecycle-kernel` records generation leases but does
+not perform asynchronous work or physical cleanup. LMU already owns generation
+retention and retirement for the replacement path. Do not stack both as owners
+of the same generation. Reconsider the kernel only for a distinct EF-owned
+in-flight boundary that LMU does not already retain, after its owner defines the
+authorization and cleanup contract.
+
 1. Select build capabilities in the composition root. Use separate decisions for local replacement and external plugin admission. A single product flag can disable all live replacement. OS, build and Host restrictions can narrow that choice. A persisted preference, URL or plugin cannot widen it. Provide one documented toggle, a visible current mode and an actionable typed refusal.
 2. With replacement on, hold an authorized A read, edit an unsaved draft, publish B, issue a new call to B, then settle A. Observe the original caller's defined outcome, no stale UI write, no early resource release, one finalizer and no second store. Keep the draft and confirmed revision. Dispose twice and verify no duplicate cleanup. A rejected or failed candidate C leaves B active. Exercise rollback by activating a fresh approved generation, without reviving a revoked handle.
 3. With replacement off, start the same feature through GM, invoke the same action and verify a refusal before candidate import, acquisition or storage writes. Keep the existing implementation working. Include a paired enabled run to detect an accidentally permanent off switch.

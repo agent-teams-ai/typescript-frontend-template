@@ -10,6 +10,7 @@ import {
   runPnpm,
 } from "./command.ts";
 import { assertCopyPath, prepareConsumerCopy } from "./copy-consumer.ts";
+import { items, object, operationPaths } from "./growth-values.ts";
 
 interface GrowthFeature {
   readonly id: string;
@@ -17,26 +18,6 @@ interface GrowthFeature {
   readonly source: string;
   readonly consumer: string;
   readonly dependencies: readonly string[];
-}
-
-function object(value: unknown): Record<string, unknown> {
-  assert.ok(typeof value === "object" && value !== null && !Array.isArray(value));
-  return Object.fromEntries(Object.entries(value));
-}
-
-function items(value: unknown): readonly unknown[] {
-  assert.ok(Array.isArray(value));
-  const result: readonly unknown[] = value;
-  return result;
-}
-
-function operationPaths(operations: readonly Record<string, unknown>[]): readonly string[] {
-  return operations
-    .map(({ path }) => {
-      assert.ok(typeof path === "string");
-      return path;
-    })
-    .toSorted();
 }
 
 function replaceOnce(bytes: string, from: string, to: string): string {
