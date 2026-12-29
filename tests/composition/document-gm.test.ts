@@ -2,8 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { assemblyFor, declareModule, formatFailure, input } from "@get-modular/assembly";
 import { StoreCapability, type DocumentCapabilities } from "@starter/document-gm-contracts";
-import { documentEntry } from "../../packages/document-gm/dist/features/document/composition/document.module.js";
-import { documentGroup } from "../../packages/document-gm/dist/features/document/composition/document.group.js";
+import { documentEntry, documentGroup } from "@starter/document-gm/testing";
 import { createMemoryDocumentStore } from "@starter/document/memory";
 import { createDocumentComposition } from "@starter/document-gm";
 

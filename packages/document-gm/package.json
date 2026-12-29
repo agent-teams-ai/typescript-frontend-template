@@ -12,6 +12,10 @@
     ".": {
       "types": "./dist/composition/create-document.d.ts",
       "import": "./dist/composition/create-document.js"
+    },
+    "./testing": {
+      "types": "./dist/composition/testing.d.ts",
+      "import": "./dist/composition/testing.js"
     }
   },
   "scripts": {

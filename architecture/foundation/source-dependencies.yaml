@@ -27,7 +27,7 @@ boundaries:
   - id: document.gm-composition
     roots: [packages/document-gm/src]
     packageExports: ["."]
-    entrypoints: [packages/document-gm/src/composition/create-document.ts, packages/document-gm/src/features/document/composition/document.module.ts, packages/document-gm/src/features/document/composition/document.group.ts]
+    entrypoints: [packages/document-gm/src/composition/create-document.ts, packages/document-gm/src/composition/testing.ts, packages/document-gm/src/features/document/composition/document.module.ts, packages/document-gm/src/features/document/composition/document.group.ts]
     allow: {boundaries: [document.ports, document.gm-contracts, document.composition], packages: ["@starter/document", "@starter/document-contracts", "@starter/document-gm-contracts", "@get-modular/assembly", "@get-modular/core", "@get-modular/resources"], builtins: [], runtimeReferences: []}
   - id: document.domain
     roots: [packages/document/src/features/document/domain]

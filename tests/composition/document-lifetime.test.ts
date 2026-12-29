@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createDocumentLifetime } from "../../packages/document-gm/dist/composition/document-lifetime.js";
+import { createDocumentLifetime } from "@starter/document-gm/testing";
 
 void test("scope aborts before draining and releases the provider after admitted work", async () => {
   const lifetime = createDocumentLifetime();

@@ -42,7 +42,7 @@
   "derivedFrom": [
     {
       "path": "architecture/feature-module-standard.json",
-      "sha256": "d5a6a71301f77135f1b9d1393fed2f3283dcae01e8514c1926e7c12c48c93fe9"
+      "sha256": "e8940237abd7b7b0f74c866204486673bb1fbfeeb90ed2437bd060da34aa9e87"
     },
     {
       "path": "architecture/foundation/quality-source-coverage.yaml",
