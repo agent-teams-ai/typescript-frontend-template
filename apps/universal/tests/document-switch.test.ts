@@ -113,12 +113,16 @@ void test("the mounted editor keeps edits made while a save is pending", async (
   document.read.resolve({ status: "empty" });
   const view = await mountEditor(document.api);
   try {
-    await act(async () => view.current().setTitle("Submitted"));
+    await act(async () => {
+      view.current().setTitle("Submitted");
+    });
     await act(async () => {
       void view.current().save();
     });
     assert.equal(view.current().phase, "saving");
-    await act(async () => view.current().setTitle("Newer draft"));
+    await act(async () => {
+      view.current().setTitle("Newer draft");
+    });
     await act(async () => {
       document.rename.resolve({ status: "saved", document: { title: "Submitted", revision: 1 } });
     });
