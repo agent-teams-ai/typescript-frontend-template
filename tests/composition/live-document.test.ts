@@ -51,10 +51,13 @@ void test("LMU custody prepares both document operations over the borrowed store
   try {
     const generation = await custody.prepare();
     assert.equal(loaded, 1);
-    assert.deepEqual(await generation.invoke(invocation, { kind: "read" }), {
+    const read = await generation.invoke(invocation, { kind: "read" });
+    assert.deepEqual(read, {
       kind: "read",
       result: { status: "empty" },
     });
+    assert.ok(Object.isFrozen(read));
+    assert.ok(Object.isFrozen(read.result));
     assert.deepEqual(
       await generation.invoke(invocation, {
         kind: "rename",

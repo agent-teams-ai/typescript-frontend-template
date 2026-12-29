@@ -3,6 +3,7 @@ import type { DocumentApi, DocumentStore } from "@starter/document-contracts";
 import { StoreCapability, type DocumentCapabilities } from "@starter/document-gm-contracts";
 import { prepareDocument } from "./document.root.js";
 import { createDocumentLifetime } from "./document-lifetime.js";
+import { readResult, renameResult } from "./document-results.js";
 
 export { DocumentSessionClosedError } from "./document-lifetime.js";
 
@@ -24,8 +25,15 @@ export async function createDocumentComposition(store: DocumentStore) {
     lifetime.registerDrain();
     const selected = result.roots.document;
     const document: DocumentApi = {
-      read: () => lifetime.invoke(() => selected.read()),
-      rename: (command) => lifetime.invoke(() => selected.rename(command)),
+      read: () => lifetime.invoke(async () => readResult(await selected.read())),
+      rename: (command) =>
+        lifetime.invoke(async () => {
+          const captured = Object.freeze({
+            title: command.title,
+            expectedRevision: command.expectedRevision,
+          });
+          return renameResult(await selected.rename(captured));
+        }),
     };
     return { document, close: lifetime.close };
   } catch (error) {

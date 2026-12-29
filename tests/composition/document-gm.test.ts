@@ -116,6 +116,27 @@ void test("an unavailable read can be retried without replacing the composition"
   }
 });
 
+void test("the static facade detaches and freezes a provider snapshot", async () => {
+  const source = { title: "Original", revision: 1 };
+  const composition = await createDocumentComposition({
+    load: async () => ({ status: "found", document: source }),
+    renameIfRevision: async () => ({ status: "unavailable" }),
+  });
+  try {
+    const result = await composition.document.read();
+    if (result.status !== "found") {
+      throw new Error("Expected a document");
+    }
+    assert.ok(Object.isFrozen(result));
+    assert.ok(Object.isFrozen(result.document));
+    assert.notEqual(result.document, source);
+    source.title = "Changed";
+    assert.equal(result.document.title, "Original");
+  } finally {
+    await composition.close();
+  }
+});
+
 void test("closing revokes new calls, drains an admitted call and preserves the borrowed store", async () => {
   const store = createMemoryDocumentStore();
   const held = Promise.withResolvers<void>();

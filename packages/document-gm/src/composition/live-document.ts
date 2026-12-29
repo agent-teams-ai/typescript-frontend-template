@@ -12,6 +12,10 @@ import { StoreCapability, type DocumentCapabilities } from "@starter/document-gm
 import type { CandidateDescription, PreparationPort } from "live-module-updates";
 import { createResourcesPreparation } from "live-module-updates/resources";
 import { borrowedStoreInput } from "./host-store.inputs.js";
+import { operationResult } from "./document-results.js";
+
+export { createLiveDocumentFacade, LiveDocumentError } from "./live-facade.js";
+export type { LiveDocumentFailure } from "./live-facade.js";
 
 export type DocumentOperation =
   | { readonly kind: "read" }
@@ -69,8 +73,11 @@ export function createDocumentPreparation(
     return {
       invoke: async (_context, operation) =>
         operation.kind === "read"
-          ? { kind: "read", result: await result.roots.document.read() }
-          : { kind: "rename", result: await result.roots.document.rename(operation.command) },
+          ? operationResult({ kind: "read", result: await result.roots.document.read() })
+          : operationResult({
+              kind: "rename",
+              result: await result.roots.document.rename(operation.command),
+            }),
     };
   });
 }

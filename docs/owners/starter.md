@@ -28,11 +28,11 @@ Select the narrowest existing route that exercises the intended integration:
 | Show the capability on a screen | [Application composition](../../apps/universal/composition/createDocumentApi.ts), [root layout](../../apps/universal/app/_layout.tsx), [document session](../../apps/universal/src/components/DocumentSession/DocumentSession.tsx) | `pnpm frontend:check`, `pnpm web:single` and `pnpm test:web`; composition selects the adapter, the layout creates its API and screens depend on the contract |
 | Add a database, offline client or another runtime | [Conditional infrastructure below](#select-infrastructure-at-its-real-boundary) | Select the owning adapter and qualify the actual target before claiming its guarantees |
 
-The current implementation uses direct composition. The owner has directed the
-[modular frontend plan](../../IMPLEMENTATION_PLAN.md#required-modular-frontend),
-including Get Modular, live updates and extension contributions. Their integration
-and qualification remain pending. The backend template provides a reference for
-the authoring workflow and ownership boundaries.
+The app uses a static Get Modular composition. The separate live preparation
+and facade do not yet connect the app to a live Host or plugin admission. Follow
+the [modular frontend plan](../../IMPLEMENTATION_PLAN.md#required-modular-frontend)
+for the remaining integration and qualification. The backend template provides a
+reference for the authoring workflow and ownership boundaries.
 
 Before implementation, identify canonical state, current grants, pending work,
 resource custody and supported old/new readers or writers. Make the intended
@@ -73,6 +73,10 @@ at these concrete Document boundaries:
 | ISP and DIP | Application code receives `DocumentStore`; a future exporter receives only its read port, without a generic service bag |
 | DDD | Document owns revision and title semantics; foreign storage/transport models are translated at their adapter boundary |
 | DRY | Keep one normalization rule and one owned store contract/suite; preserve an independent expected-result oracle |
+
+The portable Document package exports `normalizeTitle` for adapters and
+composition boundaries that must validate the same title rule. Presentation
+continues to depend on the application contract rather than this implementation.
 
 Read the [original FMS v1.1](https://github.com/agent-teams-ai/.github/blob/f5653f5630057524a4ee44e50c16e138442a9b42/docs/architecture/feature-module-standard/v1.1.md)
 with the [local mapping](../../architecture/feature-module-standard.json).

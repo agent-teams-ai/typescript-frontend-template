@@ -152,6 +152,12 @@ of the same generation. Reconsider the kernel only for a distinct EF-owned
 in-flight boundary that LMU does not already retain, after its owner defines the
 authorization and cleanup contract.
 
+The stable facade must capture the operation discriminant and command values
+before dispatch, and verify that the returned discriminant matches the call.
+Treat a refusal before provider entry separately from a failure after entry:
+the latter can follow a successful write and must never trigger an automatic
+retry. Reconcile an uncertain result through the owning Document contract.
+
 When LMU is integrated, close its admission before closing any parent scope;
 do not put generation scopes or the borrowed store below an ancestor whose
 abort would terminate admitted work. Preserve the original close outcome,

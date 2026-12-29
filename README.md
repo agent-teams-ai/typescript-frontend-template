@@ -45,6 +45,8 @@ Use `TextField`, `Dialog` and `Button` of `@agent-teams/ui-tamagui` before writi
 | --- | --- | --- |
 | `@starter/document-contracts` | Application-owned API, storage port and typed results | `.` |
 | `@starter/document` | Input validation and semantic use case, memory and Node file implementations of the port | `.`, `./memory`, `./node` |
+| `@starter/document-gm-contracts` | Typed Get Modular capability descriptors | `.` |
+| `@starter/document-gm` | Static composition, optional live preparation and test support | `.`, `./live`, `./testing` |
 
 The ordinary API accepts a `DocumentStore` and exposes `read` and `rename`.
 Neither its contract nor its portable behavior imports an ORM or Node. A
@@ -61,10 +63,10 @@ The [owner document](docs/owners/starter.md),
 This is the Universal SDK **Library** profile: ordinary compilation, explicit exports
 and real installed archive consumers.
 
-The current implementation uses direct composition. The owner has directed the
-[modular frontend plan](IMPLEMENTATION_PLAN.md#required-modular-frontend), including
-Get Modular, live updates and extension contributions. Their integration and
-platform qualification are pending.
+The app currently selects its Document through a static Get Modular composition.
+The separate live preparation and facade are under development; the app does not
+yet use them or admit plugins. Follow the [modular frontend plan](IMPLEMENTATION_PLAN.md#required-modular-frontend)
+for integration, upgrade and platform qualification still required.
 
 ## Native checks and tools
 
@@ -73,6 +75,7 @@ platform qualification are pending.
 | `pnpm check:changed` | The Foundation agent workflow selects the native route for changed files |
 | `pnpm check:fast` | Generated token consistency and contrast, build, strict typing, formatting, FMS, coverage, typed lint and Docs authority |
 | `pnpm test` | Shared store semantics, persistence and restart, the copy tools and the CI selection |
+| `pnpm test:lmu:browser chromium` | After `pnpm build` and Playwright browser installation, exercises the browser authority and generation custody in a test fixture. It does not qualify the app, plugins or mobile. |
 | `pnpm test:packed` | Stack `consumer:check` over the profiles in `toolchain.config.json`, then frozen online/offline replay, the portable runtime tripwire and the contract variance rejection |
 | `pnpm test:boundaries` | Native source policy rejects forbidden portable/root imports, presentation-to-adapter or assembly imports, missing source/package ownership and no-op frontend checks |
 | `pnpm test:rename` | Native disposable copy, managed-asset refusal on enrolled sources and starter-only native scaffold and feature/library growth |

@@ -20,6 +20,7 @@ policies:
     - "@types/react-dom"
     - "@electron/packager"
     - cross-env
+    - esbuild
     - electron
     - jsdom
     - playwright
@@ -38,6 +39,7 @@ policies:
     - "@types/react-dom"
     - "@electron/packager"
     - cross-env
+    - esbuild
     - electron
     - jsdom
     - playwright

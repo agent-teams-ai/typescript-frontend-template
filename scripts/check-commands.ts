@@ -34,6 +34,11 @@ const frontend = [
     name: "test:frontend-model",
     command: "node --test apps/universal/tests/*.test.ts",
   },
+  {
+    manifest: "package.json",
+    name: "test:lmu:browser",
+    command: "node tests/browser/lmu-smoke.ts",
+  },
   { manifest: "apps/universal/package.json", name: "typecheck", command: "tsc --noEmit" },
   {
     manifest: "apps/desktop/package.json",

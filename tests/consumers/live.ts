@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createMemoryDocumentStore } from "@starter/document/memory";
-import { createDocumentPreparation } from "@starter/document-gm/live";
+import { createDocumentPreparation, createLiveDocumentFacade } from "@starter/document-gm/live";
 import { documentEntry } from "@starter/document-gm/testing";
 
 const store = createMemoryDocumentStore();
@@ -40,3 +40,12 @@ try {
 } finally {
   assert.equal((await custody.close()).complete, true);
 }
+
+const facade = createLiveDocumentFacade({
+  invoke: async () => ({
+    status: "returned",
+    generationId: "a",
+    value: { kind: "read", result: { status: "empty" } },
+  }),
+});
+assert.deepEqual(await facade.read(), { status: "empty" });

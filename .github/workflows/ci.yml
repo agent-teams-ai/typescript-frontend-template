@@ -49,6 +49,7 @@ jobs:
           EXPO_OFFLINE: '1'
         run: |
           pnpm exec playwright install --with-deps chromium firefox webkit
+          pnpm test:lmu:browser chromium
           pnpm web:single
           pnpm test:web chromium firefox webkit
           pnpm web:static

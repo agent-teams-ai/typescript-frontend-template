@@ -41,7 +41,7 @@ boundaries:
     roots: [packages/document/src/features/document/composition]
     packageExports: ["."]
     entrypoints: [packages/document/src/features/document/composition/module.ts]
-    allow: {boundaries: [document.application], packages: [], builtins: [], runtimeReferences: []}
+    allow: {boundaries: [document.application, document.domain], packages: [], builtins: [], runtimeReferences: []}
   - id: document.memory
     roots: [packages/document/src/features/document/adapters/memory-store.ts]
     packageExports: ["./memory"]
@@ -71,8 +71,8 @@ boundaries:
     entrypoints: [tests/support/theme-inputs.ts]
     allow:
       boundaries: [repository.tools, document.ports, document.composition, document.memory, document.file, document.gm-composition]
-      packages: [expo-server, playwright, "@agent-teams/docs-protocol", "@starter/document", "@starter/document-contracts", "@starter/document-gm", "@starter/document-gm-contracts", "@get-modular/assembly", "@get-modular/core", "@get-modular/resources", live-module-updates]
-      builtins: [node:http, node:assert/strict, node:fs, node:fs/promises, node:module, node:os, node:path, node:test, node:url]
+      packages: [esbuild, expo-server, playwright, "@agent-teams/docs-protocol", "@starter/document", "@starter/document-contracts", "@starter/document-gm", "@starter/document-gm-contracts", "@get-modular/assembly", "@get-modular/core", "@get-modular/resources", live-module-updates]
+      builtins: [node:http, node:assert/strict, node:fs, node:fs/promises, node:module, node:os, node:path, node:test, node:url, node:vm]
       runtimeReferences: []
   - id: universal.composition
     roots: [apps/universal/app/_layout.tsx, apps/universal/composition]
