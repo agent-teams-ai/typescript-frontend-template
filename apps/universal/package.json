@@ -17,6 +17,7 @@
     "@expo/metro-runtime": "catalog:",
     "@starter/document": "workspace:*",
     "@starter/document-contracts": "workspace:*",
+    "@starter/document-gm": "workspace:*",
     "@tamagui/config": "catalog:",
     "expo": "catalog:",
     "expo-constants": "catalog:",
@@ -31,8 +32,7 @@
     "react-native-safe-area-context": "catalog:",
     "react-native-screens": "catalog:",
     "react-native-web": "catalog:",
-    "tamagui": "catalog:",
-    "@starter/document-gm": "workspace:*"
+    "tamagui": "catalog:"
   },
   "devDependencies": {
     "@react-native/metro-config": "catalog:",

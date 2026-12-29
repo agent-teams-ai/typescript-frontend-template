@@ -6,6 +6,7 @@ and the current work in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 Follow the canonical
 [Engineering Quality Standard](https://github.com/agent-teams-ai/.github/blob/main/docs/engineering-quality-standard.md)
 and [repository bootstrap](https://github.com/agent-teams-ai/.github/blob/main/docs/repository-admission.md#new-repository-bootstrap).
+Follow the [live-update-first rule and maintained executable examples](https://github.com/agent-teams-ai/.github/blob/main/docs/engineering-quality-standard.md#live-update-first-start-here).
 
 Before placing new code, read the [feature-to-library decision path](docs/owners/starter.md#choose-a-feature-module-or-library)
 and the [Document feature card](packages/document/src/features/document/README.md).

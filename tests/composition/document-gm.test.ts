@@ -45,7 +45,10 @@ test("a missing store is refused before constructing the feature", async () => {
 test("closing one composition leaves the borrowed store available for the next", async () => {
   const store = createMemoryDocumentStore();
   const first = await createDocumentComposition(store);
-  assert.equal((await first.document.rename({ title: "Retained", expectedRevision: 0 })).status, "saved");
+  assert.equal(
+    (await first.document.rename({ title: "Retained", expectedRevision: 0 })).status,
+    "saved",
+  );
   await first.close();
   const second = await createDocumentComposition(store);
   try {

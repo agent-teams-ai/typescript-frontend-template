@@ -20,5 +20,7 @@ if (
 ) {
   throw new Error("Consumer Module Standard pin changed without updating its reviewed gate.");
 }
-const actual = createHash("sha256").update(await readFile(new URL(evidence, root))).digest("hex");
+const actual = createHash("sha256")
+  .update(await readFile(new URL(evidence, root)))
+  .digest("hex");
 if (actual !== digest) throw new Error("Retained Consumer Module Standard evidence has changed.");
