@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
-import { readFile, readdir } from "node:fs/promises";
+import { mkdtemp, readFile, readdir } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { chromium } from "playwright";
 import { sourceMapReferencesLiveHost } from "../../scripts/desktop/export-source-map.ts";
 import { runBrowserSmoke } from "./browser-run.ts";
 import { serveFiles } from "./web-host.ts";
@@ -54,75 +56,92 @@ assert.ok(
   "The product export must not contain TEST Host or entry",
 );
 const host = await serveFiles(pathToFileURL(`${output}/`), { documents: () => ["index.html"] });
-await runBrowserSmoke("product web live explicit create/open", host, async ({ page, origin }) => {
-  // Grant the real browser permission and request persistence before opening the journal.
-  // This is a qualification precondition, not a substitute for the product consent flow.
-  const cdp = await page.context().newCDPSession(page);
-  const { targetInfo } = await cdp.send("Target.getTargetInfo");
-  assert.ok(
-    targetInfo.browserContextId !== undefined && targetInfo.browserContextId !== "",
-    "A separate browser context is required",
+await runBrowserSmoke("product web live explicit create/open", host, async ({ origin }) => {
+  // Incognito contexts cannot make storage persistent. Use a disposable real profile.
+  const context = await chromium.launchPersistentContext(
+    await mkdtemp(join(tmpdir(), "frontend-live-profile-")),
+    { headless: true },
   );
-  await cdp.send("Browser.grantPermissions", {
-    origin,
-    permissions: ["durableStorage"],
-    browserContextId: targetInfo.browserContextId,
+  const page = context.pages()[0] ?? (await context.newPage());
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));
+  page.on("console", (message) => {
+    if (message.type() === "error") {
+      errors.push(`console: ${message.text()}`);
+    }
   });
-  await cdp.detach();
-  await page.goto(origin);
-  assert.equal(await page.evaluate(() => navigator.storage.persist()), true);
-  assert.equal(await page.evaluate(() => navigator.storage.persisted()), true);
-  await page.getByText("Local journal identity:", { exact: false }).waitFor();
-  await page.getByRole("button", { name: "Open existing journal", exact: true }).click();
+  page.on("response", (response) => {
+    if (response.status() >= 400) {
+      errors.push(`HTTP ${response.status()}: ${response.url()}`);
+    }
+  });
   try {
-    await page.getByText("No existing journal was found.", { exact: false }).waitFor();
-  } catch (error) {
-    console.error("Startup page after open:", await page.locator("body").innerText());
-    throw error;
+    // Grant the real browser permission and request persistence before opening the journal.
+    // This is a qualification precondition, not a substitute for the product consent flow.
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Browser.grantPermissions", {
+      origin,
+      permissions: ["durableStorage"],
+    });
+    await cdp.detach();
+    await page.goto(origin);
+    assert.equal(await page.evaluate(() => navigator.storage.persist()), true);
+    assert.equal(await page.evaluate(() => navigator.storage.persisted()), true);
+    await page.getByText("Local journal identity:", { exact: false }).waitFor();
+    await page.getByRole("button", { name: "Open existing journal", exact: true }).click();
+    try {
+      await page.getByText("No existing journal was found.", { exact: false }).waitFor();
+    } catch (error) {
+      console.error("Startup page after open:", await page.locator("body").innerText());
+      throw error;
+    }
+    await page.getByRole("button", { name: "Create local journal", exact: true }).click();
+    const title = page.getByTestId("document-title");
+    await title.waitFor({ state: "visible" });
+    const decomposed = "Cafe\u0301";
+    await title.fill(decomposed);
+    await page.getByTestId("save-document").click();
+    await page.getByTestId("document-revision").filter({ hasText: "Revision 1" }).waitFor();
+    assert.equal(await title.inputValue(), decomposed);
+    const pending = "Draft Cafe\u0301";
+    await title.fill(pending);
+    await page.getByRole("button", { name: "Apply approved Document update", exact: true }).click();
+    const status = page.getByTestId("document-update-status");
+    await status.filter({ hasText: "Update committed and settled; receipt confirmed." }).waitFor();
+    assert.equal(await title.inputValue(), pending);
+    await page.getByTestId("save-document").click();
+    await page.getByTestId("document-revision").filter({ hasText: "Revision 2" }).waitFor();
+    assert.equal(await title.inputValue(), pending);
+    assert.equal(
+      await page.getByTestId("document-update-current").innerText(),
+      "product/document/update-v2",
+    );
+    const firstAttempt = await page.getByTestId("document-update-attempt").innerText();
+    const rollbackDraft = "Rollback e\u0301";
+    await title.fill(rollbackDraft);
+    await page.getByRole("button", { name: "Roll back Document update", exact: true }).click();
+    await page.waitForFunction(
+      (previous) =>
+        document.querySelector('[data-testid="document-update-attempt"]')?.textContent !== previous,
+      firstAttempt,
+    );
+    await status.filter({ hasText: "Update committed and settled; receipt confirmed." }).waitFor();
+    assert.equal(await title.inputValue(), rollbackDraft);
+    assert.equal(
+      await page.getByTestId("document-update-current").innerText(),
+      "product/document/initial-v1",
+    );
+    await page.getByTestId("save-document").click();
+    await page.getByTestId("document-revision").filter({ hasText: "Revision 3" }).waitFor();
+    assert.equal(await title.inputValue(), rollbackDraft);
+    await page.reload();
+    await page.getByRole("button", { name: "Open existing journal", exact: true }).click();
+    await title.waitFor({ state: "visible" });
+    await title.fill("Reopened live web");
+    await page.getByTestId("save-document").click();
+    await page.getByTestId("document-revision").filter({ hasText: "Revision 1" }).waitFor();
+    assert.deepEqual(errors, [], "browser errors");
+  } finally {
+    await context.close();
   }
-  await page.getByRole("button", { name: "Create local journal", exact: true }).click();
-  const title = page.getByTestId("document-title");
-  await title.waitFor({ state: "visible" });
-  const decomposed = "Cafe\u0301";
-  await title.fill(decomposed);
-  await page.getByTestId("save-document").click();
-  await page.getByTestId("document-revision").filter({ hasText: "Revision 1" }).waitFor();
-  assert.equal(await title.inputValue(), decomposed);
-  const pending = "Draft Cafe\u0301";
-  await title.fill(pending);
-  await page.getByRole("button", { name: "Apply approved Document update", exact: true }).click();
-  const status = page.getByTestId("document-update-status");
-  await status.filter({ hasText: "Update committed and settled; receipt confirmed." }).waitFor();
-  assert.equal(await title.inputValue(), pending);
-  await page.getByTestId("save-document").click();
-  await page.getByTestId("document-revision").filter({ hasText: "Revision 2" }).waitFor();
-  assert.equal(await title.inputValue(), pending);
-  assert.equal(
-    await page.getByTestId("document-update-current").innerText(),
-    "product/document/update-v2",
-  );
-  const firstAttempt = await page.getByTestId("document-update-attempt").innerText();
-  const rollbackDraft = "Rollback e\u0301";
-  await title.fill(rollbackDraft);
-  await page.getByRole("button", { name: "Roll back Document update", exact: true }).click();
-  await page.waitForFunction(
-    (previous) =>
-      document.querySelector('[data-testid="document-update-attempt"]')?.textContent !== previous,
-    firstAttempt,
-  );
-  await status.filter({ hasText: "Update committed and settled; receipt confirmed." }).waitFor();
-  assert.equal(await title.inputValue(), rollbackDraft);
-  assert.equal(
-    await page.getByTestId("document-update-current").innerText(),
-    "product/document/initial-v1",
-  );
-  await page.getByTestId("save-document").click();
-  await page.getByTestId("document-revision").filter({ hasText: "Revision 3" }).waitFor();
-  assert.equal(await title.inputValue(), rollbackDraft);
-  await page.reload();
-  await page.getByRole("button", { name: "Open existing journal", exact: true }).click();
-  await title.waitFor({ state: "visible" });
-  await title.fill("Reopened live web");
-  await page.getByTestId("save-document").click();
-  await page.getByTestId("document-revision").filter({ hasText: "Revision 1" }).waitFor();
 });
