@@ -76,18 +76,31 @@ await runBrowserSmoke("product web live explicit create/open", host, async ({ or
     }
   });
   try {
-    // Grant the real browser permission and request persistence before opening the journal.
-    // This is a qualification precondition, not a substitute for the product consent flow.
-    const cdp = await page.context().newCDPSession(page);
-    await cdp.send("Browser.grantPermissions", {
-      origin,
-      permissions: ["durableStorage"],
-    });
-    await cdp.detach();
     await page.goto(origin);
     await page.getByText("Local journal identity:", { exact: false }).waitFor();
     await page.getByRole("button", { name: "Open existing journal", exact: true }).click();
     await page.getByText("Persistent browser storage is required", { exact: false }).waitFor();
+    await page.getByRole("button", { name: "Request persistent storage", exact: true }).click();
+    await page
+      .getByText("The browser did not grant persistent storage", { exact: false })
+      .waitFor();
+    assert.equal(await page.evaluate(() => navigator.storage.persisted()), false);
+
+    // Qualify an engaged profile separately: set the disposable origin's score through
+    // Chromium's own diagnostic page. This does not override StorageManager results.
+    const engagement = await context.newPage();
+    await engagement.goto("chrome://site-engagement/");
+    await engagement.locator(".origin-input").fill(origin);
+    await engagement.locator(".base-score-input").last().fill("90");
+    await engagement.locator(".add-origin-button").click();
+    await engagement.waitForFunction((site) => {
+      const root = document.querySelector("site-engagement-app")?.shadowRoot;
+      return [...(root?.querySelectorAll("tr") ?? [])].some((row) => {
+        const input = row.querySelector<HTMLInputElement>(".base-score-input");
+        return row.textContent.includes(site) && Number(input?.value) >= 89;
+      });
+    }, origin);
+    await engagement.close();
     await page.getByRole("button", { name: "Request persistent storage", exact: true }).click();
     await page.getByText("Persistent storage is available", { exact: false }).waitFor();
     assert.equal(await page.evaluate(() => navigator.storage.persisted()), true);
