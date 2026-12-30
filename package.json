@@ -54,6 +54,7 @@
     "test:web": "node tests/browser/web-smoke.ts",
     "test:lmu:browser": "node tests/browser/lmu-smoke.ts",
     "test:live:app": "node tests/browser/live-app-smoke.ts",
+    "test:native:graph": "node tests/native/bundle-smoke.ts",
     "test:frontend-model": "node --test apps/universal/tests/*.test.ts",
     "test:desktop:identity": "node tests/browser/desktop-isolation.ts",
     "test:desktop": "node tests/browser/desktop-smoke.ts",

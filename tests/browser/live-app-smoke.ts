@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { isAbsolute, join, relative, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { repositoryRoot, runPnpm } from "../../scripts/command.ts";
+import { assertCopyPath } from "../../scripts/copy-consumer.ts";
 import { runBrowserSmoke } from "./browser-run.ts";
 import { serveFiles } from "./web-host.ts";
 import { testControls, testFactory, testLayout } from "./live-app-overlay.ts";
@@ -66,6 +67,8 @@ const exportWeb = (output: string, env: Readonly<Record<string, string>>) =>
 await exportWeb(off, environment);
 
 const layout = join(copy, "apps/universal/app/_layout.tsx");
+await assertCopyPath(copy, "apps/universal/app/_layout.tsx");
+await assertCopyPath(copy, "apps/universal/composition", "directory");
 assert.ok((await lstat(layout)).isFile(), "Synthetic layout must be a regular file");
 const original = await readFile(layout, "utf8");
 const overlay = testLayout(original);
