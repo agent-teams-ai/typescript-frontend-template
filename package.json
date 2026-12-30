@@ -64,6 +64,7 @@
     "@agent-teams/docs-protocol-agent-teams": "0.11.2",
     "@agent-teams/engineering-foundation": "4.3.3",
     "@agent-teams/feature-module-standard": "0.4.16",
+    "@agent-teams/repository-mutation": "0.5.2",
     "@agent-teams/ui-theme": "catalog:",
     "@electron/packager": "20.3.1",
     "@get-modular/assembly": "catalog:",

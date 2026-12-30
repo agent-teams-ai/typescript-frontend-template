@@ -101,6 +101,9 @@ importers:
       '@agent-teams/feature-module-standard':
         specifier: 0.4.16
         version: 0.4.16(@agent-teams/engineering-foundation@4.3.3)
+      '@agent-teams/repository-mutation':
+        specifier: 0.5.2
+        version: 0.5.2
       '@agent-teams/ui-theme':
         specifier: 'catalog:'
         version: 0.2.0
