@@ -1,16 +1,13 @@
 import assert from "node:assert/strict";
-import path from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 import { selectDocumentMetroModule } from "../metro-selector.ts";
 
-const root = path.resolve(fileURLToPath(new URL("../", import.meta.url)));
-const layout = path.join(root, "app/_layout.tsx");
+const layout = "/test/app/_layout.tsx";
 const name = "../composition/createDocumentApi";
 const policy = "../composition/DocumentStartupPolicy";
 const selected = {
-  [name]: path.join(root, "composition/createDocumentApiLive.web.ts"),
-  [policy]: path.join(root, "composition/DocumentStartupPolicyLive.web.ts"),
+  [name]: "/test/composition/createDocumentApiLive.web.ts",
+  [policy]: "/test/composition/DocumentStartupPolicyLive.web.ts",
 };
 void test("only explicit web-on redirects the layout and native remains default", () => {
   const input = {
