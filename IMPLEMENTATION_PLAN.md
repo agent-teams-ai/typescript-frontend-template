@@ -2,6 +2,8 @@
 
 Design and executable template, updated 26 December 2026. The [qualification record](BOOTSTRAP.md#qualification-record) distinguishes hosted results, local observations and open work. Existing product decisions belong to the product owners.
 
+The separate [modular frontend plan](docs/plans/modular-frontend.md) sequences the proposed synthetic Document work. Its FE0 successor decision must be accepted before changing the current scope.
+
 ## Decision to test
 
 The accepted stack and scope are in [ADR-0003](docs/decisions/0003-frontend-stack-and-template-scope.md). This section explains how the template applies them.
