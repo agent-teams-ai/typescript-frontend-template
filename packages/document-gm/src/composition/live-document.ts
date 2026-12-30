@@ -86,9 +86,7 @@ function requireCandidate(candidate: unknown): void {
 function requireDeclaration(entry: unknown): void {
   if (
     !isRecord(entry) ||
-    !isRecord(entry.declaration) ||
-    !Array.isArray(entry.declaration.provides) ||
-    !Array.isArray(entry.declaration.slots)
+    !isRecord(entry.declaration)
   ) {
     throw new DocumentAdmissionError("The generation declaration is missing or malformed.");
   }
@@ -97,6 +95,9 @@ function requireDeclaration(entry: unknown): void {
   const store = StoreCapability.slot("store", required());
   const supplied = declaration.provides;
   const slots = declaration.slots;
+  if (!Array.isArray(supplied) || !Array.isArray(slots)) {
+    throw new DocumentAdmissionError("The generation declaration is missing or malformed.");
+  }
   const provided: unknown = supplied[0];
   const slot: unknown = slots[0];
   if (
