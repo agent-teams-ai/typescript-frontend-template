@@ -7,9 +7,6 @@ export function Button(props: {
   readonly onPress: () => void;
 }): ReactNode;
 
-export function Text(props: {
-  readonly children?: ReactNode;
-  readonly testID?: string;
-}): ReactNode;
+export function Text(props: { readonly children?: ReactNode; readonly testID?: string }): ReactNode;
 
 export function YStack(props: { readonly children?: ReactNode; readonly gap?: number }): ReactNode;
