@@ -58,7 +58,12 @@ await runBrowserSmoke("product web live explicit create/open", host, async ({ pa
   await page.goto(origin);
   await page.getByText("Local journal identity:", { exact: false }).waitFor();
   await page.getByRole("button", { name: "Open existing journal", exact: true }).click();
-  await page.getByText("No existing journal was found.", { exact: false }).waitFor();
+  try {
+    await page.getByText("No existing journal was found.", { exact: false }).waitFor();
+  } catch (error) {
+    console.error("Startup page after open:", await page.locator("body").innerText());
+    throw error;
+  }
   await page.getByRole("button", { name: "Create local journal", exact: true }).click();
   const title = page.getByTestId("document-title");
   await title.waitFor({ state: "visible" });
