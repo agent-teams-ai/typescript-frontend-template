@@ -1,4 +1,8 @@
-import { createLiveTestCustody, type LiveTestCleanup } from "./DocumentLiveTestCustody.ts";
+import type { DocumentBrowserHostCleanup } from "./DocumentBrowserHostCustody.ts";
+import {
+  DocumentBrowserHostStartError,
+  openExperimentalDocumentBrowserHost,
+} from "./DocumentBrowserHost.web.ts";
 import { createDocumentLiveTestStore } from "./DocumentLiveTestStore.ts";
 import { createDocumentLiveTestUpdates } from "./DocumentLiveTestUpdates.ts";
 import { createDocumentLiveTestTrace } from "./DocumentLiveTestTrace.ts";
@@ -9,13 +13,13 @@ type StartFailureReason = BrowserAuthorityRefusalCode | "authority-disabled" | "
 /** Failure retains the exact cleanup evidence and a retry for the owned TEST Host. */
 export class DocumentLiveTestStartError extends Error {
   readonly reason: StartFailureReason;
-  readonly cleanup: LiveTestCleanup;
-  readonly retryCleanup: () => Promise<LiveTestCleanup>;
+  readonly cleanup: DocumentBrowserHostCleanup;
+  readonly retryCleanup: () => Promise<DocumentBrowserHostCleanup>;
   constructor(
     reason: StartFailureReason,
     cause: unknown,
-    cleanup: LiveTestCleanup,
-    retryCleanup: () => Promise<LiveTestCleanup>,
+    cleanup: DocumentBrowserHostCleanup,
+    retryCleanup: () => Promise<DocumentBrowserHostCleanup>,
   ) {
     super("The TEST live document Host could not start.", { cause });
     this.name = "DocumentLiveTestStartError";
@@ -24,8 +28,6 @@ export class DocumentLiveTestStartError extends Error {
     this.retryCleanup = retryCleanup;
   }
 }
-
-class DisabledTestAuthorityError extends Error {}
 
 export interface DocumentLiveTestOptions {
   /** A synthetic test identity, stable across create and reopen. */
@@ -48,8 +50,28 @@ function testIdentity(value: unknown): string {
   return value;
 }
 
+function testProfile(value: unknown): boolean {
+  return value === "cooperative-operation-v1";
+}
+
 /** Separate build-selected TEST only; the off result causes no browser acquisition. */
-export async function createDocumentLiveTestHost(options: DocumentLiveTestOptions) {
+export function createDocumentLiveTestHost(options: DocumentLiveTestOptions) {
+  return createTestHost(options, false, () => {});
+}
+
+/** TEST-only refusal probe; never passed to the experimental production policy API. */
+export function createDocumentLiveTestHostRejectingRetainedB(
+  options: DocumentLiveTestOptions,
+  onEntry: (stage: "prepare" | "load" | "admit-b") => void,
+) {
+  return createTestHost(options, true, onEntry);
+}
+
+async function createTestHost(
+  options: DocumentLiveTestOptions,
+  rejectRetainedB: boolean,
+  onEntry: (stage: "prepare" | "load" | "admit-b") => void,
+) {
   if (process.env.EXPO_PUBLIC_DOCUMENT_TEST_LIVE !== "1") {
     return { status: "disabled", reason: "build-policy" } as const;
   }
@@ -65,27 +87,13 @@ export async function createDocumentLiveTestHost(options: DocumentLiveTestOption
   }
   const testId = testIdentity(options.testId);
   const bootstrap = bootstrapChoice(options.bootstrap);
-  const [browserApi, { createMemoryDocumentStore }, live, contracts] = await Promise.all([
-    import("live-module-updates/browser"),
+  const [{ createMemoryDocumentStore }, live, contracts] = await Promise.all([
     import("@starter/document/memory"),
     import("@starter/document-gm/live"),
     import("@starter/document-gm-contracts"),
   ]);
   const controlled = createDocumentLiveTestStore(createMemoryDocumentStore());
   const loads = { a: 0, b: 0 };
-  let authority: Awaited<ReturnType<typeof browserApi.openBrowserAuthorityStore>>;
-  try {
-    authority = await browserApi.openBrowserAuthorityStore({
-      databaseName: `frontend-test-${testId}`,
-      persistence: "best-effort",
-    });
-  } catch (error) {
-    if (error instanceof browserApi.BrowserAuthorityRefused) {
-      return { status: "refused", reason: error.code } as const;
-    }
-    throw error;
-  }
-  const custody = createLiveTestCustody(authority);
   try {
     const initial = {
       generationId: "test-document-a",
@@ -102,12 +110,8 @@ export async function createDocumentLiveTestHost(options: DocumentLiveTestOption
       initial,
       history: { retention: "recent" as const, maxAttempts: 8, maxBytes: 1024 * 1024 },
     };
-    const browser =
-      bootstrap === "create"
-        ? await authority.create(domain)
-        : await authority.openExisting(domain);
-    custody.setBrowser(browser);
     const preparation = live.createDocumentPreparation(controlled.store, async (candidate) => {
+      onEntry("load");
       if (candidate.closureId === "test/document/a") {
         loads.a++;
         return live.documentEntry;
@@ -122,31 +126,81 @@ export async function createDocumentLiveTestHost(options: DocumentLiveTestOption
       throw new Error("The TEST closure was not admitted by this build.");
     });
     const trace = createDocumentLiveTestTrace(preparation);
-    const attachment = await browser.attach({
-      preparation: trace.preparation,
-      compatibility: {
-        check: ({ candidate }) =>
-          (candidate.closureId === "test/document/a" ||
-            candidate.closureId === "test/document/b") &&
+    const opened = await openExperimentalDocumentBrowserHost({
+      authority: { databaseName: `frontend-test-${testId}`, persistence: "best-effort" },
+      domain,
+      bootstrap,
+      admitInitial: (candidate) =>
+        candidate.generationId === initial.generationId &&
+        candidate.closureId === initial.closureId &&
+        testProfile(candidate.profile) &&
+        candidate.contract.id === initial.contract.id &&
+        candidate.contract.revision === initial.contract.revision,
+      admitRetained: (candidate) => {
+        if (candidate.closureId === "test/document/b") {
+          onEntry("admit-b");
+        }
+        return (
+          (candidate.closureId === "test/document/a"
+            ? candidate.generationId === initial.generationId
+            : !rejectRetainedB &&
+              candidate.closureId === "test/document/b" &&
+              /^generation\/[a-zA-Z0-9/_-]+$/u.test(candidate.generationId)) &&
+          testProfile(candidate.profile) &&
           candidate.contract.id === initial.contract.id &&
           candidate.contract.revision === initial.contract.revision
-            ? { status: "compatible" }
-            : { status: "refused", reason: "test-build-incompatible" },
+        );
       },
-      limits: { maxAttempts: 4, maxCandidates: 1, maxRetainedPredecessors: 1, maxActiveWork: 4 },
+      attachment: {
+        preparation: {
+          open(context) {
+            onEntry("prepare");
+            return trace.preparation.open(context);
+          },
+        },
+        compatibility: {
+          check: ({ candidate }) =>
+            (candidate.closureId === "test/document/a" ||
+              candidate.closureId === "test/document/b") &&
+            candidate.contract.id === initial.contract.id &&
+            candidate.contract.revision === initial.contract.revision
+              ? { status: "compatible" }
+              : { status: "refused", reason: "test-build-incompatible" },
+        },
+        limits: { maxAttempts: 4, maxCandidates: 1, maxRetainedPredecessors: 1, maxActiveWork: 4 },
+      },
     });
-    if (attachment.status !== "attached") {
-      throw new DisabledTestAuthorityError("The retained TEST authority has disabled updates.");
+    if (opened.status === "refused") {
+      return opened;
     }
-    const session = await live.createLiveDocumentSession(attachment.runtime);
-    custody.setLive(session);
+    return await wrapTestHost(opened, controlled, trace, initial.contract, loads);
+  } catch (error) {
+    if (error instanceof DocumentBrowserHostStartError) {
+      throw new DocumentLiveTestStartError(
+        error.reason,
+        error.cause,
+        error.cleanup,
+        error.retryCleanup,
+      );
+    }
+    throw error;
+  }
+}
+
+async function wrapTestHost(
+  opened: Extract<
+    Awaited<ReturnType<typeof openExperimentalDocumentBrowserHost>>,
+    { status: "ready" }
+  >,
+  controlled: ReturnType<typeof createDocumentLiveTestStore>,
+  trace: ReturnType<typeof createDocumentLiveTestTrace>,
+  contract: { readonly id: string; readonly revision: string },
+  loads: { readonly a: number; readonly b: number },
+) {
+  const { browser, runtime, session, custody } = opened;
+  try {
     let closing = false;
-    const updates = createDocumentLiveTestUpdates(
-      browser,
-      attachment.runtime,
-      initial.contract,
-      () => closing,
-    );
+    const updates = createDocumentLiveTestUpdates(browser, runtime, contract, () => closing);
     return {
       status: "ready",
       mode: "test-web",
@@ -177,16 +231,7 @@ export async function createDocumentLiveTestHost(options: DocumentLiveTestOption
       originalCleanup: custody.original,
     } as const;
   } catch (error) {
-    if (error instanceof live.LiveDocumentSessionStartError) {
-      custody.setLive({ close: async () => error.cleanup, retryCleanup: error.retryCleanup });
-    }
     const cleanup = await custody.close();
-    const reason =
-      error instanceof browserApi.BrowserAuthorityRefused
-        ? error.code
-        : error instanceof DisabledTestAuthorityError
-          ? "authority-disabled"
-          : "start-failed";
-    throw new DocumentLiveTestStartError(reason, error, cleanup, custody.retryCleanup);
+    throw new DocumentLiveTestStartError("start-failed", error, cleanup, custody.retryCleanup);
   }
 }

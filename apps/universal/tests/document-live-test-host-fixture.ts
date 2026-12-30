@@ -1,5 +1,7 @@
+import { DocumentRetainedAdmissionError } from "../composition/DocumentBrowserHost.web.ts";
 import {
   createDocumentLiveTestHost,
+  createDocumentLiveTestHostRejectingRetainedB,
   DocumentLiveTestStartError,
   type DocumentLiveTestOptions,
 } from "../composition/DocumentLiveTestHost.web.ts";
@@ -180,6 +182,33 @@ async function checkExclusive(id: string): Promise<void> {
   }
 }
 
+async function checkRetainedRefusal(id: string): Promise<void> {
+  const entries = { prepare: 0, load: 0, "admit-b": 0 };
+  try {
+    await createDocumentLiveTestHostRejectingRetainedB(
+      { testId: id, bootstrap: "open" },
+      (stage) => {
+        entries[stage]++;
+      },
+    );
+    throw new Error("Retained B unexpectedly passed the restricted TEST policy");
+  } catch (error) {
+    expect(
+      error instanceof DocumentLiveTestStartError &&
+        error.reason === "start-failed" &&
+        error.cause instanceof DocumentRetainedAdmissionError &&
+        error.cause.code === "document.retained-generation-not-admitted" &&
+        error.cleanup.complete,
+      "Retained B did not refuse and release authority",
+    );
+  }
+  expect(entries["admit-b"] === 1, "Retained B admission was not evaluated");
+  expect(
+    entries.prepare === 0 && entries.load === 0,
+    "Refused retained B reached preparation or provider loading",
+  );
+}
+
 async function checkReopen(id: string, attemptId: string): Promise<void> {
   const reopened = await createDocumentLiveTestHost({ testId: id, bootstrap: "open" });
   expect(reopened.status === "ready", "Retained TEST authority did not reopen");
@@ -269,6 +298,7 @@ async function runDocumentLiveTest(): Promise<string> {
       finalTrace.b.finalizers === 1,
     "Generation custody/finalizer did not close exactly once",
   );
+  await checkRetainedRefusal(id);
   await checkReopen(id, attemptId);
   await checkMissingJournal();
   return "on: A retained, B saved, C refused, receipt reopened";

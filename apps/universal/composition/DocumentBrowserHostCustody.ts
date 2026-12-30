@@ -11,7 +11,7 @@ type LiveCustody = {
   readonly retryCleanup: () => Promise<LiveSessionRetry>;
 };
 type LiveEvidence = LiveSessionClose | LiveSessionRetry;
-export interface LiveTestCleanup {
+export interface DocumentBrowserHostCleanup {
   readonly live: Observation<LiveEvidence> | undefined;
   readonly host: Observation<BrowserHostCloseResult> | undefined;
   readonly journal: Observation<void> | undefined;
@@ -28,21 +28,21 @@ function observe<T>(call: () => Promise<T>): Promise<Observation<T>> {
   }
 }
 /** Owns only the browser Host and store; LMU retains generation ownership. */
-export function createLiveTestCustody(journal: BrowserAuthorityStore) {
+export function createDocumentBrowserHostCustody(journal: BrowserAuthorityStore) {
   let browser: BrowserHostSession | undefined;
   let live: LiveCustody | undefined;
   let closedJournal = false;
-  let initial: Promise<LiveTestCleanup> | undefined;
-  let retryFlight: Promise<LiveTestCleanup> | undefined;
-  let first: LiveTestCleanup | undefined;
-  let latest: LiveTestCleanup | undefined;
+  let initial: Promise<DocumentBrowserHostCleanup> | undefined;
+  let retryFlight: Promise<DocumentBrowserHostCleanup> | undefined;
+  let first: DocumentBrowserHostCleanup | undefined;
+  let latest: DocumentBrowserHostCleanup | undefined;
   function setBrowser(value: BrowserHostSession) {
     browser = value;
   }
   function setLive(value: LiveCustody) {
     live = value;
   }
-  async function attempt(retry: boolean): Promise<LiveTestCleanup> {
+  async function attempt(retry: boolean): Promise<DocumentBrowserHostCleanup> {
     // Both must start before either is awaited: durable Host close reconciles
     // unknown publications which can retain LMU's close flight.
     const liveFlight =
@@ -79,7 +79,7 @@ export function createLiveTestCustody(journal: BrowserAuthorityStore) {
   }
   function close() {
     if (initial === undefined) {
-      const flight = Promise.withResolvers<LiveTestCleanup>();
+      const flight = Promise.withResolvers<DocumentBrowserHostCleanup>();
       initial = flight.promise;
       void attempt(false).then((result) => {
         first = result;
@@ -98,7 +98,7 @@ export function createLiveTestCustody(journal: BrowserAuthorityStore) {
       return Promise.resolve(latest);
     }
     if (retryFlight === undefined) {
-      const flight = Promise.withResolvers<LiveTestCleanup>();
+      const flight = Promise.withResolvers<DocumentBrowserHostCleanup>();
       retryFlight = flight.promise;
       void attempt(true).then(
         (result) => {

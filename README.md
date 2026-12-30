@@ -79,6 +79,9 @@ does not admit that initial generation. Tests use a synthetic authority. They do
 not qualify a mobile authority, an Electron origin or production plugin admission.
 The separate build-gated web TEST Host exercises browser authority create, attach,
 close and reopen; it does not yet connect live updates to the application UI.
+Its experimental Document browser orchestration accepts only trusted build-owned
+identity, admission callbacks and adapters. Production policy, journal recovery
+and the platform-specific build boundary remain to be qualified.
 
 ## Native checks and tools
 

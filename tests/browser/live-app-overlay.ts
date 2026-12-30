@@ -50,11 +50,11 @@ export function testFactory(testId: string): string {
   assert.match(testId, /^test-[a-z0-9-]{1,43}$/u);
   return `import { createDocumentLiveTestHost, DocumentLiveTestStartError } from "./DocumentLiveTestHost.web.ts";
 import { DocumentSessionCleanupError } from "./DocumentSessionOwner";
-import type { LiveTestCleanup } from "./DocumentLiveTestCustody.ts";
+import type { DocumentBrowserHostCleanup } from "./DocumentBrowserHostCustody.ts";
 export type TestHost = Extract<Awaited<ReturnType<typeof createDocumentLiveTestHost>>, { status: "ready" }>;
 const testId = ${JSON.stringify(testId)};
 let created = false;
-async function requireRelease(report: LiveTestCleanup, retry: () => Promise<LiveTestCleanup>): Promise<void> {
+async function requireRelease(report: DocumentBrowserHostCleanup, retry: () => Promise<DocumentBrowserHostCleanup>): Promise<void> {
   if (!report.complete) {
     throw new DocumentSessionCleanupError(report, async () => {
       const later = await retry();
