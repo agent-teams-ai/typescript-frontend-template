@@ -55,7 +55,12 @@ assert.ok(
 );
 const host = await serveFiles(pathToFileURL(`${output}/`), { documents: () => ["index.html"] });
 await runBrowserSmoke("product web live explicit create/open", host, async ({ page, origin }) => {
+  // Grant the real browser permission and request persistence before opening the journal.
+  // This is a qualification precondition, not a substitute for the product consent flow.
+  await page.context().grantPermissions(["persistent-storage"], { origin });
   await page.goto(origin);
+  assert.equal(await page.evaluate(() => navigator.storage.persist()), true);
+  assert.equal(await page.evaluate(() => navigator.storage.persisted()), true);
   await page.getByText("Local journal identity:", { exact: false }).waitFor();
   await page.getByRole("button", { name: "Open existing journal", exact: true }).click();
   try {
