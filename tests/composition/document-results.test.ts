@@ -56,3 +56,13 @@ void test("accessor properties are refused without executing them", () => {
   assert.throws(() => readResult(input), { code: "document.result.invalid" });
   assert.equal(invoked, false);
 });
+
+void test("only the declared write refusal crosses the result boundary", () => {
+  const input = { status: "refused", reason: "write-in-progress" };
+  const result = renameResult(input);
+  assert.deepEqual(result, input);
+  assert.ok(Object.isFrozen(result));
+  assert.throws(() => renameResult({ status: "refused", reason: "other" }), {
+    code: "document.result.invalid",
+  });
+});

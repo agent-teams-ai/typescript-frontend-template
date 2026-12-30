@@ -35,9 +35,14 @@ export type RenameDocumentResult =
   | StoreRenameResult
   | { readonly status: "invalid"; readonly field: "title" | "expectedRevision" };
 
+/** A session may refuse a concurrent write before entering the provider. */
+export type DocumentCommandResult =
+  | RenameDocumentResult
+  | { readonly status: "refused"; readonly reason: "write-in-progress" };
+
 export interface DocumentApi {
   readonly read: () => Promise<ReadDocumentResult>;
-  readonly rename: (command: RenameDocument) => Promise<RenameDocumentResult>;
+  readonly rename: (command: RenameDocument) => Promise<DocumentCommandResult>;
 }
 
 /** The confirmed value belongs to one application session, not to an editor. */

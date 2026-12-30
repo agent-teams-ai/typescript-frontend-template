@@ -123,7 +123,7 @@ at this starter's real boundaries. Avoid generic repositories, unowned service
 bags and duplicated policy. An adapter is an architectural role; independent
 installation and lifecycle make it an extension.
 
-The presentation session owns the lifetime of its commands. A replacement API or cleanup closes the old session; captured `save`, `load` and retry references cannot reopen it or start a new request. The hook creates a fresh model for each effect setup, including development remounts. Read-only snapshots remain usable after close. These client guards prevent stale dispatch; the receiver still checks current identity, grants and revision, and an uncertain in-flight write is reconciled before retry.
+The presentation session owns the lifetime of its commands and scoped views. A replacement API or cleanup closes the old session; captured `save`, `load` and retry references cannot reopen it or start a new request. The hook creates a fresh model for each effect setup, including development remounts. A closed view cannot be read or subscribed again. These client guards prevent stale dispatch; the receiver still checks current identity, grants and revision. An uncertain write blocks further session writes; a product needs settlement or idempotency evidence before retrying, since a successful read alone does not prove that a late write has finished.
 
 Keep a new feature's session at the smallest route or workspace that must retain it. Document keeps one root session only because both existing routes share the editor draft. Adding a feature must not start all of its reads at the application root or retain subscriptions after its route closes. Renderer replacement preserves application contracts, pending-work ownership and recovery outcomes.
 

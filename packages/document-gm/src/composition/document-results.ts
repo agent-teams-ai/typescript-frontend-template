@@ -1,7 +1,7 @@
 import type {
   DocumentSnapshot,
+  DocumentCommandResult,
   ReadDocumentResult,
-  RenameDocumentResult,
 } from "@starter/document-contracts";
 import { normalizeTitle } from "@starter/document";
 
@@ -80,7 +80,7 @@ export function readResult(value: unknown): ReadDocumentResult {
   }
 }
 
-export function renameResult(value: unknown): RenameDocumentResult {
+export function renameResult(value: unknown): DocumentCommandResult {
   const result = record(value);
   switch (field(result, "status")) {
     case "saved":
@@ -99,6 +99,11 @@ export function renameResult(value: unknown): RenameDocumentResult {
     }
     case "unavailable":
       return Object.freeze({ status: "unavailable" });
+    case "refused":
+      if (field(result, "reason") !== "write-in-progress") {
+        return invalid();
+      }
+      return Object.freeze({ status: "refused", reason: "write-in-progress" });
     default:
       return invalid();
   }
@@ -108,7 +113,7 @@ export function operationResult(
   value: unknown,
 ):
   | { readonly kind: "read"; readonly result: ReadDocumentResult }
-  | { readonly kind: "rename"; readonly result: RenameDocumentResult } {
+  | { readonly kind: "rename"; readonly result: DocumentCommandResult } {
   const operation = record(value);
   switch (field(operation, "kind")) {
     case "read":

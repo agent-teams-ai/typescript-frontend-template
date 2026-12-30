@@ -86,3 +86,104 @@ for (const choice of ["useLatest", "keepEditing"] as const) {
     }
   });
 }
+
+for (const outcome of ["saved", "unavailable", "throw"] as const) {
+  void test(`a second view is refused before provider entry while the first write is ${outcome}`, async () => {
+    const held = Promise.withResolvers<void>();
+    const entered = Promise.withResolvers<void>();
+    const store = createMemoryDocumentStore();
+    let writes = 0;
+    const composition = await createDocumentComposition({
+      ...store,
+      renameIfRevision: async (command) => {
+        writes++;
+        entered.resolve();
+        await held.promise;
+        if (outcome === "throw") {
+          throw new Error("The provider reply was lost");
+        }
+        return outcome === "saved" ? store.renameIfRevision(command) : { status: "unavailable" };
+      },
+    });
+    const first = createEditorModel(composition.document, composition.views.open());
+    const second = createEditorModel(composition.document, composition.views.open());
+    try {
+      await Promise.all([first.load(), second.load()]);
+      first.setTitle("First draft");
+      second.setTitle("Second draft");
+      const pending = first.save();
+      await entered.promise;
+      await second.save();
+      assert.equal(writes, 1);
+      assert.equal(second.getSnapshot().phase, "busy");
+      assert.equal(second.getSnapshot().title, "Second draft");
+      assert.match(second.getSnapshot().error, /Another save was in progress/u);
+      assert.equal(second.getSnapshot().canSave, true);
+      assert.deepEqual(await composition.document.rename({ title: "Third", expectedRevision: 0 }), {
+        status: "refused",
+        reason: "write-in-progress",
+      });
+      assert.equal(writes, 1);
+      held.resolve();
+      await pending;
+      if (outcome === "saved") {
+        assert.equal(first.getSnapshot().phase, "ready");
+        await second.save();
+        assert.equal(writes, 2);
+        assert.equal(second.getSnapshot().phase, "conflict");
+        assert.equal(second.getSnapshot().title, "Second draft");
+      } else {
+        assert.equal(first.getSnapshot().phase, "unknown");
+        await composition.document.read();
+        await second.save();
+        assert.equal(writes, 1);
+        assert.equal(second.getSnapshot().phase, "unknown");
+        assert.equal(second.getSnapshot().title, "Second draft");
+      }
+    } finally {
+      held.resolve();
+      first.dispose();
+      second.dispose();
+      await composition.close();
+    }
+  });
+}
+
+void test("matching confirmed drafts clear a refused save and base the next edit on that revision", async () => {
+  const held = Promise.withResolvers<void>();
+  const entered = Promise.withResolvers<void>();
+  const store = createMemoryDocumentStore();
+  const composition = await createDocumentComposition({
+    ...store,
+    renameIfRevision: async (command) => {
+      entered.resolve();
+      await held.promise;
+      return store.renameIfRevision(command);
+    },
+  });
+  const first = createEditorModel(composition.document, composition.views.open());
+  const second = createEditorModel(composition.document, composition.views.open());
+  try {
+    await Promise.all([first.load(), second.load()]);
+    first.setTitle("Same draft");
+    second.setTitle("Same draft");
+    const pending = first.save();
+    await entered.promise;
+    await second.save();
+    assert.equal(second.getSnapshot().phase, "busy");
+    held.resolve();
+    await pending;
+    await delivered();
+    assert.equal(second.getSnapshot().phase, "ready");
+    assert.equal(second.getSnapshot().error, "");
+    assert.equal(second.getSnapshot().canSave, false);
+    second.setTitle("Next edit");
+    await second.save();
+    assert.deepEqual(second.getSnapshot().saved, { title: "Next edit", revision: 2 });
+  } finally {
+    held.resolve();
+    first.dispose();
+    second.dispose();
+    await composition.close();
+  }
+});

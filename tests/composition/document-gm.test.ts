@@ -235,22 +235,23 @@ void test("stale reads and saves never roll back confirmed revisions; contradict
   const delayedSave =
     Promise.withResolvers<import("@starter/document-contracts").StoreRenameResult>();
   let reads = 0;
-  let writes = 0;
   const composition = await createDocumentComposition({
-    load: async () =>
-      ++reads === 1
+    load: async () => {
+      reads++;
+      return reads === 1
         ? delayedRead.promise
-        : { status: "found", document: { title: "Contradiction", revision: 2 } },
-    renameIfRevision: async () =>
-      ++writes === 1
-        ? delayedSave.promise
-        : { status: "saved", document: { title: "New", revision: 2 } },
+        : {
+            status: "found",
+            document: { title: reads === 2 ? "New" : "Contradiction", revision: 2 },
+          };
+    },
+    renameIfRevision: async () => delayedSave.promise,
   });
   const view = composition.views.open();
   try {
     const oldRead = composition.document.read();
     const oldSave = composition.document.rename({ title: "Old", expectedRevision: 0 });
-    await composition.document.rename({ title: "New", expectedRevision: 1 });
+    await composition.document.read();
     delayedRead.resolve({ status: "empty" });
     delayedSave.resolve({ status: "saved", document: { title: "Old", revision: 1 } });
     await Promise.all([oldRead, oldSave]);
@@ -339,6 +340,44 @@ void test("an uncertain write blocks every later write even after a successful r
     await assert.rejects(composition.document.rename({ title: "Second", expectedRevision: 0 }), {
       code: "document.write.uncertain",
     });
+    assert.equal(writes, 1);
+  } finally {
+    await composition.close();
+  }
+});
+
+void test("write admission is reserved before reading a command and capture failure is pre-entry", async () => {
+  const store = createMemoryDocumentStore();
+  let writes = 0;
+  const composition = await createDocumentComposition({
+    ...store,
+    renameIfRevision: async (command) => {
+      writes++;
+      return store.renameIfRevision(command);
+    },
+  });
+  try {
+    await assert.rejects(
+      composition.document.rename({
+        get title(): string {
+          throw new Error("Cannot capture title");
+        },
+        expectedRevision: 0,
+      }),
+      /Cannot capture title/u,
+    );
+    assert.equal(writes, 0);
+    let nested: ReturnType<typeof composition.document.rename> | undefined;
+    const outer = composition.document.rename({
+      get title(): string {
+        nested = composition.document.rename({ title: "Nested", expectedRevision: 0 });
+        return "Outer";
+      },
+      expectedRevision: 0,
+    });
+    assert.ok(nested);
+    assert.deepEqual(await nested, { status: "refused", reason: "write-in-progress" });
+    assert.equal((await outer).status, "saved");
     assert.equal(writes, 1);
   } finally {
     await composition.close();

@@ -80,3 +80,17 @@ void test("a mismatched operation result is a protocol failure", async () => {
     failure: { kind: "protocol", expected: "rename", received: "read" },
   });
 });
+
+void test("a provider's typed pre-entry refusal passes through the live facade", async () => {
+  const facade = createLiveDocumentFacade({
+    invoke: async () => ({
+      status: "returned",
+      generationId: "a",
+      value: { kind: "rename", result: { status: "refused", reason: "write-in-progress" } },
+    }),
+  });
+  assert.deepEqual(await facade.rename({ title: "Draft", expectedRevision: 0 }), {
+    status: "refused",
+    reason: "write-in-progress",
+  });
+});

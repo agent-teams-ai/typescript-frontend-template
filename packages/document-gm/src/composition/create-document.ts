@@ -83,6 +83,7 @@ export async function createDocumentComposition(store: DocumentStore) {
     lifetime.registerDrain();
     const selected = result.roots.document;
     let uncertain = false;
+    let writeInProgress = false;
     const document: DocumentApi = {
       read: () =>
         lifetime.invoke(async () => {
@@ -97,22 +98,30 @@ export async function createDocumentComposition(store: DocumentStore) {
           if (uncertain) {
             throw new DocumentWriteUncertainError("A previous write has an uncertain outcome.");
           }
-          const captured = Object.freeze({
-            title: command.title,
-            expectedRevision: command.expectedRevision,
-          });
+          if (writeInProgress) {
+            return Object.freeze({ status: "refused", reason: "write-in-progress" } as const);
+          }
+          writeInProgress = true;
           try {
-            const value = renameResult(await selected.rename(captured));
-            if (value.status === "unavailable") {
+            const captured = Object.freeze({
+              title: command.title,
+              expectedRevision: command.expectedRevision,
+            });
+            try {
+              const value = renameResult(await selected.rename(captured));
+              if (value.status === "unavailable") {
+                uncertain = true;
+              }
+              if (value.status === "saved") {
+                accept({ status: "found", document: value.document });
+              }
+              return value;
+            } catch (error) {
               uncertain = true;
+              throw error;
             }
-            if (value.status === "saved") {
-              accept({ status: "found", document: value.document });
-            }
-            return value;
-          } catch (error) {
-            uncertain = true;
-            throw error;
+          } finally {
+            writeInProgress = false;
           }
         }),
     };

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { declareModule, implement } from "@get-modular/assembly";
-import { required } from "@get-modular/core";
+import { declareModule, implement, type ModuleEntry, type NoScope } from "@get-modular/assembly";
+import { required, type ModuleDeclaration } from "@get-modular/core";
 import { scoped } from "@get-modular/resources";
 import { createDocument } from "@starter/document";
 import { createMemoryDocumentStore } from "@starter/document/memory";
@@ -13,7 +13,25 @@ import {
 import { createDocumentPreparation } from "@starter/document-gm/live";
 import { documentEntry } from "@starter/document-gm/testing";
 import type { BoundInvocation, PreparationContext } from "live-module-updates";
-import type { DocumentOperation, DocumentOperationResult } from "@starter/document-gm/live";
+import type {
+  DocumentOperation,
+  DocumentOperationResult,
+  LiveDocumentEntry,
+} from "@starter/document-gm/live";
+import type { DocumentApi } from "@starter/document-contracts";
+
+type AssertFalse<T extends false> = T;
+/** A declaration with unknown capability dependencies must not be accepted. */
+export type RejectUnboundedLiveEntry = AssertFalse<
+  ModuleEntry<
+    DocumentCapabilities,
+    ModuleDeclaration,
+    DocumentApi,
+    NoScope
+  > extends LiveDocumentEntry
+    ? true
+    : false
+>;
 
 const context: PreparationContext = {
   domainId: "test/document",
@@ -160,4 +178,112 @@ void test("LMU custody releases a resource-owning GM generation", async () => {
   assert.equal((await custody.close()).complete, true);
   assert.equal((await custody.close()).complete, true);
   assert.equal(releases, 1);
+});
+
+void test("a candidate with the wrong contract is rejected before loading", async () => {
+  let loads = 0;
+  const badContext: PreparationContext = {
+    ...context,
+    request: {
+      ...context.request,
+      candidate: {
+        ...context.request.candidate,
+        contract: { id: "starter/document", revision: "2" },
+      },
+    },
+  };
+  const custody = createDocumentPreparation(createMemoryDocumentStore(), () => {
+    loads++;
+    return documentEntry;
+  }).open(badContext);
+  await assert.rejects(async () => custody.prepare(), { code: "document.admission.invalid" });
+  assert.equal(loads, 0);
+  assert.equal((await custody.close()).complete, true);
+});
+
+void test("generation provider and store policy are checked before the factory runs", async () => {
+  const declaration = documentEntry.declaration;
+  const provider = declaration.provides[0];
+  const slot = declaration.slots[0];
+  const cases = [
+    {
+      ...declaration,
+      provides: [
+        { ...provider, compatibility: { ...provider.compatibility, token: "starter/document/r2" } },
+      ],
+    },
+    { ...declaration, provides: [{ ...provider, capabilityId: "other/document" }] },
+    {
+      ...declaration,
+      slots: [
+        { ...slot, compatibility: { ...slot.compatibility, token: "starter/document-store/r2" } },
+      ],
+    },
+    { ...declaration, slots: [{ ...slot, cardinality: { kind: "optional" } }] },
+    { ...declaration, slots: [{ ...slot, slotId: "other" }] },
+    { ...declaration, slots: [slot, slot] },
+    { ...declaration, provides: [] },
+  ];
+  for (const badDeclaration of cases) {
+    let constructed = 0;
+    let storeCalls = 0;
+    const entry = {
+      ...documentEntry,
+      declaration: badDeclaration,
+      factory: async () => {
+        constructed++;
+        throw new Error("Unexpected construction");
+      },
+    } as unknown as LiveDocumentEntry;
+    const custody = createDocumentPreparation(
+      {
+        load: async () => {
+          storeCalls++;
+          return { status: "empty" };
+        },
+        renameIfRevision: async () => {
+          storeCalls++;
+          return { status: "unavailable" };
+        },
+      },
+      () => entry,
+    ).open(context);
+    await assert.rejects(async () => custody.prepare(), { code: "document.admission.invalid" });
+    assert.equal(constructed, 0);
+    assert.equal(storeCalls, 0);
+    assert.equal((await custody.close()).complete, true);
+  }
+});
+
+void test("a generation's typed refusal survives operation result validation", async () => {
+  const declaration = declareModule({
+    moduleId: "test/refusing-document",
+    implementationId: "test/refusing-document/default",
+    owner: { authority: "test", path: ["document"] },
+    provides: [DocumentCapability.provide()],
+    slots: [StoreCapability.slot("store", required())],
+  });
+  const entry = implement<DocumentCapabilities>()(declaration, async ({ store }) => {
+    const document: DocumentApi = {
+      read: store.load,
+      rename: async () => ({ status: "refused", reason: "write-in-progress" }),
+    };
+    return { instance: document, capabilities: { [DocumentCapability.id]: document } };
+  });
+  const custody = createDocumentPreparation(createMemoryDocumentStore(), () => entry).open(context);
+  try {
+    const generation = await custody.prepare();
+    assert.deepEqual(
+      await generation.invoke(invocation, {
+        kind: "rename",
+        command: { title: "Draft", expectedRevision: 0 },
+      }),
+      {
+        kind: "rename",
+        result: { status: "refused", reason: "write-in-progress" },
+      },
+    );
+  } finally {
+    assert.equal((await custody.close()).complete, true);
+  }
 });

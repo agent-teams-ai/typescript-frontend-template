@@ -8,6 +8,7 @@ import type {
 export type EditorPhase =
   | "loading"
   | "ready"
+  | "busy"
   | "read-error"
   | "saving"
   | "conflict"
@@ -46,12 +47,20 @@ export function createEditorModel(document: DocumentApi, view: ConfirmedDocument
   let confirmed: ConfirmedDocument | undefined;
   let state = initialEditorSnapshot;
   const listeners = new Set<() => void>();
+  const settleBusy = (value: ConfirmedDocument) => {
+    if (phase === "busy" && value.status === "found" && title.trim() === value.document.title) {
+      baseRevision = value.document.revision;
+      phase = "ready";
+      error = "";
+    }
+  };
   const refresh = () => {
     if (closed) {
       return state;
     }
     const next = view.getSnapshot();
     if (confirmed !== next) {
+      settleBusy(next);
       confirmed = next;
       state = project(next);
     }
@@ -65,7 +74,7 @@ export function createEditorModel(document: DocumentApi, view: ConfirmedDocument
       saved,
       latest: phase === "review" ? saved : null,
       error,
-      canSave: phase === "ready" && title.trim() !== saved?.title,
+      canSave: (phase === "ready" || phase === "busy") && title.trim() !== saved?.title,
     };
   };
   const publish = () => {
@@ -73,6 +82,7 @@ export function createEditorModel(document: DocumentApi, view: ConfirmedDocument
       return;
     }
     confirmed = view.getSnapshot();
+    settleBusy(confirmed);
     state = project(confirmed);
     for (const listener of listeners) {
       listener();
@@ -148,6 +158,9 @@ export function createEditorModel(document: DocumentApi, view: ConfirmedDocument
       } else if (result.status === "conflict") {
         phase = "conflict";
         error = "This document changed elsewhere. Review the latest version.";
+      } else if (result.status === "refused") {
+        phase = "busy";
+        error = "Another save was in progress. Try again if needed.";
       } else {
         phase = "unknown";
         error = "The save result is unknown. The session must be reconciled before another save.";
@@ -236,8 +249,14 @@ export function createEditorModel(document: DocumentApi, view: ConfirmedDocument
       });
     },
     setTitle: (next: string) => {
-      if (!closed && (phase === "ready" || phase === "saving" || phase === "unknown")) {
+      if (
+        !closed &&
+        (phase === "ready" || phase === "busy" || phase === "saving" || phase === "unknown")
+      ) {
         title = next;
+        if (phase === "busy") {
+          phase = "ready";
+        }
         if (phase !== "unknown") {
           error = "";
         }

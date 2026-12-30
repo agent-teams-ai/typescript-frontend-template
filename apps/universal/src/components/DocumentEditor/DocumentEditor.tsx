@@ -12,7 +12,7 @@ import { useDocumentSession } from "../DocumentSession/DocumentSession";
 export function DocumentEditor() {
   const { title, setTitle, confirmed, error, phase, save, canSave } = useDocumentSession();
   const saving = phase === "saving";
-  const editable = phase === "ready" || phase === "unknown";
+  const editable = phase === "ready" || phase === "busy" || phase === "unknown";
   const invalidTitle = phase === "ready" ? error : "";
   const titleField = useRef<TextFieldHandle>(null);
   useEffect(() => {
