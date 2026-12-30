@@ -58,7 +58,7 @@ for (const choice of ["useLatest", "keepEditing"] as const) {
       assert.deepEqual(displayed.latest, { title: "First", revision: 1 });
       await composition.document.rename({ title: "Unseen", expectedRevision: 1 });
       // Do not drain observation delivery or re-read the model before the click.
-      editor[choice](displayed.latest?.revision ?? 0);
+      editor[choice](displayed.latest.revision);
       assert.equal(editor.getSnapshot().phase, "review");
       assert.equal(editor.getSnapshot().title, "My draft");
       assert.deepEqual(editor.getSnapshot().latest, { title: "Unseen", revision: 2 });
