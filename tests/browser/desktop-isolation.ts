@@ -32,8 +32,8 @@ async function product(id: string): Promise<string> {
     });
   }
   await cp(
-    join(repositoryRoot, "apps/universal/dist/single"),
-    join(temporary, id, "apps/universal/dist/single"),
+    join(repositoryRoot, "apps/universal/dist/desktop"),
+    join(temporary, id, "apps/universal/dist/desktop"),
     { recursive: true },
   );
   const rewrite = await prepareConsumerIdentity(repositoryRoot, id, `@${id}/`, () => true);

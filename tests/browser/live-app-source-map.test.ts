@@ -23,6 +23,7 @@ void test("flat and nested indexed source maps detect live host modules", () => 
     sourceMapReferencesLiveHost(flat(["node_modules/live-module-updates/index.js"])),
     true,
   );
+  assert.equal(sourceMapReferencesLiveHost(flat(["composition/DocumentBrowserHost.web.ts"])), true);
 });
 
 void test("malformed and external sections fail even after a match", () => {

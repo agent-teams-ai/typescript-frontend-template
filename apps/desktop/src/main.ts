@@ -29,8 +29,8 @@ app.setPath("sessionData", sessions);
 registerAppScheme();
 // The packager copies the same export next to the application archive.
 const root = app.isPackaged
-  ? path.join(process.resourcesPath, "single")
-  : path.resolve(import.meta.dirname, "../../universal/dist/single");
+  ? path.join(process.resourcesPath, "desktop")
+  : path.resolve(import.meta.dirname, "../../universal/dist/desktop");
 
 async function start(): Promise<void> {
   await app.whenReady();

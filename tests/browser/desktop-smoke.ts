@@ -1,10 +1,14 @@
 import assert from "node:assert/strict";
 import { _electron as electron } from "playwright";
-import { selectDesktopTarget } from "./desktop-target.ts";
+import { resolvePackagedDesktopResource, selectDesktopTarget } from "./desktop-target.ts";
+import { assertPackagedDesktopResources } from "./desktop-resource-check.ts";
 import { assertStyleOwner } from "./style-ownership.ts";
 
 const output = process.argv[2];
 const target = output === undefined ? "development" : "packaged";
+if (output !== undefined) {
+  await assertPackagedDesktopResources(await resolvePackagedDesktopResource(output));
+}
 const app = await electron.launch(await selectDesktopTarget(output));
 try {
   assert.equal(await app.evaluate((host) => host.app.isPackaged), target === "packaged");

@@ -169,7 +169,7 @@ jobs:
         run: |
           pnpm install --frozen-lockfile --ignore-scripts --config.engine-strict=true --strict-peer-dependencies
           pnpm --dir apps/desktop exec install-electron
-          pnpm web:single
+          pnpm web:desktop
           pnpm --dir apps/desktop build
           if [[ "$RUNNER_OS" == Linux ]]; then
             # Ubuntu blocks the user namespaces that the Chromium sandbox needs. Keep the sandbox on.

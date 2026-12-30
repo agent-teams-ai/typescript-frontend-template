@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { packager } from "@electron/packager";
 import { runNative } from "../command.ts";
+import { stageDesktopWeb } from "./package-web.ts";
 import {
   assertDesktopDependencyClosure,
   assertPackageDestinationAvailable,
@@ -30,6 +31,9 @@ assert.deepEqual(
 );
 await assertDesktopDependencyClosure(manifest);
 await assertPackageDestinationAvailable(output, identity);
+const desktopWeb = await stageDesktopWeb(
+  fileURLToPath(new URL("../../apps/universal/dist/desktop", import.meta.url)),
+);
 /**
  * Only the manifest, the compiled host and its direct dependencies belong to the archive. A package
  * with dependencies of its own needs a bundled host, because pnpm keeps those outside this tree.
@@ -68,7 +72,7 @@ const [application] = await packager({
   prune: false,
   electronVersion: manifest.devDependencies.electron,
   ignore: (path) => !belongs(path),
-  extraResource: [fileURLToPath(new URL("../../apps/universal/dist/single", import.meta.url))],
+  extraResource: [desktopWeb],
 });
 assert.ok(
   application !== undefined && application.length > 0,
