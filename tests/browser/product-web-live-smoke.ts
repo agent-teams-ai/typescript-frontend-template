@@ -55,7 +55,15 @@ assert.ok(
   ),
   "The product export must not contain TEST Host or entry",
 );
-const host = await serveFiles(pathToFileURL(`${output}/`), { documents: () => ["index.html"] });
+const host = await serveFiles(pathToFileURL(`${output}/`), {
+  documents: () => ["index.html"],
+  next: (request, response) => {
+    // Chromium requests an optional favicon even when the export does not declare one.
+    // Only that request gets an empty response; missing application assets still fail.
+    response.writeHead(request.url === "/favicon.ico" ? 204 : 404).end();
+    return Promise.resolve();
+  },
+});
 await runBrowserSmoke("product web live explicit create/open", host, async ({ origin }) => {
   // Incognito contexts cannot make storage persistent. Use a disposable real profile.
   const context = await chromium.launchPersistentContext(
