@@ -8,6 +8,7 @@ import { repositoryRoot, runPnpm } from "../../scripts/command.ts";
 import { runBrowserSmoke } from "./browser-run.ts";
 import { serveFiles } from "./web-host.ts";
 import { testControls, testFactory, testLayout } from "./live-app-overlay.ts";
+import { sourceMapReferencesLiveHost } from "./live-app-source-map.ts";
 
 const timeoutMs = 1_200_000;
 const source = await realpath(repositoryRoot);
@@ -96,21 +97,13 @@ async function sourceMapFiles(directory: string): Promise<string[]> {
 async function referencesLiveHost(directory: string): Promise<boolean> {
   const maps = await sourceMapFiles(directory);
   assert.ok(maps.length > 0, "Expo export must supply actual source maps");
+  let found = false;
   for (const map of maps) {
     const content: unknown = JSON.parse(await readFile(map, "utf8"));
-    assert.ok(record(content) && Array.isArray(content.sources), "Invalid Expo source map");
-    if (
-      content.sources.some(
-        (modulePath: unknown) =>
-          typeof modulePath === "string" &&
-          (modulePath.includes("DocumentLiveTestHost") ||
-            modulePath.includes("live-module-updates")),
-      )
-    ) {
-      return true;
-    }
+    const referenced = sourceMapReferencesLiveHost(content);
+    found ||= referenced;
   }
-  return false;
+  return found;
 }
 assert.equal(
   await referencesLiveHost(off),
