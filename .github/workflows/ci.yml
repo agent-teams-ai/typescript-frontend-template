@@ -64,6 +64,29 @@ jobs:
           EXPO_OFFLINE: '1'
         run: pnpm --dir apps/universal exec expo export --platform ios --platform android --output-dir dist/native --max-workers 2
 
+  live-app-test:
+    name: Synthetic live web application
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11.29.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+          cache: pnpm
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts --config.engine-strict=true --strict-peer-dependencies
+      - name: Install hosted browser
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Qualify synthetic on and off builds
+        run: pnpm test:live:app
+
   desktop:
     # Always reports, so it can be a required check. The steps run only for changes that can affect it.
     name: ${{ matrix.name }}

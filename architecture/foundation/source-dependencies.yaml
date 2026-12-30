@@ -72,7 +72,7 @@ boundaries:
     allow:
       boundaries: [repository.tools, document.ports, document.composition, document.memory, document.file, document.gm-composition, universal.composition]
       packages: [esbuild, expo-server, playwright, "@agent-teams/docs-protocol", "@agent-teams/repository-mutation", "@starter/document", "@starter/document-contracts", "@starter/document-gm", "@starter/document-gm-contracts", "@get-modular/assembly", "@get-modular/core", "@get-modular/observation", "@get-modular/resources", live-module-updates]
-      builtins: [node:http, node:assert/strict, node:fs, node:fs/promises, node:module, node:os, node:path, node:test, node:url, node:vm]
+      builtins: [node:http, node:assert/strict, node:crypto, node:fs, node:fs/promises, node:module, node:os, node:path, node:test, node:url, node:vm]
       runtimeReferences: []
   - id: universal.composition
     roots: [apps/universal/app/_layout.tsx, apps/universal/composition]
