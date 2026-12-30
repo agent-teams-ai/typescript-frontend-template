@@ -93,16 +93,16 @@ boundaries:
   - id: universal.tests
     dependencyMode: development
     roots: [apps/universal/tests]
-    entrypoints: [apps/universal/tests/document-switch.test.ts, apps/universal/tests/document-browser-host-policy.test.ts, apps/universal/tests/document-live-test-entry.test.ts, apps/universal/tests/document-live-test-host-fixture.ts, apps/universal/tests/document-live-test-updates.test.ts, apps/universal/tests/document-product-entry.test.ts, apps/universal/tests/document-product-policy.test.ts, apps/universal/tests/document-startup-controller.test.ts, apps/universal/tests/document-startup-ui.test.ts, apps/universal/tests/document-update-controls.test.ts, apps/universal/tests/document-update-port-adapter.test.ts, apps/universal/tests/editor-confirmed.test.ts, apps/universal/tests/editor-state.test.ts, apps/universal/tests/recovery-render.test.ts, apps/universal/tests/session-lifetime.test.ts, apps/universal/tests/session-owner-render.test.ts, apps/universal/tests/theme-choice.test.ts, apps/universal/tests/theme-cookie.test.ts]
+    entrypoints: [apps/universal/tests/document-switch.test.ts, apps/universal/tests/document-browser-host-policy.test.ts, apps/universal/tests/document-build-selector.test.ts, apps/universal/tests/document-live-test-entry.test.ts, apps/universal/tests/document-live-test-host-fixture.ts, apps/universal/tests/document-live-test-updates.test.ts, apps/universal/tests/document-product-entry.test.ts, apps/universal/tests/document-product-policy.test.ts, apps/universal/tests/document-startup-controller.test.ts, apps/universal/tests/document-startup-ui.test.ts, apps/universal/tests/document-update-controls.test.ts, apps/universal/tests/document-update-port-adapter.test.ts, apps/universal/tests/editor-confirmed.test.ts, apps/universal/tests/editor-state.test.ts, apps/universal/tests/recovery-render.test.ts, apps/universal/tests/session-lifetime.test.ts, apps/universal/tests/session-owner-render.test.ts, apps/universal/tests/theme-choice.test.ts, apps/universal/tests/theme-cookie.test.ts]
     allow:
-      boundaries: [universal.ui, universal.composition, repository.tests, document.ports, document.composition, document.memory, document.gm-contracts, document.gm-composition]
+      boundaries: [universal.ui, universal.composition, universal.config, repository.tests, document.ports, document.composition, document.memory, document.gm-contracts, document.gm-composition]
       packages: ["@starter/document", "@starter/document-contracts", "@starter/document-gm", "@starter/document-gm-contracts", "@get-modular/observation", esbuild, jsdom, live-module-updates, react, react-dom]
       builtins: [node:assert/strict, node:fs, node:module, node:test, node:url]
       runtimeReferences: []
   - id: universal.config
     dependencyMode: development
-    roots: [apps/universal/app.config.ts, apps/universal/metro.config.cjs]
-    entrypoints: [apps/universal/app.config.ts, apps/universal/metro.config.cjs]
+    roots: [apps/universal/app.config.ts, apps/universal/metro.config.ts, apps/universal/metro-selector.ts]
+    entrypoints: [apps/universal/app.config.ts, apps/universal/metro.config.ts, apps/universal/metro-selector.ts]
     allow:
       boundaries: [repository.tools]
       packages: [expo]
