@@ -17,7 +17,11 @@ const selected = {
   ),
 };
 const layout = path.join(root, "app/_layout.tsx");
-config.resolver.resolveRequest = (context, moduleName, platform) => {
+const resolveRequest: NonNullable<typeof config.resolver.resolveRequest> = (
+  context,
+  moduleName,
+  platform,
+) => {
   const target = selectDocumentMetroModule({
     mode,
     platform,
@@ -36,4 +40,4 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   });
   return context.resolveRequest(context, target, platform);
 };
-export default config;
+export default { ...config, resolver: { ...config.resolver, resolveRequest } };
