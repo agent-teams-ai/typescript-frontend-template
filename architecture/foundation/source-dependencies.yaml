@@ -93,11 +93,11 @@ boundaries:
   - id: universal.tests
     dependencyMode: development
     roots: [apps/universal/tests]
-    entrypoints: [apps/universal/tests/document-switch.test.ts, apps/universal/tests/editor-confirmed.test.ts, apps/universal/tests/editor-state.test.ts, apps/universal/tests/session-lifetime.test.ts, apps/universal/tests/theme-choice.test.ts, apps/universal/tests/theme-cookie.test.ts]
+    entrypoints: [apps/universal/tests/document-switch.test.ts, apps/universal/tests/editor-confirmed.test.ts, apps/universal/tests/editor-state.test.ts, apps/universal/tests/recovery-render.test.ts, apps/universal/tests/session-lifetime.test.ts, apps/universal/tests/theme-choice.test.ts, apps/universal/tests/theme-cookie.test.ts]
     allow:
       boundaries: [universal.ui, universal.composition, repository.tests, document.ports, document.composition, document.memory, document.gm-composition]
-      packages: ["@starter/document", "@starter/document-contracts", "@starter/document-gm", "@get-modular/observation", jsdom, react, react-dom]
-      builtins: [node:assert/strict, node:test]
+      packages: ["@starter/document", "@starter/document-contracts", "@starter/document-gm", "@get-modular/observation", esbuild, jsdom, react, react-dom]
+      builtins: [node:assert/strict, node:fs, node:module, node:test, node:url]
       runtimeReferences: []
   - id: universal.config
     dependencyMode: development
