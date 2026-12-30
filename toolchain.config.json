@@ -60,7 +60,12 @@
           "@starter/document",
           "@starter/document-gm"
         ],
-        "install": ["@get-modular/assembly", "@get-modular/core", "@get-modular/resources"],
+        "install": [
+          "@get-modular/assembly",
+          "@get-modular/core",
+          "@get-modular/observation",
+          "@get-modular/resources"
+        ],
         "entry": "tests/consumers/gm.ts"
       },
       {
@@ -74,6 +79,7 @@
         "install": [
           "@get-modular/assembly",
           "@get-modular/core",
+          "@get-modular/observation",
           "@get-modular/resources",
           "live-module-updates"
         ],
