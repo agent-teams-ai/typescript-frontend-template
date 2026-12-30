@@ -57,7 +57,14 @@ const host = await serveFiles(pathToFileURL(`${output}/`), { documents: () => ["
 await runBrowserSmoke("product web live explicit create/open", host, async ({ page, origin }) => {
   // Grant the real browser permission and request persistence before opening the journal.
   // This is a qualification precondition, not a substitute for the product consent flow.
-  await page.context().grantPermissions(["persistent-storage"], { origin });
+  const cdp = await page.context().newCDPSession(page);
+  const { targetInfo } = await cdp.send("Target.getTargetInfo");
+  await cdp.send("Browser.grantPermissions", {
+    origin,
+    permissions: ["durableStorage"],
+    browserContextId: targetInfo.browserContextId,
+  });
+  await cdp.detach();
   await page.goto(origin);
   assert.equal(await page.evaluate(() => navigator.storage.persist()), true);
   assert.equal(await page.evaluate(() => navigator.storage.persisted()), true);
