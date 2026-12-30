@@ -99,11 +99,13 @@ export function renameResult(value: unknown): DocumentCommandResult {
     }
     case "unavailable":
       return Object.freeze({ status: "unavailable" });
-    case "refused":
-      if (field(result, "reason") !== "write-in-progress") {
+    case "refused": {
+      const reason = field(result, "reason");
+      if (reason !== "write-in-progress" && reason !== "generation-unavailable") {
         return invalid();
       }
-      return Object.freeze({ status: "refused", reason: "write-in-progress" });
+      return Object.freeze({ status: "refused", reason });
+    }
     default:
       return invalid();
   }

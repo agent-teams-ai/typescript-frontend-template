@@ -3,4 +3,5 @@ export { documentEntry } from "../features/document/composition/document.module.
 export { documentGroup } from "../features/document/composition/document.group.js";
 export { confirmedViewEntry } from "./confirmed-view.js";
 export { createDocumentLifetime } from "./document-lifetime.js";
+export { createLiveDocumentSessionForTest } from "./live-session.js";
 export { operationResult, readResult, renameResult } from "./document-results.js";

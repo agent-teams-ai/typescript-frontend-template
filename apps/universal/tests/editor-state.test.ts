@@ -387,3 +387,26 @@ void test("late review failure cannot publish after disposal", async () => {
   assert.equal(model.getSnapshot(), snapshot);
   assert.equal(notifications, 0);
 });
+
+void test("pre-entry module refusal retains the draft and allows a safe retry", async () => {
+  const document = createDocument(createMemoryDocumentStore());
+  let refused = true;
+  const model = createEditorModel({
+    read: document.read,
+    rename: async (command) =>
+      refused ? { status: "refused", reason: "generation-unavailable" } : document.rename(command),
+  });
+  try {
+    await model.load();
+    model.setTitle("Draft");
+    await model.save();
+    assert.equal(model.getSnapshot().phase, "ready");
+    assert.equal(model.getSnapshot().title, "Draft");
+    assert.match(model.getSnapshot().error, /active module/u);
+    refused = false;
+    await model.save();
+    assert.deepEqual(model.getSnapshot().saved, { title: "Draft", revision: 1 });
+  } finally {
+    model.dispose();
+  }
+});

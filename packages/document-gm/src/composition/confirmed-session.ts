@@ -57,6 +57,7 @@ export function createConfirmedSession(resources: Resources) {
   const bind = (
     selected: DocumentApi,
     invoke: <T>(call: () => Promise<T>) => Promise<T>,
+    isPreEntryRefusal: (error: unknown) => boolean = () => false,
   ): DocumentApi => {
     if (bound) {
       throw new Error("The confirmed session already has a dispatcher.");
@@ -97,6 +98,12 @@ export function createConfirmedSession(resources: Resources) {
               }
               return value;
             } catch (error) {
+              if (isPreEntryRefusal(error)) {
+                return Object.freeze({
+                  status: "refused",
+                  reason: "generation-unavailable",
+                } as const);
+              }
               uncertain = true;
               throw error;
             }

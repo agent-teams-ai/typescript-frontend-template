@@ -68,6 +68,12 @@ The separate live preparation and facade are under development; the app does not
 yet use them or admit plugins. Follow the [modular frontend plan](IMPLEMENTATION_PLAN.md#required-modular-frontend)
 for integration, upgrade and platform qualification still required.
 
+The experimental live session keeps confirmed state outside LMU generations and
+retains its close result and any cleanup debt. Its caller must supply a trusted
+runtime whose initial generation has already been admitted; the session itself
+does not admit that initial generation. Tests use a synthetic authority. They do
+not qualify a mobile authority, an Electron origin or production plugin admission.
+
 ## Native checks and tools
 
 | Command | What it establishes |

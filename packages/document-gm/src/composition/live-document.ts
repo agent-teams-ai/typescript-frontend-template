@@ -20,6 +20,8 @@ import { borrowedStoreInput } from "./host-store.inputs.js";
 import { operationResult } from "./document-results.js";
 
 export { createLiveDocumentFacade, LiveDocumentError } from "./live-facade.js";
+export { createLiveDocumentSession, LiveDocumentSessionStartError } from "./live-session.js";
+export type { LiveSessionClose, LiveSessionRetry } from "./live-session.js";
 export type { LiveDocumentFailure } from "./live-facade.js";
 
 export type DocumentOperation =

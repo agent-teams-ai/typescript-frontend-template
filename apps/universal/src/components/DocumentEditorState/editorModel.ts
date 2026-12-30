@@ -120,8 +120,13 @@ function createCommands(
         data.phase = "conflict";
         data.error = "This document changed elsewhere. Review the latest version.";
       } else if (result.status === "refused") {
-        data.phase = "busy";
-        data.error = "Another save was in progress. Try again if needed.";
+        if (result.reason === "write-in-progress") {
+          data.phase = "busy";
+          data.error = "Another save was in progress. Try again if needed.";
+        } else {
+          data.phase = "ready";
+          data.error = "Document is unavailable. Try again when the active module is ready.";
+        }
       } else {
         data.phase = "unknown";
         data.error =
