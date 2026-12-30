@@ -35,11 +35,15 @@ export function createConfirmedSession(resources: Resources) {
   ) => {
     const current = confirmed.read(["confirmed"]).values.confirmed;
     if (value.status === "empty") {
-      if (current.status === "unloaded") confirmed.set({ confirmed: value });
+      if (current.status === "unloaded") {
+        confirmed.set({ confirmed: value });
+      }
       return;
     }
     if (current.status === "found") {
-      if (value.document.revision < current.document.revision) return;
+      if (value.document.revision < current.document.revision) {
+        return;
+      }
       if (value.document.revision === current.document.revision) {
         if (value.document.title !== current.document.title) {
           throw new DocumentConfirmedError("Conflicting document contents for the same revision.");
@@ -54,7 +58,9 @@ export function createConfirmedSession(resources: Resources) {
     selected: DocumentApi,
     invoke: <T>(call: () => Promise<T>) => Promise<T>,
   ): DocumentApi => {
-    if (bound) throw new Error("The confirmed session already has a dispatcher.");
+    if (bound) {
+      throw new Error("The confirmed session already has a dispatcher.");
+    }
     bound = true;
     let uncertain = false;
     let writeInProgress = false;
@@ -62,15 +68,19 @@ export function createConfirmedSession(resources: Resources) {
       read: () =>
         invoke(async () => {
           const value = readResult(await selected.read());
-          if (value.status !== "unavailable") accept(value);
+          if (value.status !== "unavailable") {
+            accept(value);
+          }
           return value;
         }),
       rename: (command) =>
         invoke(async () => {
-          if (uncertain)
+          if (uncertain) {
             throw new DocumentWriteUncertainError("A previous write has an uncertain outcome.");
-          if (writeInProgress)
+          }
+          if (writeInProgress) {
             return Object.freeze({ status: "refused", reason: "write-in-progress" } as const);
+          }
           writeInProgress = true;
           try {
             const captured = Object.freeze({
@@ -79,8 +89,12 @@ export function createConfirmedSession(resources: Resources) {
             });
             try {
               const value = renameResult(await selected.rename(captured));
-              if (value.status === "unavailable") uncertain = true;
-              if (value.status === "saved") accept({ status: "found", document: value.document });
+              if (value.status === "unavailable") {
+                uncertain = true;
+              }
+              if (value.status === "saved") {
+                accept({ status: "found", document: value.document });
+              }
               return value;
             } catch (error) {
               uncertain = true;
