@@ -1,4 +1,5 @@
 {
   "extends": "../../../tsconfig.tooling.json",
-  "include": ["*.ts"]
+  "include": ["*.ts"],
+  "exclude": ["recovery-render.test.ts"]
 }

@@ -109,19 +109,15 @@ async function exerciseChoice(choice: "Use latest" | "Keep editing my draft") {
 }
 
 async function exerciseRenderedChoice(choice: "Use latest" | "Keep editing my draft") {
-  const recoveryPath = new URL(
-    "../src/components/DocumentRecovery/DocumentRecovery.tsx",
-    import.meta.url,
-  ).href;
-  const sessionPath = new URL(
-    "../src/components/DocumentSession/DocumentSession.tsx",
-    import.meta.url,
-  ).href;
-  const { DocumentRecovery } = (await import(recoveryPath)) as { DocumentRecovery: ComponentType };
-  const { DocumentSession, useDocumentSession } = (await import(sessionPath)) as {
-    DocumentSession: ComponentType<SessionProps>;
-    useDocumentSession: () => Editor;
-  };
+  const { DocumentRecovery } =
+    (await import("../src/components/DocumentRecovery/DocumentRecovery.tsx")) as {
+      DocumentRecovery: ComponentType;
+    };
+  const { DocumentSession, useDocumentSession } =
+    (await import("../src/components/DocumentSession/DocumentSession.tsx")) as {
+      DocumentSession: ComponentType<SessionProps>;
+      useDocumentSession: () => Editor;
+    };
   const dom = new JSDOM("<!doctype html><div id='root'></div>");
   Object.assign(globalThis, {
     window: dom.window,

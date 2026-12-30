@@ -10,6 +10,7 @@
       "tests/browser/tsconfig.json",
       "apps/universal/tsconfig.json",
       "apps/universal/tests/tsconfig.json",
+      "apps/universal/tests/tsconfig.recovery.json",
       "apps/desktop/tsconfig.json"
     ]
   },
