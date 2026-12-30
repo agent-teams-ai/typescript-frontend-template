@@ -61,13 +61,11 @@ void test("a view without its required confirmed-state provider is refused", asy
     inputs: {},
   });
   assert.equal(result.status, "failed");
-  if (result.status === "failed") {
-    assert.equal(result.error.code, "assembly.prepare.unresolved-binding");
-    assert.match(
-      formatFailure(result, { includeAuthoringContext: true }),
-      /starter\/document-confirmed/u,
-    );
-  }
+  assert.equal(result.error.code, "assembly.prepare.unresolved-binding");
+  assert.match(
+    formatFailure(result, { includeAuthoringContext: true }),
+    /starter\/document-confirmed/u,
+  );
 });
 
 void test("multiple store candidates are refused before opening storage", async () => {

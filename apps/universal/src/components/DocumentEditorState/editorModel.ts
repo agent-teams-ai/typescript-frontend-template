@@ -36,26 +36,186 @@ export const initialEditorSnapshot: EditorSnapshot = {
 const revision = (value: ConfirmedDocument) =>
   value.status === "found" ? value.document.revision : 0;
 
+interface EditorData {
+  phase: EditorPhase;
+  title: string;
+  error: string;
+  baseRevision: number;
+  generation: number;
+  closed: boolean;
+}
+
+function createCommands(
+  data: EditorData,
+  document: DocumentApi,
+  refresh: () => EditorSnapshot,
+  publish: () => void,
+  current: (token: number) => boolean,
+  snapshot: () => ConfirmedDocument,
+) {
+  async function load() {
+    if (data.closed || data.phase === "unknown") {
+      return;
+    }
+    const token = ++data.generation;
+    data.phase = "loading";
+    data.error = "";
+    publish();
+    if (!current(token)) {
+      return;
+    }
+    try {
+      const result = await document.read();
+      if (!current(token)) {
+        return;
+      }
+      if (result.status === "unavailable") {
+        data.phase = "read-error";
+        data.error = "Unable to load the document.";
+      } else {
+        const value = snapshot();
+        data.baseRevision = revision(value);
+        data.title = value.status === "found" ? value.document.title : "";
+        data.phase = "ready";
+        data.error = "";
+      }
+      publish();
+    } catch {
+      if (current(token)) {
+        data.phase = "read-error";
+        data.error = "Unable to load the document.";
+        publish();
+      }
+    }
+  }
+
+  async function save() {
+    if (data.closed || !refresh().canSave) {
+      return;
+    }
+    const token = ++data.generation;
+    const submitted = data.title;
+    const expectedRevision = data.baseRevision;
+    data.phase = "saving";
+    data.error = "";
+    publish();
+    if (!current(token)) {
+      return;
+    }
+    try {
+      const result = await document.rename({ title: submitted, expectedRevision });
+      if (!current(token)) {
+        return;
+      }
+      if (result.status === "saved") {
+        data.baseRevision = result.document.revision;
+        if (data.title === submitted) {
+          data.title = result.document.title;
+        }
+        data.phase = "ready";
+      } else if (result.status === "invalid") {
+        data.phase = "ready";
+        data.error = data.title === submitted ? "Enter a valid document title." : "";
+      } else if (result.status === "conflict") {
+        data.phase = "conflict";
+        data.error = "This document changed elsewhere. Review the latest version.";
+      } else if (result.status === "refused") {
+        data.phase = "busy";
+        data.error = "Another save was in progress. Try again if needed.";
+      } else {
+        data.phase = "unknown";
+        data.error =
+          "The save result is unknown. The session must be reconciled before another save.";
+      }
+      publish();
+    } catch {
+      if (current(token)) {
+        data.phase = "unknown";
+        data.error =
+          "The save result is unknown. The session must be reconciled before another save.";
+        publish();
+      }
+    }
+  }
+
+  async function review() {
+    if (data.closed || data.phase !== "conflict") {
+      return;
+    }
+    const token = ++data.generation;
+    data.phase = "reviewing";
+    publish();
+    if (!current(token)) {
+      return;
+    }
+    try {
+      const result = await document.read();
+      if (!current(token)) {
+        return;
+      }
+      if (result.status === "unavailable") {
+        data.phase = "conflict";
+        data.error = "Unable to load the latest version. Try again.";
+      } else {
+        data.phase = "review";
+        data.error = "";
+      }
+      publish();
+    } catch {
+      if (current(token)) {
+        data.phase = "conflict";
+        data.error = "Unable to load the latest version. Try again.";
+        publish();
+      }
+    }
+  }
+  const resolve = (keepDraft: boolean, reviewedRevision: number) => {
+    if (data.closed || data.phase !== "review") {
+      return;
+    }
+    const value = snapshot();
+    if (value.status === "unloaded" || revision(value) !== reviewedRevision) {
+      data.error = "This document changed again. Review the latest version before continuing.";
+      publish();
+      return;
+    }
+    data.baseRevision = revision(value);
+    if (!keepDraft) {
+      data.title = value.status === "found" ? value.document.title : "";
+    }
+    data.phase = "ready";
+    data.error = "";
+    publish();
+  };
+  return { load, save, review, resolve };
+}
+
 /** An editor owns only its draft and the revision on which it was based. */
 export function createEditorModel(document: DocumentApi, view: ConfirmedDocumentView) {
-  let phase: EditorPhase = "loading";
-  let title = "";
-  let error = "";
-  let baseRevision = 0;
-  let generation = 0;
-  let closed = false;
+  const data: EditorData = {
+    phase: "loading",
+    title: "",
+    error: "",
+    baseRevision: 0,
+    generation: 0,
+    closed: false,
+  };
   let confirmed: ConfirmedDocument | undefined;
   let state = initialEditorSnapshot;
   const listeners = new Set<() => void>();
   const settleBusy = (value: ConfirmedDocument) => {
-    if (phase === "busy" && value.status === "found" && title.trim() === value.document.title) {
-      baseRevision = value.document.revision;
-      phase = "ready";
-      error = "";
+    if (
+      data.phase === "busy" &&
+      value.status === "found" &&
+      data.title.trim() === value.document.title
+    ) {
+      data.baseRevision = value.document.revision;
+      data.phase = "ready";
+      data.error = "";
     }
   };
   const refresh = () => {
-    if (closed) {
+    if (data.closed) {
       return state;
     }
     const next = view.getSnapshot();
@@ -69,16 +229,17 @@ export function createEditorModel(document: DocumentApi, view: ConfirmedDocument
   const project = (value: ConfirmedDocument): EditorSnapshot => {
     const saved = value.status === "found" ? value.document : null;
     return {
-      phase,
-      title,
+      phase: data.phase,
+      title: data.title,
       saved,
-      latest: phase === "review" ? saved : null,
-      error,
-      canSave: (phase === "ready" || phase === "busy") && title.trim() !== saved?.title,
+      latest: data.phase === "review" ? saved : null,
+      error: data.error,
+      canSave:
+        (data.phase === "ready" || data.phase === "busy") && data.title.trim() !== saved?.title,
     };
   };
   const publish = () => {
-    if (closed) {
+    if (data.closed) {
       return;
     }
     confirmed = view.getSnapshot();
@@ -89,144 +250,20 @@ export function createEditorModel(document: DocumentApi, view: ConfirmedDocument
     }
   };
   const stopWatch = view.subscribe(publish);
-  const current = (token: number) => !closed && token === generation;
+  const current = (token: number) => !data.closed && token === data.generation;
   const snapshot = () => view.getSnapshot();
 
-  async function load() {
-    if (closed || phase === "unknown") {
-      return;
-    }
-    const token = ++generation;
-    phase = "loading";
-    error = "";
-    publish();
-    if (!current(token)) {
-      return;
-    }
-    try {
-      const result = await document.read();
-      if (!current(token)) {
-        return;
-      }
-      if (result.status === "unavailable") {
-        phase = "read-error";
-        error = "Unable to load the document.";
-      } else {
-        const value = snapshot();
-        baseRevision = revision(value);
-        title = value.status === "found" ? value.document.title : "";
-        phase = "ready";
-        error = "";
-      }
-      publish();
-    } catch {
-      if (current(token)) {
-        phase = "read-error";
-        error = "Unable to load the document.";
-        publish();
-      }
-    }
-  }
-
-  async function save() {
-    if (closed || !refresh().canSave) {
-      return;
-    }
-    const token = ++generation;
-    const submitted = title;
-    const expectedRevision = baseRevision;
-    phase = "saving";
-    error = "";
-    publish();
-    if (!current(token)) {
-      return;
-    }
-    try {
-      const result = await document.rename({ title: submitted, expectedRevision });
-      if (!current(token)) {
-        return;
-      }
-      if (result.status === "saved") {
-        baseRevision = result.document.revision;
-        if (title === submitted) {
-          title = result.document.title;
-        }
-        phase = "ready";
-      } else if (result.status === "invalid") {
-        phase = "ready";
-        error = title === submitted ? "Enter a valid document title." : "";
-      } else if (result.status === "conflict") {
-        phase = "conflict";
-        error = "This document changed elsewhere. Review the latest version.";
-      } else if (result.status === "refused") {
-        phase = "busy";
-        error = "Another save was in progress. Try again if needed.";
-      } else {
-        phase = "unknown";
-        error = "The save result is unknown. The session must be reconciled before another save.";
-      }
-      publish();
-    } catch {
-      if (current(token)) {
-        phase = "unknown";
-        error = "The save result is unknown. The session must be reconciled before another save.";
-        publish();
-      }
-    }
-  }
-
-  async function review() {
-    if (closed || phase !== "conflict") {
-      return;
-    }
-    const token = ++generation;
-    phase = "reviewing";
-    publish();
-    if (!current(token)) {
-      return;
-    }
-    try {
-      const result = await document.read();
-      if (!current(token)) {
-        return;
-      }
-      if (result.status === "unavailable") {
-        phase = "conflict";
-        error = "Unable to load the latest version. Try again.";
-      } else {
-        phase = "review";
-        error = "";
-      }
-      publish();
-    } catch {
-      if (current(token)) {
-        phase = "conflict";
-        error = "Unable to load the latest version. Try again.";
-        publish();
-      }
-    }
-  }
-  const resolve = (keepDraft: boolean, reviewedRevision: number) => {
-    if (closed || phase !== "review") {
-      return;
-    }
-    const value = snapshot();
-    if (value.status === "unloaded" || revision(value) !== reviewedRevision) {
-      error = "This document changed again. Review the latest version before continuing.";
-      publish();
-      return;
-    }
-    baseRevision = revision(value);
-    if (!keepDraft) {
-      title = value.status === "found" ? value.document.title : "";
-    }
-    phase = "ready";
-    error = "";
-    publish();
-  };
+  const { load, save, review, resolve } = createCommands(
+    data,
+    document,
+    refresh,
+    publish,
+    current,
+    snapshot,
+  );
   return {
     subscribe: (listener: () => void) => {
-      if (!closed) {
+      if (!data.closed) {
         listeners.add(listener);
       }
       return () => {
@@ -237,11 +274,11 @@ export function createEditorModel(document: DocumentApi, view: ConfirmedDocument
     getServerSnapshot: () => initialEditorSnapshot,
     load,
     dispose: () => {
-      if (closed) {
+      if (data.closed) {
         return;
       }
-      closed = true;
-      generation++;
+      data.closed = true;
+      data.generation++;
       listeners.clear();
       stopWatch();
       void view.close().catch((cause: unknown) => {
@@ -250,15 +287,18 @@ export function createEditorModel(document: DocumentApi, view: ConfirmedDocument
     },
     setTitle: (next: string) => {
       if (
-        !closed &&
-        (phase === "ready" || phase === "busy" || phase === "saving" || phase === "unknown")
+        !data.closed &&
+        (data.phase === "ready" ||
+          data.phase === "busy" ||
+          data.phase === "saving" ||
+          data.phase === "unknown")
       ) {
-        title = next;
-        if (phase === "busy") {
-          phase = "ready";
+        data.title = next;
+        if (data.phase === "busy") {
+          data.phase = "ready";
         }
-        if (phase !== "unknown") {
-          error = "";
+        if (data.phase !== "unknown") {
+          data.error = "";
         }
         publish();
       }
@@ -266,11 +306,15 @@ export function createEditorModel(document: DocumentApi, view: ConfirmedDocument
     save,
     review,
     retry: async () => {
-      if (!closed && phase === "read-error") {
+      if (!data.closed && data.phase === "read-error") {
         await load();
       }
     },
-    useLatest: (reviewedRevision: number) => resolve(false, reviewedRevision),
-    keepEditing: (reviewedRevision: number) => resolve(true, reviewedRevision),
+    useLatest: (reviewedRevision: number) => {
+      resolve(false, reviewedRevision);
+    },
+    keepEditing: (reviewedRevision: number) => {
+      resolve(true, reviewedRevision);
+    },
   };
 }

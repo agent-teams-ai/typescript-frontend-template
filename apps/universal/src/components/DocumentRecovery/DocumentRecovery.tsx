@@ -43,11 +43,19 @@ export function DocumentRecovery() {
         <Text testID="latest-document">
           Latest: {latest?.title ?? "No document"} (revision {latest?.revision ?? 0})
         </Text>
-        <Button size="lg" label="Use latest" onPress={() => useLatest(latest?.revision ?? 0)} />
+        <Button
+          size="lg"
+          label="Use latest"
+          onPress={() => {
+            useLatest(latest?.revision ?? 0);
+          }}
+        />
         <Button
           size="lg"
           label="Keep editing my draft"
-          onPress={() => keepEditing(latest?.revision ?? 0)}
+          onPress={() => {
+            keepEditing(latest?.revision ?? 0);
+          }}
         />
       </YStack>
     );
