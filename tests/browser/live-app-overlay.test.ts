@@ -18,5 +18,13 @@ void test("synthetic overlay uses exact real layout anchors and emits parseable 
   await transform(testFactory("test-123"), { loader: "ts" });
   await transform(testControls, { loader: "tsx" });
   assert.throws(() => testLayout(layout.replace("<DocumentSession", "<ChangedSession")));
+  assert.throws(() =>
+    testLayout(
+      layout.replace(
+        "setBound({ session, key: ++sessionKey.current });",
+        "setChangedSession(session);",
+      ),
+    ),
+  );
   assert.throws(() => testFactory("../outside"));
 });

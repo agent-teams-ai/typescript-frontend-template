@@ -13,6 +13,10 @@
       "react-native": ["./session-owner-seams/native.d.ts"]
     }
   },
-  "include": ["session-owner-render.test.ts"],
+  "include": [
+    "session-owner-render.test.ts",
+    "document-startup-ui.test.ts",
+    "document-update-controls.test.ts"
+  ],
   "exclude": ["node_modules"]
 }

@@ -4,6 +4,8 @@
   "exclude": [
     "recovery-render.test.ts",
     "document-live-test-host-fixture.ts",
-    "session-owner-render.test.ts"
+    "session-owner-render.test.ts",
+    "document-startup-ui.test.ts",
+    "document-update-controls.test.ts"
   ]
 }

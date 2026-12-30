@@ -87,6 +87,36 @@ jobs:
       - name: Qualify synthetic on and off builds
         run: pnpm test:live:app
 
+  product-live-test:
+    name: Synthetic product web live
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11.29.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+          cache: pnpm
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts --config.engine-strict=true --strict-peer-dependencies
+      - name: Install hosted browser
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Qualify a synthetic product live build
+        env:
+          EXPO_NO_TELEMETRY: '1'
+          EXPO_OFFLINE: '1'
+        run: |
+          LIVE_TEST_ROOT="$(mktemp -d "${RUNNER_TEMP}/frontend-product-live-XXXXXXXX")"
+          pnpm template:copy -- "$LIVE_TEST_ROOT/app" live-test-app @live-test/
+          pnpm --dir "$LIVE_TEST_ROOT/app" web:live
+          pnpm --dir "$LIVE_TEST_ROOT/app" test:web:live chromium
+
   native-graph-test:
     name: Synthetic native bundle graph
     runs-on: ubuntu-24.04

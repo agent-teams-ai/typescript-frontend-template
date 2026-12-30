@@ -91,3 +91,54 @@ void test("a thrown start retains the exact unknown attempt and prevents a repla
   assert.equal(intents, 1);
   assert.equal(starts, 1);
 });
+
+void test("an unknown second attempt never exposes the previous handle as its own", () => {
+  const state = {
+    attemptId: "first",
+    candidate,
+    planning: { status: "pending" },
+    preparation: { status: "not-started" },
+    publication: { status: "not-requested" },
+    adoption: { status: "not-requested" },
+    holds: [],
+    settled: true,
+  } as const;
+  const handle = {
+    attemptId: "first",
+    inspect: () => state,
+    firstPublication: Promise.resolve(state.publication),
+    completion: Promise.resolve(state),
+    reconcile: async () => state,
+    retryCleanup: async () => state,
+  };
+  let starts = 0;
+  const browser: Pick<BrowserHostSession, "inspect" | "createIntent" | "original"> = {
+    inspect: () => snapshot,
+    createIntent: (description) => ({
+      attemptId: `attempt-${starts + 1}`,
+      candidate: { ...description, generationId: "test-b" },
+    }),
+    original: async () => ({ status: "unknown" }),
+  };
+  const runtime: Pick<
+    UpdateRuntime<readonly [DocumentOperation], DocumentOperationResult>,
+    "startUpdate"
+  > = {
+    startUpdate: () => {
+      starts++;
+      if (starts === 1) {
+        return { status: "started", handle };
+      }
+      throw new Error("unknown");
+    },
+  };
+  const updates = createDocumentLiveTestUpdates(browser, runtime, candidate.contract, () => false);
+  assert.equal(updates.start("b").status, "started");
+  assert.equal(updates.last(), handle);
+  assert.equal(updates.attemptId(), "first");
+  assert.equal(updates.start("c").status, "refused");
+  assert.equal(updates.attemptId(), "first");
+  assert.deepEqual(updates.start("b"), { status: "unknown", attemptId: "attempt-2" });
+  assert.equal(updates.last(), undefined);
+  assert.equal(updates.attemptId(), "attempt-2");
+});

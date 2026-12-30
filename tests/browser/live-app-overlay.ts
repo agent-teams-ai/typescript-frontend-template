@@ -24,13 +24,13 @@ export function testLayout(original: string): string {
   );
   output = replaceOnce(
     output,
-    "    return documentOwner.start(setComposition, () => {",
-    "    if (testStopped) { return; }\n    return documentOwner.start((session) => { setComposition(session); setTestHost(session.testHost); }, () => {",
+    "    return documentOwner.start(\n      (session) => {\n        setBound({ session, key: ++sessionKey.current });\n      },\n      (error) => {",
+    "    if (testStopped) { return; }\n    return documentOwner.start(\n      (session) => {\n        setBound({ session, key: ++sessionKey.current });\n        setTestHost(session.testHost);\n      },\n      (error) => {",
   );
   output = replaceOnce(
     output,
-    "  }, [attempt, ownership.recoveryRevision]);",
-    "  }, [attempt, ownership.recoveryRevision, testStopped]);",
+    "  }, [attempt, choice, ownership.recoveryRevision]);",
+    "  }, [attempt, choice, ownership.recoveryRevision, testStopped]);",
   );
   output = replaceOnce(
     output,
@@ -62,7 +62,8 @@ async function requireRelease(report: DocumentBrowserHostCleanup, retry: () => P
     });
   }
 }
-export async function createDocumentApi() {
+export async function createDocumentApi(bootstrap?: "create" | "open") {
+  void bootstrap;
   try {
     const host = await createDocumentLiveTestHost({ testId, bootstrap: created ? "open" : "create" });
     if (host.status !== "ready") { throw new Error("TEST Host was not admitted"); }
@@ -70,6 +71,7 @@ export async function createDocumentApi() {
     return {
       document: host.document,
       views: host.views,
+      updates: undefined,
       testHost: host,
       close: async () => { await requireRelease(await host.close(), host.retryCleanup); },
       retryCleanup: async () => { await requireRelease(await host.retryCleanup(), host.retryCleanup); },

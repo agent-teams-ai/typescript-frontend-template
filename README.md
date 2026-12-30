@@ -67,10 +67,14 @@ The [owner document](docs/owners/starter.md),
 This is the Universal SDK **Library** profile: ordinary compilation, explicit exports
 and real installed archive consumers.
 
-The app currently selects its Document through a static Get Modular composition.
-The separate live preparation and facade are under development; the app does not
-yet use them or admit plugins. Follow the [modular frontend plan](IMPLEMENTATION_PLAN.md#required-modular-frontend)
-for integration, upgrade and platform qualification still required.
+The default app selects its Document through a static Get Modular composition.
+An experimental development-channel web-only build (`pnpm web:live`) connects
+the live session and two build-approved Document generations. It requires an explicit create or open
+choice for its browser journal; document contents remain in memory. Recovery of
+an unknown update across a full reload is not yet qualified, so this mode is not
+ready for product use. The app does not yet admit plugins. Follow the [modular
+frontend plan](IMPLEMENTATION_PLAN.md#required-modular-frontend) for integration,
+upgrade and platform qualification still required.
 
 The experimental live session keeps confirmed state outside LMU generations and
 retains its close result and any cleanup debt. Its caller must supply a trusted

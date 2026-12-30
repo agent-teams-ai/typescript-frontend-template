@@ -47,7 +47,7 @@ function registerLayoutHarness() {
     `import {createElement} from ${reactUrl}; export const Button=({label,onPress,disabled})=>createElement('button',{onClick:onPress,disabled},label);`,
   );
   const tamagui = asModule(
-    `import {createElement,Fragment} from ${reactUrl}; export const Text=({children})=>createElement('span',null,children); export const TamaguiProvider=({children})=>createElement(Fragment,null,children); export const createTamagui=()=>({getCSS:()=>''});`,
+    `import {createElement,Fragment} from ${reactUrl}; export const Text=({children,testID})=>createElement('span',{'data-testid':testID},children); export const TamaguiProvider=({children})=>createElement(Fragment,null,children); export const createTamagui=()=>({getCSS:()=>''});`,
   );
   const themeConfig = asModule("export const createUiConfig=()=>({settings:{}});");
   const themeStyles = asModule("export const installThemeStyles=()=>false;");

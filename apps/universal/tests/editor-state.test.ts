@@ -410,3 +410,32 @@ void test("pre-entry module refusal retains the draft and allows a safe retry", 
     model.dispose();
   }
 });
+
+void test("a canonicalizing generation clears the saved draft and preserves a newer draft", async () => {
+  for (const changeDuringSave of [false, true]) {
+    const pending = deferred<RenameDocumentResult>();
+    const model = createEditorModel({
+      read: async () => ({ status: "empty" }),
+      rename: () => pending.promise,
+    });
+    await model.load();
+    const submitted = "Cafe\u0301";
+    model.setTitle(submitted);
+    const saving = model.save();
+    if (changeDuringSave) {
+      model.setTitle("Newer e\u0301 draft");
+    }
+    pending.resolve({
+      status: "saved",
+      document: { title: submitted.normalize("NFC"), revision: 1 },
+    });
+    await saving;
+    assert.equal(
+      model.getSnapshot().title,
+      changeDuringSave ? "Newer e\u0301 draft" : submitted.normalize("NFC"),
+    );
+    assert.equal(model.getSnapshot().canSave, changeDuringSave);
+    assert.equal(model.getSnapshot().saved?.title, submitted.normalize("NFC"));
+    model.dispose();
+  }
+});
