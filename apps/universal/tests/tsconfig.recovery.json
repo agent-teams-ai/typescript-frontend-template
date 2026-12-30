@@ -8,6 +8,6 @@
     },
     "types": ["node", "react"]
   },
-  "include": ["recovery-render.test.ts"],
+  "include": ["recovery-render.test.ts", "document-live-test-host-fixture.ts"],
   "exclude": ["node_modules"]
 }

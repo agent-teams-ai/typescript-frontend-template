@@ -1,4 +1,7 @@
 import { createLiveTestCustody, type LiveTestCleanup } from "./DocumentLiveTestCustody.ts";
+import { createDocumentLiveTestStore } from "./DocumentLiveTestStore.ts";
+import { createDocumentLiveTestUpdates } from "./DocumentLiveTestUpdates.ts";
+import { createDocumentLiveTestTrace } from "./DocumentLiveTestTrace.ts";
 import type { BrowserAuthorityRefusalCode } from "live-module-updates/browser";
 
 type StartFailureReason = BrowserAuthorityRefusalCode | "authority-disabled" | "start-failed";
@@ -68,7 +71,8 @@ export async function createDocumentLiveTestHost(options: DocumentLiveTestOption
     import("@starter/document-gm/live"),
     import("@starter/document-gm-contracts"),
   ]);
-  const store = createMemoryDocumentStore();
+  const controlled = createDocumentLiveTestStore(createMemoryDocumentStore());
+  const loads = { a: 0, b: 0 };
   let authority: Awaited<ReturnType<typeof browserApi.openBrowserAuthorityStore>>;
   try {
     authority = await browserApi.openBrowserAuthorityStore({
@@ -103,16 +107,27 @@ export async function createDocumentLiveTestHost(options: DocumentLiveTestOption
         ? await authority.create(domain)
         : await authority.openExisting(domain);
     custody.setBrowser(browser);
-    const attachment = await browser.attach({
-      preparation: live.createDocumentPreparation(store, (candidate) => {
-        if (candidate.closureId !== initial.closureId) {
-          throw new Error("The TEST closure was not admitted by this build.");
-        }
+    const preparation = live.createDocumentPreparation(controlled.store, async (candidate) => {
+      if (candidate.closureId === "test/document/a") {
+        loads.a++;
         return live.documentEntry;
-      }),
+      }
+      if (candidate.closureId === "test/document/b") {
+        const { createDocumentTestEntryB } = await import("./DocumentLiveTestEntryB.ts");
+        loads.b++;
+        return createDocumentTestEntryB(() => {
+          trace.finalizedB();
+        });
+      }
+      throw new Error("The TEST closure was not admitted by this build.");
+    });
+    const trace = createDocumentLiveTestTrace(preparation);
+    const attachment = await browser.attach({
+      preparation: trace.preparation,
       compatibility: {
         check: ({ candidate }) =>
-          candidate.closureId === initial.closureId &&
+          (candidate.closureId === "test/document/a" ||
+            candidate.closureId === "test/document/b") &&
           candidate.contract.id === initial.contract.id &&
           candidate.contract.revision === initial.contract.revision
             ? { status: "compatible" }
@@ -125,12 +140,39 @@ export async function createDocumentLiveTestHost(options: DocumentLiveTestOption
     }
     const session = await live.createLiveDocumentSession(attachment.runtime);
     custody.setLive(session);
+    let closing = false;
+    const updates = createDocumentLiveTestUpdates(
+      browser,
+      attachment.runtime,
+      initial.contract,
+      () => closing,
+    );
     return {
       status: "ready",
       mode: "test-web",
       document: session.document,
       views: session.views,
-      close: custody.close,
+      holdNextRead() {
+        if (closing) {
+          throw new Error("The TEST Host is closing.");
+        }
+        return controlled.holdNextRead();
+      },
+      startUpdate: updates.start,
+      lastUpdate: updates.last,
+      original: updates.original,
+      inspect() {
+        return Object.freeze({
+          closureId: browser.inspect().candidate.closureId,
+          loadsA: loads.a,
+          loadsB: loads.b,
+        });
+      },
+      trace: () => trace.snapshot(),
+      close() {
+        closing = true;
+        return custody.close();
+      },
       retryCleanup: custody.retryCleanup,
       originalCleanup: custody.original,
     } as const;

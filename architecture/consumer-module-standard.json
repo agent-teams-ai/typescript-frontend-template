@@ -13,12 +13,14 @@
   "featureAuthority": "architecture/feature-module-standard.json",
   "roots": [
     "packages/document-gm-contracts/src",
-    "packages/document-gm/src"
+    "packages/document-gm/src",
+    "apps/universal/composition"
   ],
   "pending": [
     "Review the selected standard against the completed consumer implementation.",
     "Enforce composition boundaries and missing-provider rejection in the ordinary check.",
-    "Qualify static and dynamic Host lifetimes and extension admission on supported targets."
+    "Qualify static and dynamic Host lifetimes and extension admission on supported targets.",
+    "Classify and qualify the build-gated synthetic web TEST Host and its test-only Document generation before production adoption."
   ],
   "retainedEvidence": {
     "path": "architecture/standards/get-modular-common-assembly-1f16208.md",

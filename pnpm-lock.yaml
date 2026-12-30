@@ -195,9 +195,18 @@ importers:
       '@expo/metro-runtime':
         specifier: 'catalog:'
         version: 58.0.19(@expo/log-box@58.0.16)(expo@58.1.5)(react-dom@19.3.1(react@19.3.1))(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
+      '@get-modular/assembly':
+        specifier: 'catalog:'
+        version: 0.9.0
+      '@get-modular/core':
+        specifier: 'catalog:'
+        version: 0.9.0
       '@get-modular/observation':
         specifier: 'catalog:'
         version: 0.3.0(@get-modular/resources@0.3.0)
+      '@get-modular/resources':
+        specifier: 'catalog:'
+        version: 0.3.0
       '@starter/document':
         specifier: workspace:*
         version: link:../../packages/document

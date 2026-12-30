@@ -8,7 +8,9 @@ const bundles = await Promise.all(
   ["0", "1"].map(async (flag) => {
     const result = await build({
       entryPoints: [
-        fileURLToPath(new URL("./document-live-test-host-fixture.ts", import.meta.url)),
+        fileURLToPath(
+          new URL("../../apps/universal/tests/document-live-test-host-fixture.ts", import.meta.url),
+        ),
       ],
       bundle: true,
       platform: "browser",
@@ -31,7 +33,11 @@ const host: RequestListener = (request, response) => {
     response.end(bundle);
   } else if (request.url === "/off" || request.url === "/on") {
     response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-    response.end(`<!doctype html><html lang="en"><script src="${request.url}.js"></script></html>`);
+    response.end(
+      request.url === "/off"
+        ? '<!doctype html><html lang="en"><script src="/off.js"></script></html>'
+        : '<!doctype html><html lang="en"><script src="/on.js"></script></html>',
+    );
   } else {
     response.writeHead(404).end();
   }
@@ -59,7 +65,7 @@ await runBrowserSmoke(
         actual,
         mode === "off"
           ? "off: no browser authority acquired"
-          : "on: initial GM attached, saved, domain locked, journal reopened",
+          : "on: A retained, B saved, C refused, receipt reopened",
       );
     }
   },

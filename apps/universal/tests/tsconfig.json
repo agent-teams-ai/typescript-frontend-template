@@ -1,5 +1,5 @@
 {
   "extends": "../../../tsconfig.tooling.json",
   "include": ["*.ts"],
-  "exclude": ["recovery-render.test.ts"]
+  "exclude": ["recovery-render.test.ts", "document-live-test-host-fixture.ts"]
 }
