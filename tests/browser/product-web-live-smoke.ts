@@ -60,7 +60,7 @@ await runBrowserSmoke("product web live explicit create/open", host, async ({ or
   // Incognito contexts cannot make storage persistent. Use a disposable real profile.
   const context = await chromium.launchPersistentContext(
     await mkdtemp(join(tmpdir(), "frontend-live-profile-")),
-    { headless: true },
+    { channel: "chromium", headless: true },
   );
   const page = context.pages()[0] ?? (await context.newPage());
   const errors: string[] = [];
@@ -85,9 +85,12 @@ await runBrowserSmoke("product web live explicit create/open", host, async ({ or
     });
     await cdp.detach();
     await page.goto(origin);
-    assert.equal(await page.evaluate(() => navigator.storage.persist()), true);
-    assert.equal(await page.evaluate(() => navigator.storage.persisted()), true);
     await page.getByText("Local journal identity:", { exact: false }).waitFor();
+    await page.getByRole("button", { name: "Open existing journal", exact: true }).click();
+    await page.getByText("Persistent browser storage is required", { exact: false }).waitFor();
+    await page.getByRole("button", { name: "Request persistent storage", exact: true }).click();
+    await page.getByText("Persistent storage is available", { exact: false }).waitFor();
+    assert.equal(await page.evaluate(() => navigator.storage.persisted()), true);
     await page.getByRole("button", { name: "Open existing journal", exact: true }).click();
     try {
       await page.getByText("No existing journal was found.", { exact: false }).waitFor();

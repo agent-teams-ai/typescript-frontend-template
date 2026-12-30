@@ -19,7 +19,11 @@ function documentRefusalMessage(code: string): string {
     case "domain-busy":
       return "Another tab owns this journal. Close that tab, then choose Open existing journal.";
     case "persistence-required":
-      return "Persistent browser storage is required. Enable it or use a browser that supports it.";
+      return "Persistent browser storage is required for the local update journal.";
+    case "persistence-denied":
+      return "The browser did not grant persistent storage. Check its settings or use another browser.";
+    case "persistence-granted":
+      return "Persistent storage is available. Open the existing journal to continue.";
     case "storage-unavailable":
     case "storage-blocked":
       return "Browser storage is unavailable or blocked. Check browser storage settings before trying again.";
@@ -64,6 +68,7 @@ export default function RootLayout() {
   const [attempt, setAttempt] = useState(0);
   const [choice, setChoice] = useState<"create" | "open" | undefined>();
   const [refusal, setRefusal] = useState("");
+  const [requestingStorage, setRequestingStorage] = useState(false);
   const [canCreate, setCanCreate] = useState(() => startup.canCreate());
   const ownership = useSyncExternalStore(
     documentOwner.subscribe,
@@ -117,9 +122,29 @@ export default function RootLayout() {
           </Text>
           <Text>Document data is stored in memory. The local update journal is separate.</Text>
           {refusal ? <Text>{documentRefusalMessage(refusal)}</Text> : null}
+          {refusal === "persistence-required" || refusal === "persistence-denied" ? (
+            <Button
+              label="Request persistent storage"
+              disabled={requestingStorage}
+              onPress={() => {
+                setRequestingStorage(true);
+                const requestStorage = async () => {
+                  try {
+                    const granted = await documentStartupPolicy.requestPersistence();
+                    setRefusal(granted ? "persistence-granted" : "persistence-denied");
+                  } catch {
+                    setRefusal("persistence-denied");
+                  } finally {
+                    setRequestingStorage(false);
+                  }
+                };
+                void requestStorage();
+              }}
+            />
+          ) : null}
           <Button
             label="Create local journal"
-            disabled={!canCreate}
+            disabled={!canCreate || requestingStorage}
             onPress={() => {
               requested = "create";
               setRefusal("");
@@ -128,6 +153,7 @@ export default function RootLayout() {
           />
           <Button
             label="Open existing journal"
+            disabled={requestingStorage}
             onPress={() => {
               requested = "open";
               setRefusal("");

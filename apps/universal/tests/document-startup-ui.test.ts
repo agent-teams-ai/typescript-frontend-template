@@ -37,7 +37,7 @@ function registerLayoutHarness() {
     "export const createDocumentApi=(choice)=>globalThis.__documentSessionTestFactory(choice);",
   );
   const policy = asModule(
-    "export const documentStartupPolicy={requiresDecision:true,identityLabel:'product',isDefinitelyMissing:()=>false};",
+    "export const documentStartupPolicy={requiresDecision:true,identityLabel:'product',isDefinitelyMissing:()=>false,requestPersistence:()=>globalThis.__requestDocumentPersistence()};",
   );
   return registerHooks({
     resolve(specifier, context, nextResolve) {
@@ -110,20 +110,24 @@ void test("unknown open disables create in the real layout", async () => {
     "document",
     "IS_REACT_ACT_ENVIRONMENT",
     "__documentSessionTestFactory",
+    "__requestDocumentPersistence",
   ] as const;
   const previous = keys.map((key) => ({
     key,
     descriptor: Object.getOwnPropertyDescriptor(globalThis, key),
   }));
   const calls: string[] = [];
+  let requestGranted = false;
+  let refusal = "unknown";
   Object.assign(globalThis, {
     window: dom.window,
     document: dom.window.document,
     IS_REACT_ACT_ENVIRONMENT: true,
     __documentSessionTestFactory: async (choice: string) => {
       calls.push(choice);
-      throw new Error("unknown");
+      throw Object.assign(new Error(refusal), { code: refusal });
     },
+    __requestDocumentPersistence: async () => requestGranted,
   });
   const { default: Layout } = (await import("../app/_layout.tsx")) as { default: ComponentType };
   const container = dom.window.document.getElementById("root");
@@ -148,6 +152,35 @@ void test("unknown open disables create in the real layout", async () => {
     assert.ok(create);
     assert.equal(create.disabled, true);
     assert.match(container.textContent, /outcome could not be confirmed/iu);
+    refusal = "persistence-required";
+    const retryOpen = findButton("Open existing journal");
+    assert.ok(retryOpen);
+    await act(async () => {
+      retryOpen.click();
+      await new Promise<void>((resolve) => {
+        setImmediate(resolve);
+      });
+    });
+    const request = findButton("Request persistent storage");
+    assert.ok(request);
+    await act(async () => {
+      request.click();
+      await new Promise<void>((resolve) => {
+        setImmediate(resolve);
+      });
+    });
+    assert.match(container.textContent, /did not grant persistent storage/iu);
+    assert.equal(findButton("Create local journal")?.disabled, true);
+    requestGranted = true;
+    await act(async () => {
+      request.click();
+      await new Promise<void>((resolve) => {
+        setImmediate(resolve);
+      });
+    });
+    assert.match(container.textContent, /persistent storage is available/iu);
+    assert.equal(findButton("Create local journal")?.disabled, true);
+    assert.deepEqual(calls, ["open", "open"]);
   } finally {
     await act(async () => {
       root.unmount();
