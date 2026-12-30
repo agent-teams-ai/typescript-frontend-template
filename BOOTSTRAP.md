@@ -171,6 +171,15 @@ For copies based on the reviewed [`4090baa8faedbcd5e4f10b85e449ac49a34dbdc6`](ht
 
 Roll back source, lock and built assets to the last qualified product release as one change. Preserve old profiles and unresolved command receipts; rolling back client code does not undo a server write or safely reverse a data migration. Restore an old namespace only after proving its ownership. Record withheld targets and any migration still pending rather than claiming the whole product is qualified.
 
+The modular frontend does not yet have an automatic upgrade for existing copies.
+The synthetic guidance fixture tests one exact managed passage using the shared
+repository-mutation package; it is not a product migration. The current shared
+transaction is limited to 32 operations and does not support apply or recovery on
+Windows. A complete upgrade must first establish the source revision and product
+identities, preserve local features and storage, and provide a recoverable plan
+for all owned changes and the lockfile. Splitting the upgrade into independent
+transactions does not make the whole upgrade atomic.
+
 ## Qualification record
 
 ### Modular frontend qualification in progress

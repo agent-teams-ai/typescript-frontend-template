@@ -1,6 +1,7 @@
 import {
   createDocumentLiveTestHost,
   DocumentLiveTestStartError,
+  type DocumentLiveTestOptions,
 } from "../composition/DocumentLiveTestHost.web.ts";
 
 function expect(value: boolean, message: string): asserts value {
@@ -47,8 +48,13 @@ async function checkInvalidIdentity(): Promise<void> {
       return "synthetic";
     },
   };
+  const options: DocumentLiveTestOptions = { testId: "placeholder", bootstrap: "create" };
+  expect(
+    Reflect.set(options, "testId", invalid),
+    "TEST setup could not install the invalid identity",
+  );
   try {
-    await createDocumentLiveTestHost({ testId: invalid as unknown as string, bootstrap: "create" });
+    await createDocumentLiveTestHost(options);
     throw new Error("A non-string identity was accepted");
   } catch (error) {
     expect(error instanceof TypeError && !coerced, "A non-string identity was coerced");
