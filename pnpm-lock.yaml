@@ -39,9 +39,6 @@ catalogs:
     '@tamagui/config':
       specifier: 3.3.3
       version: 3.3.3
-    esbuild:
-      specifier: 0.28.2
-      version: 0.28.2
     expo:
       specifier: 58.1.5
       version: 58.1.5
@@ -147,7 +144,7 @@ importers:
         specifier: 24.19.5
         version: 24.19.5
       esbuild:
-        specifier: 'catalog:'
+        specifier: 0.28.2
         version: 0.28.2
       expo-server:
         specifier: 'catalog:'
@@ -272,7 +269,7 @@ importers:
         specifier: 10.1.0
         version: 10.1.0
       esbuild:
-        specifier: 'catalog:'
+        specifier: 0.28.2
         version: 0.28.2
       jsdom:
         specifier: 31.3.0

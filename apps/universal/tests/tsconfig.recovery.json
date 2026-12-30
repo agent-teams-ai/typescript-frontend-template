@@ -1,6 +1,11 @@
 {
   "extends": "../tsconfig.json",
   "compilerOptions": {
+    "skipLibCheck": false,
+    "paths": {
+      "@agent-teams/ui-tamagui": ["./recovery-controls.d.ts"],
+      "tamagui": ["./recovery-controls.d.ts"]
+    },
     "types": ["node", "react"]
   },
   "include": ["recovery-render.test.ts"],

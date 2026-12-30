@@ -77,7 +77,7 @@
     "@starter/document-gm-contracts": "workspace:*",
     "@types/debug": "4.1.13",
     "@types/node": "24.19.5",
-    "esbuild": "catalog:",
+    "esbuild": "0.28.2",
     "expo-server": "catalog:",
     "live-module-updates": "catalog:",
     "node-or-bun": "0.3.0",

@@ -84,7 +84,7 @@ boundaries:
       runtimeReferences: []
   - id: universal.ui
     roots: [apps/universal/app/index.tsx, apps/universal/app/appearance.tsx, apps/universal/src, apps/universal/tamagui-config.ts]
-    entrypoints: [apps/universal/app/index.tsx, apps/universal/app/appearance.tsx, apps/universal/src/components/DocumentSession/DocumentSession.tsx, apps/universal/src/theme/ThemeProvider/ThemeProvider.tsx, apps/universal/tamagui-config.ts, apps/universal/src/productIdentity.ts, apps/universal/src/theme/tokens.ts, apps/universal/src/components/DocumentEditorState/editorModel.ts, apps/universal/src/components/DocumentEditorState/useDocumentEditor.ts, apps/universal/src/theme/ThemeProvider/themeChoices.ts, apps/universal/src/theme/ThemeProvider/themeCookie.ts, apps/universal/src/theme/ThemeProvider/themeRequest.web.tsx]
+    entrypoints: [apps/universal/app/index.tsx, apps/universal/app/appearance.tsx, apps/universal/src/components/DocumentRecovery/DocumentRecovery.tsx, apps/universal/src/components/DocumentSession/DocumentSession.tsx, apps/universal/src/theme/ThemeProvider/ThemeProvider.tsx, apps/universal/tamagui-config.ts, apps/universal/src/productIdentity.ts, apps/universal/src/theme/tokens.ts, apps/universal/src/components/DocumentEditorState/editorModel.ts, apps/universal/src/components/DocumentEditorState/useDocumentEditor.ts, apps/universal/src/theme/ThemeProvider/themeChoices.ts, apps/universal/src/theme/ThemeProvider/themeCookie.ts, apps/universal/src/theme/ThemeProvider/themeRequest.web.tsx]
     allow:
       boundaries: [document.ports]
       packages: ["@agent-teams/ui-tamagui", "@starter/document-contracts", expo-router, expo-server, expo-status-bar, react, react-native, react-native-safe-area-context, tamagui]
