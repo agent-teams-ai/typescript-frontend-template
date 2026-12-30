@@ -50,9 +50,9 @@ function createCommands(
   document: DocumentApi,
   refresh: () => EditorSnapshot,
   publish: () => void,
-  current: (token: number) => boolean,
-  snapshot: () => ConfirmedDocument,
+  view: { current: (token: number) => boolean; snapshot: () => ConfirmedDocument },
 ) {
+  const { current, snapshot } = view;
   async function load() {
     if (data.closed || data.phase === "unknown") {
       return;
@@ -253,14 +253,10 @@ export function createEditorModel(document: DocumentApi, view: ConfirmedDocument
   const current = (token: number) => !data.closed && token === data.generation;
   const snapshot = () => view.getSnapshot();
 
-  const { load, save, review, resolve } = createCommands(
-    data,
-    document,
-    refresh,
-    publish,
+  const { load, save, review, resolve } = createCommands(data, document, refresh, publish, {
     current,
     snapshot,
-  );
+  });
   return {
     subscribe: (listener: () => void) => {
       if (!data.closed) {
