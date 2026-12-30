@@ -84,10 +84,7 @@ function requireCandidate(candidate: unknown): void {
 }
 
 function requireDeclaration(entry: unknown): void {
-  if (
-    !isRecord(entry) ||
-    !isRecord(entry.declaration)
-  ) {
+  if (!isRecord(entry) || !isRecord(entry.declaration)) {
     throw new DocumentAdmissionError("The generation declaration is missing or malformed.");
   }
   const declaration = entry.declaration;
