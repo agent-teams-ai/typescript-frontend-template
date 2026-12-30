@@ -59,7 +59,10 @@ await runBrowserSmoke("product web live explicit create/open", host, async ({ pa
   // This is a qualification precondition, not a substitute for the product consent flow.
   const cdp = await page.context().newCDPSession(page);
   const { targetInfo } = await cdp.send("Target.getTargetInfo");
-  assert.ok(targetInfo.browserContextId, "A separate browser context is required");
+  assert.ok(
+    targetInfo.browserContextId !== undefined && targetInfo.browserContextId !== "",
+    "A separate browser context is required",
+  );
   await cdp.send("Browser.grantPermissions", {
     origin,
     permissions: ["durableStorage"],
