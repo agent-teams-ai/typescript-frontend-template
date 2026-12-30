@@ -2,9 +2,15 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { assemblyFor, declareModule, formatFailure, input } from "@get-modular/assembly";
 import { StoreCapability, type DocumentCapabilities } from "@starter/document-gm-contracts";
-import { confirmedViewEntry, documentEntry, documentGroup } from "@starter/document-gm/testing";
+import {
+  confirmedViewEntry,
+  documentEntry,
+  documentGroup,
+  createDocumentCompositionForTest,
+  createDocumentLifetime,
+} from "@starter/document-gm/testing";
 import { createMemoryDocumentStore } from "@starter/document/memory";
-import { createDocumentComposition } from "@starter/document-gm";
+import { createDocumentComposition, DocumentCompositionStartError } from "@starter/document-gm";
 
 const makeInput = (name: string) =>
   input<DocumentCapabilities>()(
@@ -380,4 +386,52 @@ void test("write admission is reserved before reading a command and capture fail
   } finally {
     await composition.close();
   }
+});
+
+void test("static activation cleanup debt preserves its original cause and an explicit retry", async () => {
+  const real = createDocumentLifetime();
+  const activationError = new Error("TEST activation failure");
+  const cleanupError = new Error("TEST cleanup failure");
+  let attempts = 0;
+  const lifetime: ReturnType<typeof createDocumentLifetime> = {
+    ...real,
+    get resources(): typeof real.resources {
+      throw activationError;
+    },
+    close: async () => {
+      attempts++;
+      if (attempts < 3) {
+        throw cleanupError;
+      }
+      await real.close();
+    },
+  };
+  try {
+    await createDocumentCompositionForTest(createMemoryDocumentStore(), () => lifetime);
+    assert.fail("Expected activation failure");
+  } catch (error) {
+    assert.ok(error instanceof DocumentCompositionStartError);
+    assert.equal(error.cause, activationError);
+    assert.equal(error.cleanupError, cleanupError);
+    assert.equal(attempts, 1);
+    await assert.rejects(error.retryCleanup(), cleanupError);
+    assert.equal(attempts, 2);
+    await error.retryCleanup();
+    assert.equal(attempts, 3);
+  }
+});
+
+void test("a static activation failure whose cleanup succeeds preserves the original error", async () => {
+  const real = createDocumentLifetime();
+  const activationError = new Error("TEST activation failure");
+  const lifetime: ReturnType<typeof createDocumentLifetime> = {
+    ...real,
+    get resources(): typeof real.resources {
+      throw activationError;
+    },
+  };
+  await assert.rejects(
+    createDocumentCompositionForTest(createMemoryDocumentStore(), () => lifetime),
+    activationError,
+  );
 });

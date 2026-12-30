@@ -1,0 +1,18 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "skipLibCheck": false,
+    "types": ["node", "react"],
+    "paths": {
+      "expo-router": ["./session-owner-seams/router.d.ts"],
+      "@agent-teams/ui-tamagui": ["./session-owner-controls.d.ts"],
+      "@agent-teams/ui-tamagui/config": ["./session-owner-seams/ui-config.d.ts"],
+      "@agent-teams/ui-tamagui/styles": ["./session-owner-seams/ui-styles.d.ts"],
+      "tamagui": ["./session-owner-seams/tamagui.d.ts"],
+      "expo-status-bar": ["./session-owner-seams/status-bar.d.ts"],
+      "react-native": ["./session-owner-seams/native.d.ts"]
+    }
+  },
+  "include": ["session-owner-render.test.ts"],
+  "exclude": ["node_modules"]
+}

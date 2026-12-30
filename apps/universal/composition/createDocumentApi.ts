@@ -1,7 +1,16 @@
 import { createMemoryDocumentStore } from "@starter/document/memory";
-import { createDocumentComposition } from "@starter/document-gm";
+import { createDocumentComposition, DocumentCompositionStartError } from "@starter/document-gm";
+import { DocumentSessionCleanupError } from "./DocumentSessionOwner";
 
 /** Each mounted application owns a store and its composition lifetime. */
-export function createDocumentApi() {
-  return createDocumentComposition(createMemoryDocumentStore());
+export async function createDocumentApi() {
+  try {
+    const composition = await createDocumentComposition(createMemoryDocumentStore());
+    return { ...composition, retryCleanup: () => composition.close() };
+  } catch (error) {
+    if (error instanceof DocumentCompositionStartError) {
+      throw new DocumentSessionCleanupError(error, () => error.retryCleanup());
+    }
+    throw error;
+  }
 }

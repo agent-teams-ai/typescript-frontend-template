@@ -11,6 +11,7 @@
       "apps/universal/tsconfig.json",
       "apps/universal/tests/tsconfig.json",
       "apps/universal/tests/tsconfig.recovery.json",
+      "apps/universal/tests/tsconfig.session-owner.json",
       "apps/desktop/tsconfig.json"
     ]
   },

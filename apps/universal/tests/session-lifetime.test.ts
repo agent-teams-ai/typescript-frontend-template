@@ -1,110 +1,303 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { startDocumentSession } from "../composition/startDocumentSession.ts";
 
 const fail = (error: unknown) => assert.fail(String(error));
 
-void test("a late setup is closed once and never publishes after teardown", async () => {
-  const pending = Promise.withResolvers<{ close(): Promise<void> }>();
-  let closed = 0;
-  let published = 0;
-  const errors: unknown[] = [];
-  const stop = startDocumentSession(
-    () => pending.promise,
-    () => published++,
-    (error) => errors.push(error),
-    (error) => errors.push(error),
-  );
-  stop();
-  stop();
-  pending.resolve({
-    close: async () => {
-      closed++;
-    },
+void test("owner serializes a strict remount behind a late setup and its actual close", async () => {
+  const { createDocumentSessionOwner } = await import("../composition/DocumentSessionOwner.ts");
+  const first = Promise.withResolvers<{
+    id: string;
+    close(): Promise<void>;
+    retryCleanup(): Promise<void>;
+  }>();
+  const closedFirst = Promise.withResolvers<void>();
+  const opened: string[] = [];
+  const published: string[] = [];
+  let calls = 0;
+  let firstCloses = 0;
+  const owner = createDocumentSessionOwner(async () => {
+    calls++;
+    if (calls === 1) {
+      opened.push("first");
+      return await first.promise;
+    }
+    opened.push("second");
+    return { id: "second", close: async () => {}, retryCleanup: async () => {} };
   });
-  await pending.promise;
-  await Promise.resolve();
-  assert.equal(published, 0);
-  assert.equal(closed, 1);
-  assert.deepEqual(errors, []);
-});
-
-void test("a late first setup cannot overwrite the second mount", async () => {
-  const first = Promise.withResolvers<{ id: string; close(): Promise<void> }>();
-  const ready: string[] = [];
-  const closed: string[] = [];
-  const makeSession = (id: string) => ({
-    id,
-    close: async () => {
-      closed.push(id);
-    },
+  const stopFirst = owner.start((s) => {
+    published.push(s.id);
+  }, fail);
+  await new Promise<void>((resolve) => {
+    setImmediate(resolve);
   });
-  const stopFirst = startDocumentSession(
-    () => first.promise,
-    (value) => ready.push(value.id),
-    fail,
-    fail,
-  );
   stopFirst();
-  const stopSecond = startDocumentSession(
-    async () => makeSession("second"),
-    (value) => ready.push(value.id),
-    fail,
-    fail,
-  );
-  await Promise.resolve();
-  first.resolve(makeSession("first"));
-  await first.promise;
-  await Promise.resolve();
-  assert.deepEqual(ready, ["second"]);
-  assert.deepEqual(closed, ["first"]);
+  stopFirst();
+  const stopSecond = owner.start((s) => {
+    published.push(s.id);
+  }, fail);
+  first.resolve({
+    id: "first",
+    close: () => {
+      firstCloses++;
+      return closedFirst.promise;
+    },
+    retryCleanup: () => closedFirst.promise,
+  });
+  await new Promise<void>((resolve) => {
+    setImmediate(resolve);
+  });
+  assert.deepEqual(opened, ["first"]);
+  assert.deepEqual(published, []);
+  closedFirst.resolve();
+  await new Promise<void>((resolve) => {
+    setImmediate(resolve);
+  });
+  assert.deepEqual(opened, ["first", "second"]);
+  assert.deepEqual(published, ["second"]);
+  assert.equal(firstCloses, 1);
   stopSecond();
-  assert.deepEqual(closed, ["first", "second"]);
+  await new Promise<void>((resolve) => {
+    setImmediate(resolve);
+  });
 });
 
-void test("a ready session closes once and setup failures are suppressed after teardown", async () => {
-  const failed = Promise.withResolvers<{ close(): Promise<void> }>();
-  const errors: unknown[] = [];
-  let closed = 0;
-  const stopReady = startDocumentSession(
-    async () => ({
+void test("owner retains cleanup debt across unmount, blocks remount, and coalesces explicit retry", async () => {
+  const { createDocumentSessionOwner } = await import("../composition/DocumentSessionOwner.ts");
+  const recovery = Promise.withResolvers<void>();
+  let opens = 0;
+  let closes = 0;
+  let retries = 0;
+  const failures: unknown[] = [];
+  const owner = createDocumentSessionOwner(async () => {
+    opens++;
+    const thisOpen = opens;
+    return {
       close: async () => {
-        closed++;
+        closes++;
+        if (thisOpen === 1) {
+          throw new Error("TEST close debt");
+        }
       },
-    }),
-    () => null,
-    (error) => errors.push(error),
-    (error) => errors.push(error),
+      retryCleanup: async () => {
+        retries++;
+        await recovery.promise;
+      },
+    };
+  });
+  const stop = owner.start(
+    () => {},
+    (error) => {
+      failures.push(error);
+    },
   );
-  await Promise.resolve();
-  stopReady();
-  stopReady();
-  const stopFailed = startDocumentSession(
-    () => failed.promise,
-    () => null,
-    (error) => errors.push(error),
-    (error) => errors.push(error),
+  await new Promise<void>((resolve) => {
+    setImmediate(resolve);
+  });
+  stop();
+  await new Promise<void>((resolve) => {
+    setImmediate(resolve);
+  });
+  assert.equal(owner.getSnapshot().status, "cleanup-required");
+  const stopBlocked = owner.start(
+    () => {
+      assert.fail("must not publish while debt exists");
+    },
+    (error) => {
+      failures.push(error);
+    },
   );
-  stopFailed();
-  failed.reject(new Error("late setup failure"));
-  await failed.promise.catch(() => null);
-  assert.equal(closed, 1);
-  assert.deepEqual(errors, []);
+  await new Promise<void>((resolve) => {
+    setImmediate(resolve);
+  });
+  assert.equal(opens, 1);
+  assert.equal(failures.length, 1);
+  const firstRetry = owner.retryCleanup();
+  assert.equal(owner.retryCleanup(), firstRetry);
+  assert.equal(owner.getSnapshot().status, "recovering");
+  recovery.resolve();
+  assert.equal(await firstRetry, true);
+  assert.equal(closes, 1);
+  assert.equal(retries, 1);
+  assert.deepEqual(owner.getSnapshot(), { status: "available", recoveryRevision: 1 });
+  stopBlocked();
+  const stopAfter = owner.start(() => {}, fail);
+  await new Promise<void>((resolve) => {
+    setImmediate(resolve);
+  });
+  assert.equal(opens, 2);
+  stopAfter();
+  await new Promise<void>((resolve) => {
+    setImmediate(resolve);
+  });
+  assert.equal(closes, 2);
+  assert.equal(owner.getSnapshot().status, "available");
 });
 
-void test("cleanup failure is reported even when setup finishes after teardown", async () => {
-  const pending = Promise.withResolvers<{ close(): Promise<void> }>();
-  const cleanupFailure = new Error("close failed");
-  const errors: unknown[] = [];
-  const stop = startDocumentSession(
-    () => pending.promise,
-    () => assert.fail("late session must not publish"),
-    (error) => errors.push(error),
-    (error) => errors.push(error),
-  );
+void test("late startup cleanup debt remains recoverable without a mounted listener", async () => {
+  const { createDocumentSessionOwner, DocumentSessionCleanupError } =
+    await import("../composition/DocumentSessionOwner.ts");
+  const opening = Promise.withResolvers<{
+    close(): Promise<void>;
+    retryCleanup(): Promise<void>;
+  }>();
+  let recovered = 0;
+  const owner = createDocumentSessionOwner(() => opening.promise);
+  const stop = owner.start(() => {
+    assert.fail("must not publish");
+  }, fail);
+  await new Promise<void>((resolve) => {
+    setImmediate(resolve);
+  });
   stop();
-  pending.resolve({ close: () => Promise.reject(cleanupFailure) });
-  await pending.promise;
-  await Promise.resolve();
-  assert.deepEqual(errors, [cleanupFailure]);
+  opening.reject(
+    new DocumentSessionCleanupError(new Error("TEST startup cleanup debt"), async () => {
+      recovered++;
+    }),
+  );
+  await new Promise<void>((resolve) => {
+    setImmediate(resolve);
+  });
+  assert.equal(owner.getSnapshot().status, "cleanup-required");
+  assert.deepEqual(owner.inspectCleanup(), {
+    stage: "startup",
+    original: "cleanup-incomplete",
+    latest: "cleanup-incomplete",
+    retryAttempts: 0,
+  });
+  assert.equal(await owner.retryCleanup(), true);
+  assert.equal(recovered, 1);
+  assert.equal(owner.getSnapshot().recoveryRevision, 1);
+  assert.equal(owner.inspectCleanup(), undefined);
+});
+
+void test("a failed retry retains debt and a later explicit retry can release it", async () => {
+  const { createDocumentSessionOwner } = await import("../composition/DocumentSessionOwner.ts");
+  let closes = 0;
+  const owner = createDocumentSessionOwner(async () => {
+    const cleanup = async () => {
+      closes++;
+      if (closes === 1) {
+        throw new Error("TEST original secret");
+      }
+      if (closes === 2) {
+        throw new TypeError("TEST retry secret");
+      }
+    };
+    return { close: cleanup, retryCleanup: cleanup };
+  });
+  const stop = owner.start(() => {}, fail);
+  await new Promise<void>((resolve) => {
+    setImmediate(resolve);
+  });
+  stop();
+  await new Promise<void>((resolve) => {
+    setImmediate(resolve);
+  });
+  assert.deepEqual(owner.inspectCleanup(), {
+    stage: "close",
+    original: "error",
+    latest: "error",
+    retryAttempts: 0,
+  });
+  assert.equal(await owner.retryCleanup(), false);
+  assert.equal(owner.getSnapshot().status, "cleanup-required");
+  const diagnostic = owner.inspectCleanup();
+  assert.deepEqual(diagnostic, {
+    stage: "close",
+    original: "error",
+    latest: "type-error",
+    retryAttempts: 1,
+  });
+  assert.equal(JSON.stringify(diagnostic).includes("secret"), false);
+  assert.equal(await owner.retryCleanup(), true);
+  assert.equal(owner.getSnapshot().status, "available");
+  assert.equal(owner.inspectCleanup(), undefined);
+  assert.equal(closes, 3);
+});
+
+void test("an opaque thrown cleanup value cannot discard the explicit retry handle", async () => {
+  const { createDocumentSessionOwner } = await import("../composition/DocumentSessionOwner.ts");
+  const opaque = new Proxy(new Error("TEST opaque"), {
+    getPrototypeOf: () => {
+      throw new Error("TEST opaque value");
+    },
+  });
+  let retried = 0;
+  const owner = createDocumentSessionOwner(async () => ({
+    close: async () => {
+      throw opaque;
+    },
+    retryCleanup: async () => {
+      retried++;
+    },
+  }));
+  const stop = owner.start(() => {}, fail);
+  await new Promise<void>((resolve) => {
+    setImmediate(resolve);
+  });
+  stop();
+  await new Promise<void>((resolve) => {
+    setImmediate(resolve);
+  });
+  assert.deepEqual(owner.inspectCleanup(), {
+    stage: "close",
+    original: "non-error",
+    latest: "non-error",
+    retryAttempts: 0,
+  });
+  assert.equal(await owner.retryCleanup(), true);
+  assert.equal(retried, 1);
+  assert.equal(owner.inspectCleanup(), undefined);
+});
+
+void test("a ready session closes once and late ordinary startup failure is not published", async () => {
+  const { createDocumentSessionOwner } = await import("../composition/DocumentSessionOwner.ts");
+  const opening = Promise.withResolvers<{
+    close(): Promise<void>;
+    retryCleanup(): Promise<void>;
+  }>();
+  const failures: unknown[] = [];
+  let calls = 0;
+  let closes = 0;
+  const owner = createDocumentSessionOwner(async () => {
+    calls++;
+    return calls === 1
+      ? {
+          close: async () => {
+            closes++;
+          },
+          retryCleanup: async () => {},
+        }
+      : await opening.promise;
+  });
+  const stopReady = owner.start(
+    () => {},
+    (error) => {
+      failures.push(error);
+    },
+  );
+  await new Promise<void>((resolve) => {
+    setImmediate(resolve);
+  });
+  stopReady();
+  stopReady();
+  const stopFailed = owner.start(
+    () => {
+      assert.fail("must not publish");
+    },
+    (error) => {
+      failures.push(error);
+    },
+  );
+  await new Promise<void>((resolve) => {
+    setImmediate(resolve);
+  });
+  stopFailed();
+  opening.reject(new Error("TEST late startup failure"));
+  await new Promise<void>((resolve) => {
+    setImmediate(resolve);
+  });
+  assert.equal(closes, 1);
+  assert.deepEqual(failures, []);
+  assert.equal(owner.inspectCleanup(), undefined);
 });

@@ -36,6 +36,10 @@ The editor uses an in-memory store for one application session. A full reload or
 
 All hosts share the [application contract](packages/document-contracts/src/features/document/application/api.ts). [Application composition](apps/universal/composition/createDocumentApi.ts) selects the memory adapter, and [the root layout](apps/universal/app/_layout.tsx) creates and injects its `DocumentApi` once per mount. Change the adapter in composition. Screens and other routing files may use the contract but cannot import the adapter or assembly function. Add each new component in a dedicated folder. Keep native and web variants together with their public props and tests. Change the renderer without moving persistence, authorization or network state into the presentation layer.
 
+The application owner serializes session mounts and retains incomplete cleanup
+across unmounts. A new session waits until explicit cleanup recovery succeeds;
+the UI exposes a retry without displaying underlying error details.
+
 Use `TextField`, `Dialog` and `Button` of `@agent-teams/ui-tamagui` before writing a control, and Tamagui directly for layout and text. The desktop host uses `@agent-teams/electron-shell`. Read each installed package's `README.md` and `CHANGELOG.md` for the selected version. See [shared UI packages](BOOTSTRAP.md#shared-ui-packages) for their source and updates.
 
 

@@ -5,3 +5,4 @@ export { confirmedViewEntry } from "./confirmed-view.js";
 export { createDocumentLifetime } from "./document-lifetime.js";
 export { createLiveDocumentSessionForTest } from "./live-session.js";
 export { operationResult, readResult, renameResult } from "./document-results.js";
+export { createDocumentCompositionWithLifetime as createDocumentCompositionForTest } from "./create-document-internal.js";
