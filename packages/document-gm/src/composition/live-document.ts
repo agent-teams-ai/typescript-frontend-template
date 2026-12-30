@@ -20,6 +20,8 @@ import { borrowedStoreInput } from "./host-store.inputs.js";
 import { operationResult } from "./document-results.js";
 
 export { createLiveDocumentFacade, LiveDocumentError } from "./live-facade.js";
+/** The existing portable Document entry is selected by an admitted Host. */
+export { documentEntry } from "../features/document/composition/document.module.js";
 export { createLiveDocumentSession, LiveDocumentSessionStartError } from "./live-session.js";
 export type { LiveSessionClose, LiveSessionRetry } from "./live-session.js";
 export type { LiveDocumentFailure } from "./live-facade.js";

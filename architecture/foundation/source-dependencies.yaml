@@ -70,16 +70,16 @@ boundaries:
     roots: [tests]
     entrypoints: [tests/support/theme-inputs.ts, tests/migration/guidance-transaction.test.ts]
     allow:
-      boundaries: [repository.tools, document.ports, document.composition, document.memory, document.file, document.gm-composition]
+      boundaries: [repository.tools, document.ports, document.composition, document.memory, document.file, document.gm-composition, universal.composition]
       packages: [esbuild, expo-server, playwright, "@agent-teams/docs-protocol", "@agent-teams/repository-mutation", "@starter/document", "@starter/document-contracts", "@starter/document-gm", "@starter/document-gm-contracts", "@get-modular/assembly", "@get-modular/core", "@get-modular/observation", "@get-modular/resources", live-module-updates]
       builtins: [node:http, node:assert/strict, node:fs, node:fs/promises, node:module, node:os, node:path, node:test, node:url, node:vm]
       runtimeReferences: []
   - id: universal.composition
     roots: [apps/universal/app/_layout.tsx, apps/universal/composition]
-    entrypoints: [apps/universal/composition/startDocumentSession.ts]
+    entrypoints: [apps/universal/composition/startDocumentSession.ts, apps/universal/composition/DocumentLiveTestHost.web.ts]
     allow:
-      boundaries: [universal.ui, document.ports, document.composition, document.memory, document.gm-composition]
-      packages: ["@starter/document", "@starter/document-contracts", "@starter/document-gm", "@agent-teams/ui-tamagui", expo-router, react, tamagui]
+      boundaries: [universal.ui, document.ports, document.composition, document.memory, document.gm-contracts, document.gm-composition]
+      packages: ["@starter/document", "@starter/document-contracts", "@starter/document-gm", "@starter/document-gm-contracts", "@agent-teams/ui-tamagui", expo-router, live-module-updates, react, tamagui]
       builtins: []
       runtimeReferences: []
   - id: universal.ui

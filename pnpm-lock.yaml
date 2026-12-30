@@ -207,6 +207,9 @@ importers:
       '@starter/document-gm':
         specifier: workspace:*
         version: link:../../packages/document-gm
+      '@starter/document-gm-contracts':
+        specifier: workspace:*
+        version: link:../../packages/document-gm-contracts
       '@tamagui/config':
         specifier: 'catalog:'
         version: 3.3.3(4b102d661b3de52fe967365b216b3d6a)
@@ -231,6 +234,9 @@ importers:
       expo-system-ui:
         specifier: 'catalog:'
         version: 58.0.7(expo@58.1.5)(react-native-web@0.21.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(supports-color@8.1.1)
+      live-module-updates:
+        specifier: 'catalog:'
+        version: 0.6.0(@get-modular/resources@0.3.0)
       react:
         specifier: 'catalog:'
         version: 19.3.1

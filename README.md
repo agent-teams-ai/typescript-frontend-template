@@ -73,6 +73,8 @@ retains its close result and any cleanup debt. Its caller must supply a trusted
 runtime whose initial generation has already been admitted; the session itself
 does not admit that initial generation. Tests use a synthetic authority. They do
 not qualify a mobile authority, an Electron origin or production plugin admission.
+The separate build-gated web TEST Host exercises browser authority create, attach,
+close and reopen; it does not yet connect live updates to the application UI.
 
 ## Native checks and tools
 

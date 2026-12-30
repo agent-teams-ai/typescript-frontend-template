@@ -50,6 +50,7 @@ jobs:
         run: |
           pnpm exec playwright install --with-deps chromium firefox webkit
           pnpm test:lmu:browser chromium
+          node tests/browser/document-live-test-host-smoke.ts chromium
           pnpm web:single
           pnpm test:web chromium firefox webkit
           pnpm web:static
