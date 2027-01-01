@@ -36,6 +36,7 @@
     "check": "pnpm check:fast && pnpm frontend:check && pnpm test && pnpm foundation:check && pnpm foundation:assert-dev-only && pnpm foundation:assert-registry && pnpm test:packed && pnpm test:boundaries && pnpm test:rename",
     "docs:protocol:check": "pnpm docs:check",
     "template:copy": "node scripts/renamed-consumer.ts --persistent",
+    "template:copy:inspect": "node scripts/inspect-copy-receipt.ts",
     "docs:check": "agent-teams-docs check --consumer . --profile docs.config.yaml",
     "docs:doctor": "agent-teams-docs doctor --consumer . --profile docs.config.yaml",
     "docs:find": "agent-teams-docs find --consumer . --profile docs.config.yaml",

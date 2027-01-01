@@ -23,6 +23,47 @@ pnpm template:copy -- /absolute/existing-parent/my-project my-project @my-org/
 4. Rebuild and run `pnpm web:single`, `pnpm test:web` and applicable target tests in the copy. Initialize independent Git history. The copy owns its lock, adapters and upgrades. Never regenerate a starter over an active application.
 5. Follow the [growth recipe](docs/owners/starter.md#add-a-second-feature-and-extract-a-library) with fresh intents and plans. Retire the example as a coherent feature when a real slice replaces it.
 
+After the copy's checks complete, the command creates a new receipt under
+`.template-copy-receipts/` and prints its path. Keep that receipt with the copy
+if it is useful for future maintenance. It records one SHA-256 digest of a
+fixed selection of initial managed file bytes and missing paths listed in
+[the receipt implementation](scripts/copy-receipt.ts). It does not include
+`product-identity.json`, local storage, arbitrary project files, raw file
+contents, absolute paths or a Git commit. Even a digest is a fingerprint of its
+selected inputs; consider that before sharing it. It is not a complete project
+snapshot, a signature, proof of the source revision or permission to migrate.
+The copy destination and its ancestors must stay under exclusive control; the
+two matching reads detect changes but are not an atomic filesystem snapshot.
+The selected paths must be ordinary files at most 16 MiB each, without symlinked
+ancestors. The new destination must expose a nonzero file identity; otherwise
+the copy fails instead of recording a snapshot for an unverified directory.
+
+```sh
+pnpm template:copy:inspect -- /absolute/existing-project
+pnpm template:copy:inspect -- /absolute/existing-project RECEIPT_ID
+```
+
+Inspection is read-only. `matches` means the selected current bytes match that
+receipt; `changed` means they do not. Both retain `sourceRevision: unknown`.
+An older copy without a receipt, or a malformed receipt, reports `unknown`.
+Filesystem errors and symlinked receipt paths are refused rather than classified.
+The command exits 0 for `matches`, 3 for `changed` and 2 for `unknown` or
+`ambiguous`; an execution failure exits nonzero with an error.
+When the source is a Git copy, earlier receipts follow the normal selection:
+tracked receipts are copied, nonignored untracked receipts block a retained
+copy, and ignored untracked receipts are omitted. A portable non-Git source
+uses its ordinary directory-copy selection. The new copy adds one create-only
+receipt; inspection without an ID reports `ambiguous` if there is more than one. The ID
+is the UUID in the printed `copy-<ID>.json` filename. Never infer which prior
+receipt is authoritative from its name or from a matching digest.
+
+If the copy loses the identity of its created destination, cleanup preserves
+the current path rather than deleting an unverified directory. Inspect the
+destination and any moved copy before retrying. If identity acquisition fails
+after creating the destination, that path is also left for inspection. These
+checks do not make pathname removal atomic: maintain exclusive control of the
+destination and its ancestors throughout the operation.
+
 Each fresh copy records its Document capability, module and package namespace once
 in `packages/document-gm-contracts/src/features/document/contracts/identity.ts`.
 The value is derived from the initial scope and project ID; it is stable when

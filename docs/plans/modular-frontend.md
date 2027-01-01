@@ -281,6 +281,11 @@ compatibility with the relevant owner before admission.
 
 ### FE6. Make the next fifty upgrades repeatable
 
+The retained-copy path records a versioned digest of selected initial files and
+offers read-only comparison as described in [Bootstrap](../../BOOTSTRAP.md#starting-another-project).
+The source revision remains unknown. This receipt does not establish provenance,
+qualify Windows copy, migrate an existing copy, or close any acceptance item below.
+
 1. Version shared UI, GM, LMU, EF and tool dependencies at their source. Use Renovate for versioned packages, compatible lock changes and reviewable PRs. Pin reusable Central workflows by reviewed revision. Keep product names, storage identities, platform grants, distribution and UI choices local. Share a deterministic migration or conformance check with Engineering Foundation or its existing tool owner when the same change crosses templates.
 2. For copied files record a versioned migration with source range, target, owned paths, expected original structure, preview, explicit apply, check and reversal. Update only owned fields. A second application produces an empty diff. An edited target reports a conflict with its path and preserves local content. A failed apply restores the previous consistent set. Never regenerate an existing product from the starter.
 3. On every starter release, use the existing qualification jobs for two independent TEST fixtures. Create a disposable TEST project with the documented `pnpm template:copy` command with a new TEST destination. Upgrade a synthetic copy of the previous supported release with a changed screen, custom feature, branding and stored revision. Check the diff, second run, conflict, rollback, install and FE5 behavior. Verify both outside the source workspace with frozen dependencies, no workspace links, private registry access or organization account required for ordinary development.

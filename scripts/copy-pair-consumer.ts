@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { packPackages, packedPackage, readObject, type PackedPackage } from "./artifacts.ts";
 import { qualifyConsumerInstall, repositoryRoot, runNode, runPnpm } from "./command.ts";
+import { inspectCopyReceipt } from "./copy-receipt.ts";
 
 const quote = (value: string) => JSON.stringify(value);
 
@@ -211,6 +212,12 @@ export async function qualifyCopyPair(
     await runPnpm(["template:copy", "--", second, peerId, scope], repositoryRoot, [0], {
       timeoutMs: 1_200_000,
     });
+    for (const copy of [first, second]) {
+      assert.deepEqual(await inspectCopyReceipt(copy), {
+        status: "matches",
+        sourceRevision: "unknown",
+      });
+    }
     const a = await packPackages(join(parent, "archives-a"), first);
     const b = await packPackages(join(parent, "archives-b"), second);
     const host = await preparePairHost(parent, first, a, b);
