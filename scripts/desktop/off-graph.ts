@@ -110,6 +110,26 @@ async function assertDesktopGraph(
     );
   }
   if (mode === "desktop-dev-on") {
+    // Expo Router loads route chunks through literal bundle paths in Metro's
+    // emitted dependency tables. Follow only known exported files from HTML
+    // entries; source paths and string references are bounded build evidence,
+    // while the hosted product journey verifies actual execution.
+    const pending = [...referenced];
+    for (let index = 0; index < pending.length; index++) {
+      const current = pending[index];
+      assert.ok(current !== undefined);
+      const script = await readFile(join(root, current), "utf8");
+      for (const path of paths) {
+        const quoted = `/${path}`;
+        if (
+          !referenced.has(path) &&
+          (script.includes(JSON.stringify(quoted)) || script.includes(`'${quoted}'`))
+        ) {
+          referenced.add(path);
+          pending.push(path);
+        }
+      }
+    }
     const referencedMaps = [...referenced].map((name) => parsedMaps.get(name));
     assert.ok(
       referencedMaps.some((map) =>

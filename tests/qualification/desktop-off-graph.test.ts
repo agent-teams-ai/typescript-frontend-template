@@ -46,6 +46,17 @@ void test("desktop development graph requires the product live Host and rejects 
     assertDesktopDevLiveGraph(directory, "identity A"),
     /lacks the selected product entry or Host/u,
   );
+  await writeFile(bundle, '"/unused.js"');
+  await writeFile(
+    join(directory, "unused.js.map"),
+    map([
+      "createDocumentApiDesktopLive.web.ts",
+      "DocumentProductBrowser.web.ts",
+      "apps/universal/src/productIdentity.ts",
+    ]),
+  );
+  assert.equal(await assertDesktopDevLiveGraph(directory, "identity A"), 2);
+  await writeFile(bundle, "bundle");
   await unlink(join(directory, "unused.js"));
   await unlink(join(directory, "unused.js.map"));
   await writeFile(
