@@ -97,7 +97,9 @@ export function sourceMapSourceContents(value: unknown, suffix: string): string[
     const indexes = map.sources.flatMap((path: string, index: number) =>
       `/${path.replaceAll("\\", "/")}`.endsWith(suffix) ? [index] : [],
     );
-    if (indexes.length === 0) return [];
+    if (indexes.length === 0) {
+      return [];
+    }
     assert.ok(Array.isArray(map.sourcesContent), "Source map lacks embedded source contents");
     return indexes.map((index: number) => {
       const content: unknown = (map.sourcesContent as unknown[])[index];
