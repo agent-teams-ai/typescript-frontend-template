@@ -24,8 +24,9 @@ const oracle = {
 
 void test("the production Document composition selects its expected providers", async () => {
   const result = await prepareDocument(assemblyFor<DocumentCapabilities>());
-  assert.equal(result.status, "prepared");
-  if (result.status !== "prepared") throw new Error("Document preparation failed");
+  if (result.status !== "prepared") {
+    throw new Error("Document preparation failed");
+  }
   const declarations = [
     documentEntry.declaration,
     confirmedViewEntry.declaration,
