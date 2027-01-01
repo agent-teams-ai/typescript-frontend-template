@@ -37,6 +37,7 @@
     "docs:protocol:check": "pnpm docs:check",
     "template:copy": "node scripts/renamed-consumer.ts --persistent",
     "template:copy:inspect": "node scripts/inspect-copy-receipt.ts",
+    "template:migrate": "node scripts/migrate-copy.ts",
     "docs:check": "agent-teams-docs check --consumer . --profile docs.config.yaml",
     "docs:doctor": "agent-teams-docs doctor --consumer . --profile docs.config.yaml",
     "docs:find": "agent-teams-docs find --consumer . --profile docs.config.yaml",

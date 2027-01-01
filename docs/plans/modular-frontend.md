@@ -283,8 +283,13 @@ compatibility with the relevant owner before admission.
 
 The retained-copy path records a versioned digest of selected initial files and
 offers read-only comparison as described in [Bootstrap](../../BOOTSTRAP.md#starting-another-project).
-The source revision remains unknown. This receipt does not establish provenance,
-qualify Windows copy, migrate an existing copy, or close any acceptance item below.
+One versioned record in [the copy migration record](../../scripts/copy-migration.ts)
+replaces the owned guidance passage and offers preview, apply and reversal through
+the shared repository-mutation kernel as described in
+[Bootstrap](../../BOOTSTRAP.md#apply-a-recorded-copy-change). The source revision
+remains unknown, Windows apply stays unsupported, and neither record establishes
+provenance, qualifies Windows copy, migrates a whole copy, or closes any
+acceptance item below.
 
 1. Version shared UI, GM, LMU, EF and tool dependencies at their source. Use Renovate for versioned packages, compatible lock changes and reviewable PRs. Pin reusable Central workflows by reviewed revision. Keep product names, storage identities, platform grants, distribution and UI choices local. Share a deterministic migration or conformance check with Engineering Foundation or its existing tool owner when the same change crosses templates.
 2. For copied files record a versioned migration with source range, target, owned paths, expected original structure, preview, explicit apply, check and reversal. Update only owned fields. A second application produces an empty diff. An edited target reports a conflict with its path and preserves local content. A failed apply restores the previous consistent set. Never regenerate an existing product from the starter.

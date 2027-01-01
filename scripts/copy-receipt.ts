@@ -71,8 +71,16 @@ async function ordinaryFile(root: string, path: string): Promise<boolean> {
   return true;
 }
 
+export interface StableCopyFile {
+  readonly bytes: Uint8Array;
+  readonly mode: number;
+}
+
 /** Bound reads and notice replacement or modification while a file is read. */
-async function stableBytes(root: string, path: string): Promise<Uint8Array | undefined> {
+export async function readStableCopyFile(
+  root: string,
+  path: string,
+): Promise<StableCopyFile | undefined> {
   if (!(await ordinaryFile(root, path))) {
     return;
   }
@@ -111,7 +119,7 @@ async function stableBytes(root: string, path: string): Promise<Uint8Array | und
         after.ctimeNs === atPath.ctimeNs,
       `Copy input changed while reading: ${path}`,
     );
-    return bytes;
+    return { bytes, mode: Number(before.mode & 0o777n) };
   } finally {
     await file.close();
   }
@@ -120,15 +128,15 @@ async function stableBytes(root: string, path: string): Promise<Uint8Array | und
 async function digestOnce(root: string): Promise<string> {
   const entries = [];
   for (const path of managedPaths) {
-    const bytes = await stableBytes(root, path);
+    const file = await readStableCopyFile(root, path);
     entries.push(
-      bytes === undefined
+      file === undefined
         ? { path, state: "absent" }
         : {
             path,
             state: "file",
-            size: bytes.byteLength,
-            digest: createHash("sha256").update(bytes).digest("hex"),
+            size: file.bytes.byteLength,
+            digest: createHash("sha256").update(file.bytes).digest("hex"),
           },
     );
   }
@@ -320,14 +328,14 @@ export async function inspectCopyReceipt(
   if (selected === undefined || !names.includes(selected)) {
     return { status: "unknown", reason: "no-receipt" };
   }
-  const bytes = await stableBytes(root, `${directory}/${selected}`);
-  if (bytes === undefined || bytes.byteLength > 2048) {
+  const file = await readStableCopyFile(root, `${directory}/${selected}`);
+  if (file === undefined || file.bytes.byteLength > 2048) {
     return { status: "unknown", reason: "invalid-receipt" };
   }
   let receipt;
   try {
     receipt = parseReceipt(
-      JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)) as unknown,
+      JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(file.bytes)) as unknown,
     );
   } catch {
     return { status: "unknown", reason: "invalid-receipt" };

@@ -108,7 +108,7 @@ jobs:
       - name: Install frozen dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts --config.engine-strict=true --strict-peer-dependencies
       - name: Exercise copy snapshot and custody checks
-        run: node --test tests/qualification/copy-receipt.test.ts tests/qualification/copy-receipt-custody.test.ts
+        run: node --test tests/qualification/copy-receipt.test.ts tests/qualification/copy-receipt-custody.test.ts tests/qualification/copy-migration.test.ts
 
   live-app-test:
     name: Synthetic live web application
