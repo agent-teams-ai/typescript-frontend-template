@@ -66,7 +66,7 @@ void test("the production Document root closes scopes after injected failures an
       },
     });
     assert.deepEqual(
-      steps.map(({ inject, at, outcome }) => `${inject}:${at ?? "root"}:${outcome}`).sort(),
+      steps.map(({ inject, at, outcome }) => `${inject}:${at ?? "root"}:${outcome}`).toSorted(),
       [
         "abort:starter/document-view/default:cancelled",
         "abort:starter/document/portable:cancelled",
