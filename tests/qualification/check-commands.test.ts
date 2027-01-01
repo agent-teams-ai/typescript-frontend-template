@@ -44,6 +44,17 @@ await test("complete frontend command path cannot lose a check or delegate to a 
     check.replace(" && pnpm frontend:check", ""),
     /check must run pnpm frontend:check/u,
   );
+  const fast = rootManifest.scripts["check:fast"];
+  assert.ok(fast !== undefined && fast.length > 0);
+  for (const name of ["typecheck:minimum", "typecheck:declared"]) {
+    await mutate("package.json", name, "echo pass", /changed its command/u);
+    await mutate(
+      "package.json",
+      "check:fast",
+      fast.replace(` && pnpm ${name}`, ""),
+      /check:fast must run pnpm typecheck/u,
+    );
+  }
   for (const name of ["frontend:check", "identity:check", "tokens:check", "test:frontend-model"]) {
     for (const command of [undefined, "echo pass"]) {
       await mutate("package.json", name, command, /changed its command/u);
