@@ -91,8 +91,33 @@ async function run(): Promise<void> {
       `${documentIdentity.productNamespace}/document/update-v2`,
       "the journal retained the selected update across a clean restart",
     );
+    await title.fill("Desktop rollback draft");
+    await page.getByRole("button", { name: "Roll back Document update", exact: true }).click();
+    await page
+      .getByTestId("document-update-status")
+      .filter({ hasText: "Update committed and settled; receipt confirmed." })
+      .waitFor();
+    assert.equal(await title.inputValue(), "Desktop rollback draft");
+    assert.equal(
+      await page.getByTestId("document-update-current").innerText(),
+      `${documentIdentity.productNamespace}/document/initial-v1`,
+    );
   } finally {
     await reopened.close();
+  }
+
+  const rolledBack = await electron.launch(await selectDesktopTarget());
+  try {
+    const page = await rolledBack.firstWindow();
+    await page.getByRole("button", { name: "Open existing journal", exact: true }).click();
+    await page.getByTestId("document-title").waitFor({ state: "visible" });
+    assert.equal(
+      await page.getByTestId("document-update-current").innerText(),
+      `${documentIdentity.productNamespace}/document/initial-v1`,
+      "the journal retained the rollback across a clean restart",
+    );
+  } finally {
+    await rolledBack.close();
   }
 }
 
