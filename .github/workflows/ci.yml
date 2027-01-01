@@ -90,6 +90,29 @@ jobs:
       - name: Copy, pack and compose two independent projects
         run: pnpm test:copy:pair
 
+  copy-migration:
+    name: Copy migration on a fresh copy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11.29.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+          cache: pnpm
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts --config.engine-strict=true --strict-peer-dependencies
+      - name: Apply the recorded migration to a fresh copy
+        run: |
+          TEST_ROOT="$(mktemp -d "${RUNNER_TEMP}/frontend-copy-migration-XXXXXXXX")"
+          pnpm template:copy -- "$TEST_ROOT/app" copy-migration-test @copy-migration/
+          pnpm test:copy:migration -- "$TEST_ROOT/app"
+
   copy-receipt-windows:
     name: Copy snapshot on Windows
     runs-on: windows-2025
