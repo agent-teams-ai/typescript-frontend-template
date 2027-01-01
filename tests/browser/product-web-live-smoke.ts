@@ -136,6 +136,20 @@ await runBrowserSmoke("product web live explicit create/open", host, async ({ or
     await adoption.filter({ hasText: "Generation answered read: generation/" }).waitFor();
     const updatedGeneration = await adoption.innerText();
     assert.equal(await title.inputValue(), pending);
+    await page.getByRole("link", { name: "Appearance settings" }).click();
+    await page.getByText("Appearance", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "Back to document" }).click();
+    await title.waitFor({ state: "visible" });
+    assert.equal(await title.inputValue(), pending, "navigation preserves the live draft");
+    assert.equal(
+      await page.getByTestId("document-update-current").innerText(),
+      "product/document/update-v2",
+      "navigation retains the active generation",
+    );
+    await page.getByRole("button", { name: "Apply approved Document update", exact: true }).click();
+    await status.filter({ hasText: "Update refused: already-active." }).waitFor();
+    assert.equal(await title.inputValue(), pending, "a refused update preserves the draft");
+    await page.getByTestId("document-revision").filter({ hasText: "Revision 1" }).waitFor();
     await page.getByTestId("save-document").click();
     await page.getByTestId("document-revision").filter({ hasText: "Revision 2" }).waitFor();
     assert.equal(await title.inputValue(), pending);
