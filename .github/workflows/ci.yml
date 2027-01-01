@@ -151,9 +151,15 @@ jobs:
           pnpm --dir "$LIVE_TEST_ROOT/app" test:web:live chromium
 
   desktop-live-product-test:
-    name: Synthetic product desktop live (Linux)
-    runs-on: ubuntu-24.04
+    name: Synthetic product desktop live (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Linux, os: ubuntu-24.04 }
+          - { name: Windows, os: windows-2022 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -169,6 +175,7 @@ jobs:
       - name: Install frozen dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts --config.engine-strict=true --strict-peer-dependencies
       - name: Qualify a disposable product Host and real update
+        shell: bash
         env:
           EXPO_NO_TELEMETRY: '1'
           EXPO_OFFLINE: '1'
@@ -183,14 +190,18 @@ jobs:
           # Change only the compiled disposable fixture's app-data root. The
           # test itself refuses to launch if this isolation is absent.
           node --input-type=module -e 'import {readFileSync,writeFileSync} from "node:fs"; import {join} from "node:path"; const root=process.argv[1], file=join(root,"apps/desktop/dist/main.js"), source=readFileSync(file,"utf8"), needle="app.getPath(\"appData\"),"; if(source.split(needle).length!==2) throw Error("desktop profile root changed"); writeFileSync(file,source.replace(needle,JSON.stringify(join(root,".desktop-live-test-profile"))+","));' "$TEST_ROOT/app"
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           cd "$TEST_ROOT/app"
-          xvfb-run --auto-servernum node tests/browser/desktop-live-product.ts
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+            xvfb-run --auto-servernum node tests/browser/desktop-live-product.ts
+          else
+            node tests/browser/desktop-live-product.ts
+          fi
       - name: Retain disposable live export on failure
         if: ${{ failure() && env.DESKTOP_LIVE_TEST_ROOT != '' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: synthetic-desktop-live-export
+          name: synthetic-desktop-live-export-${{ matrix.name }}
           path: ${{ env.DESKTOP_LIVE_TEST_ROOT }}/app/apps/universal/dist/desktop-live-dev
           if-no-files-found: ignore
           retention-days: 3
