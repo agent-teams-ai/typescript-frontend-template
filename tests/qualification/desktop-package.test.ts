@@ -153,7 +153,8 @@ await test("native config and direct packaging enforce the same release contract
       await readFile(join(repositoryRoot, "apps/desktop/package.json"), "utf8"),
     ) as { name: string; exports: Record<string, string> };
     const [scope, name] = desktopManifest.name.split("/");
-    assert.ok(scope?.startsWith("@") && name);
+    assert.ok(typeof scope === "string" && scope.startsWith("@"));
+    assert.ok(typeof name === "string" && name.length > 0);
     await mkdir(join(fixture, "node_modules", scope), { recursive: true });
     await symlink(
       join(fixture, "apps/desktop"),
