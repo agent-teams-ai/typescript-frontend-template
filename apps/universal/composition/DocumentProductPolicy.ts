@@ -1,6 +1,30 @@
 import { documentIdentity } from "@starter/document-gm-contracts";
 import type { CandidateDescription } from "live-module-updates";
 
+/** A build-selected Host may admit only its own origin, before acquiring storage. */
+export function documentOriginAllowed(href: string, host: "web" | "desktop"): boolean {
+  let url: URL;
+  try {
+    url = new URL(href);
+  } catch {
+    return false;
+  }
+  if (url.username !== "" || url.password !== "") {
+    return false;
+  }
+  switch (host) {
+    case "desktop":
+      return url.protocol === "app:" && url.hostname === "local" && url.port === "";
+    case "web":
+      return (
+        url.protocol === "https:" ||
+        (url.protocol === "http:" && (url.hostname === "localhost" || url.hostname === "127.0.0.1"))
+      );
+    default:
+      return false;
+  }
+}
+
 function cooperativeProfile(value: unknown): boolean {
   return value === "cooperative-operation-v1";
 }

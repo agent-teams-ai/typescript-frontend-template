@@ -1,18 +1,20 @@
 /** Build-time resolution policy; native and ordinary web retain the original entry. */
 export function selectDocumentMetroModule(input: {
-  readonly mode: "off" | "web-on";
+  readonly mode: "off" | "web-on" | "desktop-dev-on";
   readonly platform: string | null;
   readonly origin: string;
   readonly moduleName: string;
   readonly layout: string;
   readonly selected: Readonly<Record<string, string>>;
+  readonly desktopSelected: Readonly<Record<string, string>>;
   readonly readChannel: () => unknown;
 }): string {
-  const destination = Object.hasOwn(input.selected, input.moduleName)
-    ? input.selected[input.moduleName]
+  const entries = input.mode === "desktop-dev-on" ? input.desktopSelected : input.selected;
+  const destination = Object.hasOwn(entries, input.moduleName)
+    ? entries[input.moduleName]
     : undefined;
   if (
-    input.mode === "web-on" &&
+    (input.mode === "web-on" || input.mode === "desktop-dev-on") &&
     input.platform === "web" &&
     input.origin === input.layout &&
     destination !== undefined

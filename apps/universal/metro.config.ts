@@ -5,7 +5,7 @@ import { selectDocumentMetroModule } from "./metro-selector.ts";
 
 const root = import.meta.dirname;
 const mode = process.env.DOCUMENT_WEB_BUILD ?? "off";
-if (mode !== "off" && mode !== "web-on") {
+if (mode !== "off" && mode !== "web-on" && mode !== "desktop-dev-on") {
   throw new Error("Unsupported DOCUMENT_WEB_BUILD");
 }
 const config = getDefaultConfig(root);
@@ -14,6 +14,13 @@ const selected = {
   "../composition/DocumentStartupPolicy": path.join(
     root,
     "composition/DocumentStartupPolicyLive.web.ts",
+  ),
+};
+const desktopSelected = {
+  ...selected,
+  "../composition/createDocumentApi": path.join(
+    root,
+    "composition/createDocumentApiDesktopLive.web.ts",
   ),
 };
 const layout = path.join(root, "app/_layout.tsx");
@@ -29,6 +36,7 @@ const resolveRequest: NonNullable<typeof config.resolver.resolveRequest> = (
     moduleName,
     layout,
     selected,
+    desktopSelected,
     readChannel: () => {
       const identity: unknown = JSON.parse(
         readFileSync(path.join(root, "../../product-identity.json"), "utf8"),

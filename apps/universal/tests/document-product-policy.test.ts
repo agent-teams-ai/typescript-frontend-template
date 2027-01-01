@@ -1,9 +1,35 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  documentOriginAllowed,
   createDocumentProductPolicy,
   DocumentLiveChannelDisabledError,
 } from "../composition/DocumentProductPolicy.ts";
+
+void test("each live Host admits only its selected origin", () => {
+  for (const href of ["https://example.com/", "http://localhost:8081/", "http://127.0.0.1:3000/"]) {
+    assert.equal(documentOriginAllowed(href, "web"), true, href);
+    assert.equal(documentOriginAllowed(href, "desktop"), false, href);
+  }
+  for (const href of ["app://local/", "app://local/appearance?view=1"]) {
+    assert.equal(documentOriginAllowed(href, "desktop"), true, href);
+    assert.equal(documentOriginAllowed(href, "web"), false, href);
+  }
+  for (const href of [
+    "app://remote/",
+    "app://local.example/",
+    "app://local:42/",
+    "app://user@local/",
+    "file:///tmp/index.html",
+    "http://example.com/",
+    "https://user@example.com/",
+    "not a URL",
+  ]) {
+    assert.equal(documentOriginAllowed(href, "desktop"), false, href);
+    assert.equal(documentOriginAllowed(href, "web"), false, href);
+  }
+  assert.equal(documentOriginAllowed("app://local/", "unknown" as never), false);
+});
 
 void test("product identity is stable and the initial allowlist rejects a TEST or changed candidate", () => {
   const policy = createDocumentProductPolicy("example-product", "development", {

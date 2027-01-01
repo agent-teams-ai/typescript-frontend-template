@@ -9,7 +9,7 @@ import {
 } from "./DocumentBrowserHost.web.ts";
 import { createDocumentUpdatePort } from "./DocumentUpdatePortAdapter.ts";
 import { createDocumentBrowserUpdates } from "./DocumentBrowserUpdates.ts";
-import { createDocumentProductPolicy } from "./DocumentProductPolicy.ts";
+import { createDocumentProductPolicy, documentOriginAllowed } from "./DocumentProductPolicy.ts";
 import type { DocumentBrowserHostCleanup } from "./DocumentBrowserHostCustody.ts";
 
 /** A product build owns these identifiers; changing them requires an explicit migration. */
@@ -40,15 +40,14 @@ async function requireRelease(
 }
 
 /** Only a build-selected web entry calls this with an explicit create/open decision. */
-export async function createProductBrowserDocument(bootstrap: "create" | "open") {
+export async function createProductBrowserDocument(
+  bootstrap: "create" | "open",
+  host: "web" | "desktop" = "web",
+) {
   if (typeof window === "undefined") {
     throw new DocumentBrowserRefusal("unsupported-origin");
   }
-  const { protocol, hostname } = window.location;
-  if (
-    protocol !== "https:" &&
-    !(protocol === "http:" && (hostname === "localhost" || hostname === "127.0.0.1"))
-  ) {
+  if (!documentOriginAllowed(window.location.href, host)) {
     throw new DocumentBrowserRefusal("unsupported-origin");
   }
   const store = createMemoryDocumentStore();
