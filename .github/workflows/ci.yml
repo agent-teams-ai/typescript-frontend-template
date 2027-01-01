@@ -229,6 +229,7 @@ jobs:
         env:
           EXPO_NO_TELEMETRY: '1'
           EXPO_OFFLINE: '1'
+          FRONTEND_TEST_REQUEST_PERSISTENCE: '1'
         run: |
           pnpm install --frozen-lockfile --ignore-scripts --config.engine-strict=true --strict-peer-dependencies
           pnpm --dir apps/desktop exec install-electron

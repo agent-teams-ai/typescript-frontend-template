@@ -35,6 +35,29 @@ try {
   await page.reload({ waitUntil: "networkidle" });
   await assertStyleOwner(page);
   assert.equal(page.url(), "app://local/");
+  const storageCapabilities = await page.evaluate(async () => ({
+    secureContext: window.isSecureContext,
+    locks: typeof navigator.locks?.request === "function",
+    persisted:
+      typeof navigator.storage?.persisted === "function"
+        ? await navigator.storage.persisted()
+        : null,
+    canRequestPersistence: typeof navigator.storage?.persist === "function",
+  }));
+  console.log(`Desktop origin storage: ${JSON.stringify(storageCapabilities)}`);
+  if (process.env.FRONTEND_TEST_REQUEST_PERSISTENCE === "1") {
+    const persistence = await page.evaluate(async () => {
+      if (
+        typeof navigator.storage?.persist !== "function" ||
+        typeof navigator.storage.persisted !== "function"
+      ) {
+        return null;
+      }
+      const requested = await navigator.storage.persist();
+      return { requested, persisted: await navigator.storage.persisted() };
+    });
+    console.log(`Desktop origin persistence request: ${JSON.stringify(persistence)}`);
+  }
   // Inject the isolated TEST fixture into the actual renderer via automation.
   // This exercises its origin, IndexedDB and Web Locks, not production loading.
   const bundle = await build({

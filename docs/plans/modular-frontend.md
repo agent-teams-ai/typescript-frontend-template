@@ -129,7 +129,11 @@ tests ran the real LMU browser-authority fixture in the shell's renderer at
 publication, an in-flight call, IndexedDB receipt, reopening and lock release.
 Automation injected the TEST fixture; it did not load it through the packaged
 application or qualify the product Host, signed releases, macOS or recovery
-after process interruption. Qualify those separately before adopting this origin.
+after process interruption. The current product browser Host explicitly refuses
+`app://` before acquiring storage, and the ordinary desktop export selects the
+off mode. A desktop live mode needs an explicit trusted Host policy, persistent
+storage and the product journey; the injected fixture does not implement it.
+Qualify those separately before adopting this origin.
 
 An exploratory Node 26.15.1 run used `live-module-updates@0.6.0`, the actual
 GM preparation adapter and the backend's finite TEST authority: an A rename
