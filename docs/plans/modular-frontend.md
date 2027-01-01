@@ -133,7 +133,14 @@ after process interruption. The current product browser Host explicitly refuses
 `app://` before acquiring storage, and the ordinary desktop export selects the
 off mode. A desktop live mode needs an explicit trusted Host policy, persistent
 storage and the product journey; the injected fixture does not implement it.
-Qualify those separately before adopting this origin.
+At `9043518`, hosted [Linux](https://github.com/agent-teams-ai/typescript-frontend-template/actions/runs/53124439504/job/164506809323)
+and [Windows](https://github.com/agent-teams-ai/typescript-frontend-template/actions/runs/53124439504/job/164506809406)
+reported a secure context and Web Locks, but `persist()` returned false and
+`persisted()` remained false for both development and unsigned packaged runs.
+This specific runner/profile result is not proof for every installation. The
+current product requires persistence, so do not enable it on this evidence or
+silently downgrade to best effort. The LMU and shell owners need to qualify a
+durable authority for the actual desktop Host and its crash recovery.
 
 An exploratory Node 26.15.1 run used `live-module-updates@0.6.0`, the actual
 GM preparation adapter and the backend's finite TEST authority: an A rename

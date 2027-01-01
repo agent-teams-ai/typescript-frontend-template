@@ -37,18 +37,18 @@ try {
   assert.equal(page.url(), "app://local/");
   const storageCapabilities = await page.evaluate(async () => ({
     secureContext: window.isSecureContext,
-    locks: typeof navigator.locks?.request === "function",
+    locks: typeof navigator.locks.request === "function",
     persisted:
-      typeof navigator.storage?.persisted === "function"
+      typeof navigator.storage.persisted === "function"
         ? await navigator.storage.persisted()
         : null,
-    canRequestPersistence: typeof navigator.storage?.persist === "function",
+    canRequestPersistence: typeof navigator.storage.persist === "function",
   }));
   console.log(`Desktop origin storage: ${JSON.stringify(storageCapabilities)}`);
   if (process.env.FRONTEND_TEST_REQUEST_PERSISTENCE === "1") {
     const persistence = await page.evaluate(async () => {
       if (
-        typeof navigator.storage?.persist !== "function" ||
+        typeof navigator.storage.persist !== "function" ||
         typeof navigator.storage.persisted !== "function"
       ) {
         return null;
