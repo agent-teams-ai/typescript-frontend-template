@@ -175,6 +175,7 @@ jobs:
           FRONTEND_SYNTHETIC_DESKTOP_LIVE: '1'
         run: |
           TEST_ROOT="$(node --input-type=module -e 'import { mkdtempSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path"; console.log(mkdtempSync(join(tmpdir(), "frontend-desktop-live-")))')"
+          echo "DESKTOP_LIVE_TEST_ROOT=$TEST_ROOT" >> "$GITHUB_ENV"
           pnpm template:copy -- "$TEST_ROOT/app" test-desktop-live @test-desktop/
           pnpm --dir "$TEST_ROOT/app/apps/desktop" exec install-electron
           pnpm --dir "$TEST_ROOT/app" web:desktop:live
@@ -185,6 +186,14 @@ jobs:
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           cd "$TEST_ROOT/app"
           xvfb-run --auto-servernum node tests/browser/desktop-live-product.ts
+      - name: Retain disposable live export on failure
+        if: ${{ failure() && env.DESKTOP_LIVE_TEST_ROOT != '' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: synthetic-desktop-live-export
+          path: ${{ env.DESKTOP_LIVE_TEST_ROOT }}/app/apps/universal/dist/desktop-live-dev
+          if-no-files-found: ignore
+          retention-days: 3
 
   native-graph-test:
     name: Synthetic native bundle graph
