@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile, realpath } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { isAbsolute, join, relative, sep } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, sep } from "node:path";
 import { _electron as electron } from "playwright";
 import { documentIdentity } from "@starter/document-gm-contracts";
 import { repositoryRoot } from "../../scripts/command.ts";
@@ -25,9 +25,16 @@ async function run(): Promise<void> {
   // in the disposable copy. Refuse to launch any other build.
   const compiledHost = join(repositoryRoot, "apps/desktop/dist/main.js");
   const host = await readFile(compiledHost, "utf8");
-  assert.ok(
-    host.includes(`${JSON.stringify(join(repositoryRoot, ".desktop-live-test-profile"))},`),
-  );
+  const profilePaths = [
+    ...host.matchAll(/path\.join\(("(?:\\.|[^"\\])*"),\s*"frontend-products"/gu),
+  ];
+  assert.equal(profilePaths.length, 1, "compiled fixture must have one profile root");
+  const profilePath = profilePaths[0]?.[1];
+  assert.ok(profilePath !== undefined, "compiled fixture must have one isolated profile root");
+  const dataRoot: unknown = JSON.parse(profilePath);
+  assert.ok(typeof dataRoot === "string");
+  assert.equal(basename(dataRoot), ".desktop-live-test-profile");
+  assert.equal(await realpath(dirname(dataRoot)), await realpath(repositoryRoot));
   assert.ok(!host.includes('app.getPath("appData"),'));
   const app = await electron.launch(await selectDesktopTarget());
   try {
