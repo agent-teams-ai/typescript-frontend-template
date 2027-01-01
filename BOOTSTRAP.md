@@ -281,6 +281,20 @@ and replacement-off runs remain open. Record the actual device or signing input,
 revision and result when each becomes available. The existing UI baseline below
 applies to its recorded revision.
 
+On 1 January 2027, a disposable TEST copy `signed-desktop-test @signed-test/`
+was created with `template:copy` on macOS arm64 (Node 26.15.1). Its own release
+identity `dev.zelenko.signed-desktop-test` replaced the sample identifiers;
+`pnpm identity:build` and `pnpm release:identity` passed, `pnpm desktop:package`
+built the packaged archive, and it was signed with the local `Developer ID
+Application: ILLIA ZELENKO (86399583GS)` identity and the hardened runtime.
+`codesign --verify --deep --strict` reported the application valid, and
+`pnpm test:desktop` on that archive printed `PASS (packaged): desktop routes,
+field name, theme, CSP and navigation policy`. The fixture uses the example
+application commands inside the copy; it was not notarized or installed through
+Gatekeeper, and packaged builds disable live replacement, so update, rollback and
+the visible on/off journey remain unexercised there. This is one local signed
+run, not its hosted recognition, another macOS release or another platform.
+
 At `741dee4`, the [hosted Linux product live job](https://github.com/agent-teams-ai/typescript-frontend-template/actions/runs/53146001721/job/164574212193)
 passed against a newly copied project. It opened a second real shell window,
 refused its attempt to acquire the first window's journal, then exercised update,
