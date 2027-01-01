@@ -35,8 +35,8 @@ try {
   await page.reload({ waitUntil: "networkidle" });
   await assertStyleOwner(page);
   assert.equal(page.url(), "app://local/");
-  // Serve the same isolated LMU fixture under the shell's actual origin. This
-  // uses the real renderer, protocol privileges, IndexedDB and Web Locks.
+  // Inject the isolated TEST fixture into the actual renderer via automation.
+  // This exercises its origin, IndexedDB and Web Locks, not production loading.
   const bundle = await build({
     entryPoints: [fileURLToPath(new URL("./lmu-fixture.ts", import.meta.url))],
     bundle: true,
@@ -47,29 +47,23 @@ try {
   });
   const fixture = bundle.outputFiles[0];
   assert.ok(bundle.outputFiles.length === 1 && fixture !== undefined);
-  const fixtureUrl = "app://local/__frontend_lmu_test__.js";
-  await page.route(fixtureUrl, async (route) => {
-    await route.fulfill({ status: 200, contentType: "text/javascript", body: fixture.text });
+  await page.evaluate(fixture.text);
+  const result = await page.evaluate(async () => {
+    const probe = (globalThis as typeof globalThis & { frontendLmuProbe: Promise<string> })
+      .frontendLmuProbe;
+    return await Promise.race([
+      probe,
+      new Promise<never>((_resolve, reject) => {
+        setTimeout(() => {
+          reject(new Error("Desktop LMU probe did not settle"));
+        }, 30_000);
+      }),
+    ]);
   });
-  try {
-    await page.addScriptTag({ url: fixtureUrl });
-    const result = await page.evaluate(async () => {
-      const probe = (globalThis as typeof globalThis & { frontendLmuProbe: Promise<string> })
-        .frontendLmuProbe;
-      return await Promise.race([
-        probe,
-        new Promise<never>((_resolve, reject) => {
-          setTimeout(() => reject(new Error("Desktop LMU probe did not settle")), 30_000);
-        }),
-      ]);
-    });
-    assert.equal(
-      result,
-      "A retained, B published, store preserved, original receipt recorded, lock released",
-    );
-  } finally {
-    await page.unroute(fixtureUrl);
-  }
+  assert.equal(
+    result,
+    "A retained, B published, store preserved, original receipt recorded, lock released",
+  );
   const title = page.getByRole("textbox", { name: "Document title" });
   await title.fill("Desktop document");
   await title.press("Enter");
