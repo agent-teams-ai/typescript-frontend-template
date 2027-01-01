@@ -8,9 +8,13 @@ import {
   previewCopyMigration,
 } from "./copy-migration.ts";
 
-const root = process.argv[2];
+const argv = process.argv.slice(2);
+if (argv[0] === "--") {
+  argv.shift();
+}
+const [root, ...extra] = argv;
 assert.ok(
-  root !== undefined && isAbsolute(root),
+  root !== undefined && isAbsolute(root) && extra.length === 0,
   "Usage: pnpm test:copy:migration /absolute/fresh-copy",
 );
 const guidancePath = join(root, "AGENTS.md");
