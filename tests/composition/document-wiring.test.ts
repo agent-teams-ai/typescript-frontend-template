@@ -35,12 +35,13 @@ void test("the production Document composition selects its expected providers", 
   ];
   checkWiring(result.composition, [oracle], { declarations });
   assert.throws(
-    () =>
+    () => {
       checkWiring(
         result.composition,
         [{ ...oracle, providers: { ...oracle.providers, "starter/document-store": "test/wrong" } }],
         { declarations },
-      ),
+      );
+    },
     { code: "conformance.wiring.mismatch" },
   );
 });
