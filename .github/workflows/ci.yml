@@ -18,7 +18,8 @@ jobs:
     # The name stays the same after an update, so it can be a required check.
     name: Node ${{ matrix.major }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # The Node 26 lane installs three browser engines and their OS dependencies.
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
