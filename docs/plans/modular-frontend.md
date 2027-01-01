@@ -285,8 +285,8 @@ The retained-copy path records a versioned digest of selected initial files and
 offers read-only comparison as described in [Bootstrap](../../BOOTSTRAP.md#starting-another-project).
 One versioned record in [the copy migration record](../../scripts/copy-migration.ts)
 replaces the owned guidance passage and offers preview, apply and reversal through
-the shared repository-mutation kernel as described in
-[Bootstrap](../../BOOTSTRAP.md#apply-a-recorded-copy-change). The source revision
+the shared repository-mutation kernel; a hosted job repeats it on a fresh copy
+as described in [Bootstrap](../../BOOTSTRAP.md#apply-a-recorded-copy-change). The source revision
 remains unknown, Windows apply stays unsupported, and neither record establishes
 provenance, qualifies Windows copy, migrates a whole copy, or closes any
 acceptance item below.

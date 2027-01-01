@@ -261,6 +261,11 @@ Revert applies the inverse plan only while the target passage is intact. The
 command exits 0 for `ready`, `satisfied` and applied results, 3 for a conflict,
 4 for an unsupported apply and nonzero for other errors.
 
+`pnpm test:copy:migration /absolute/fresh-copy` repeats the sequence on a real
+copy made by `template:copy`: it restores the previous passage, keeps a local
+file and the product and Document identities, then previews, applies, checks a
+repeated apply, reverts, re-applies and exercises a conflict.
+
 The copy's source revision remains unknown: the record matches one exact passage
 rather than a version, and editing it is a conflict instead of a version guess.
 Windows apply and recovery are still unsupported by the shared transaction, so

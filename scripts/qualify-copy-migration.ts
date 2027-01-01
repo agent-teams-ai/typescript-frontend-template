@@ -19,6 +19,11 @@ assert.ok(
 );
 const guidancePath = join(root, "AGENTS.md");
 const localFile = join(root, "local-screen.ts");
+const identityPaths = [
+  "product-identity.json",
+  "packages/document-gm-contracts/src/features/document/contracts/identity.ts",
+];
+const identities = await Promise.all(identityPaths.map((path) => readFile(join(root, path))));
 const fresh = await readFile(guidancePath, "utf8");
 const at = fresh.indexOf(modularGuidance);
 assert.ok(
@@ -60,6 +65,9 @@ assert.equal((await applyCopyMigration(root)).outcome, "conflict");
 assert.equal(await readFile(guidancePath, "utf8"), edited);
 await writeFile(guidancePath, fresh, { mode: 0o644 });
 assert.equal(await readFile(localFile, "utf8"), "custom screen\n");
+for (const [index, path] of identityPaths.entries()) {
+  assert.deepEqual(await readFile(join(root, path)), identities[index], `${path} changed`);
+}
 
 process.stdout.write(
   `${JSON.stringify({
