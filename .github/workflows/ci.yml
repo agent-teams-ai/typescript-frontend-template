@@ -203,9 +203,9 @@ jobs:
           pnpm --dir "$APP_ROOT/apps/desktop" exec install-electron
           pnpm --dir "$APP_ROOT" web:desktop:live
           pnpm --dir "$APP_ROOT/apps/desktop" build:live
-          # Change only the compiled disposable fixture's app-data root. The
-          # test itself refuses to launch if this isolation is absent.
-          node --input-type=module -e 'import {readFileSync,realpathSync,writeFileSync} from "node:fs"; import {join} from "node:path"; const root=realpathSync(process.argv[1]), file=join(root,"apps/desktop/dist/main.js"), source=readFileSync(file,"utf8"), needle="app.getPath(\"appData\"),"; if(source.split(needle).length!==2) throw Error("desktop profile root changed"); writeFileSync(file,source.replace(needle,JSON.stringify(join(root,".desktop-live-test-profile"))+","));' "$APP_ROOT"
+          # Isolate app data and expose the real shell's window factory only in
+          # this disposable compiled fixture. The test refuses an unpatched host.
+          node --input-type=module -e 'import {readFileSync,realpathSync,writeFileSync} from "node:fs"; import {join} from "node:path"; const root=realpathSync(process.argv[1]), file=join(root,"apps/desktop/dist/main.js"), source=readFileSync(file,"utf8"), needle="app.getPath(\"appData\"),", marker="frontend-synthetic-open-window"; if(source.split(needle).length!==2 || source.includes(marker)) throw Error("desktop fixture host changed"); writeFileSync(file,source.replace(needle,JSON.stringify(join(root,".desktop-live-test-profile"))+",")+"\napp.on(\""+marker+"\", () => { createAppWindow().catch(reportFatal); });\n");' "$APP_ROOT"
           cd "$APP_ROOT"
           if [[ "$RUNNER_OS" == Linux ]]; then
             sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0

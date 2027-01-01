@@ -36,6 +36,7 @@ async function run(): Promise<void> {
   assert.equal(basename(dataRoot), ".desktop-live-test-profile");
   assert.equal(await realpath(dirname(dataRoot)), await realpath(repositoryRoot));
   assert.ok(!host.includes('app.getPath("appData"),'));
+  assert.ok(host.includes('app.on("frontend-synthetic-open-window",'));
   const app = await electron.launch(await selectDesktopTarget());
   try {
     const page = await app.firstWindow();
@@ -59,6 +60,19 @@ async function run(): Promise<void> {
     await title.fill("Desktop saved");
     await page.getByTestId("save-document").click();
     await page.getByTestId("document-revision").filter({ hasText: "Revision 1" }).waitFor();
+    const secondWindow = app.waitForEvent("window");
+    await app.evaluate(({ app: mainApp }) => {
+      mainApp.emit("frontend-synthetic-open-window");
+    });
+    const second = await secondWindow;
+    try {
+      await second.getByText("Local journal identity:", { exact: false }).waitFor();
+      await second.getByRole("button", { name: "Open existing journal", exact: true }).click();
+      await second.getByText("Another tab owns this journal.", { exact: false }).waitFor();
+      assert.equal(await title.inputValue(), "Desktop saved");
+    } finally {
+      await second.close();
+    }
     await title.fill("Unsaved desktop draft");
     await page.getByRole("button", { name: "Apply approved Document update", exact: true }).click();
     await page
