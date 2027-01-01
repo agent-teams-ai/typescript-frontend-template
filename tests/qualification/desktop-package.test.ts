@@ -167,6 +167,11 @@ await test("native config and direct packaging enforce the same release contract
       "junction",
     );
     await symlink(
+      join(repositoryRoot, "node_modules/node-or-bun"),
+      join(fixture, "node_modules/node-or-bun"),
+      "junction",
+    );
+    await symlink(
       join(repositoryRoot, "apps/universal/node_modules"),
       join(fixture, "apps/universal/node_modules"),
       "junction",
