@@ -131,6 +131,9 @@ importers:
       '@get-modular/resources':
         specifier: 'catalog:'
         version: 0.3.0
+      '@starter/desktop':
+        specifier: workspace:*
+        version: link:apps/desktop
       '@starter/document':
         specifier: workspace:*
         version: link:packages/document

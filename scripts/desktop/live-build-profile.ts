@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { cp, lstat, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { desktopLiveProfile, type DesktopProfileOwner } from "../../apps/desktop/src/profile.ts";
+import { desktopLiveProfile, type DesktopProfileOwner } from "@starter/desktop/profile";
 
 /** Inspect and hash the same private copy; a changed source must be rebuilt. */
 export async function createDesktopLiveBuildProfile(

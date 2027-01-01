@@ -149,7 +149,22 @@ await test("native config and direct packaging enforce the same release contract
       join(fixture, "package.json"),
       '{"name":"identity-probe","type":"module","private":true}',
     );
-    await symlink(join(repositoryRoot, "node_modules"), join(fixture, "node_modules"), "junction");
+    const desktopManifest = JSON.parse(
+      await readFile(join(repositoryRoot, "apps/desktop/package.json"), "utf8"),
+    ) as { name: string; exports: Record<string, string> };
+    const [scope, name] = desktopManifest.name.split("/");
+    assert.ok(scope?.startsWith("@") && name);
+    await mkdir(join(fixture, "node_modules", scope), { recursive: true });
+    await symlink(
+      join(fixture, "apps/desktop"),
+      join(fixture, "node_modules", scope, name),
+      "junction",
+    );
+    await symlink(
+      join(repositoryRoot, "node_modules/@electron"),
+      join(fixture, "node_modules/@electron"),
+      "junction",
+    );
     await symlink(
       join(repositoryRoot, "apps/universal/node_modules"),
       join(fixture, "apps/universal/node_modules"),
@@ -172,6 +187,8 @@ await test("native config and direct packaging enforce the same release contract
     await writeFile(
       join(fixture, "apps/desktop/package.json"),
       JSON.stringify({
+        ...desktopManifest,
+        type: "module",
         dependencies: { fixture: "1.0.0" },
         devDependencies: { electron: "45.8.2" },
       }),

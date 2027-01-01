@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import { runInThisContext } from "node:vm";
 import { build } from "esbuild";
 
 void test("the selected Host refuses a foreign origin before accessing browser storage", async (t) => {
@@ -10,16 +12,28 @@ void test("the selected Host refuses a foreign origin before accessing browser s
     ],
     bundle: true,
     platform: "node",
-    format: "esm",
+    format: "cjs",
     write: false,
   });
   const output = bundle.outputFiles[0];
   assert.ok(bundle.outputFiles.length === 1 && output !== undefined);
-  const loaded = (await import(
-    `data:text/javascript;base64,${Buffer.from(output.contents).toString("base64")}`
-  )) as {
-    createProductBrowserDocument: (choice: "create", host: "web" | "desktop") => Promise<unknown>;
+  const fixture: {
+    exports: {
+      createProductBrowserDocument: (choice: "create", host: "web" | "desktop") => Promise<unknown>;
+    };
+  } = {
+    exports: {
+      createProductBrowserDocument: async () => {
+        throw new Error("bundle did not load");
+      },
+    },
   };
+  const execute = runInThisContext(`(function(exports, require, module) {\n${output.text}\n})`) as (
+    exports: object,
+    require: NodeJS.Require,
+    module: typeof fixture,
+  ) => void;
+  execute(fixture.exports, createRequire(import.meta.url), fixture);
   const previousWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
   const previousStorage = Object.getOwnPropertyDescriptor(globalThis, "indexedDB");
   t.after(() => {
@@ -51,7 +65,7 @@ void test("the selected Host refuses a foreign origin before accessing browser s
       configurable: true,
       value: { location: { href } },
     });
-    await assert.rejects(loaded.createProductBrowserDocument("create", host), {
+    await assert.rejects(fixture.exports.createProductBrowserDocument("create", host), {
       code: "unsupported-origin",
     });
   }

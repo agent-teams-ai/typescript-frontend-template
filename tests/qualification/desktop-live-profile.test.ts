@@ -8,7 +8,7 @@ import {
   desktopOffProfile,
   openDesktopLiveSnapshot,
   validateDesktopProfile,
-} from "../../apps/desktop/src/profile.ts";
+} from "@starter/desktop/profile";
 import { createDesktopLiveBuildProfile } from "../../scripts/desktop/live-build-profile.ts";
 
 void test("desktop live profile binds the whole export and rejects release or stale bytes", (t) => {

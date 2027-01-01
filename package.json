@@ -83,6 +83,7 @@
     "@get-modular/core": "catalog:",
     "@get-modular/observation": "catalog:",
     "@get-modular/resources": "catalog:",
+    "@starter/desktop": "workspace:*",
     "@starter/document": "workspace:*",
     "@starter/document-contracts": "workspace:*",
     "@starter/document-gm": "workspace:*",

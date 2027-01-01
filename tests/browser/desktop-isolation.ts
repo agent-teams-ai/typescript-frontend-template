@@ -3,7 +3,7 @@ import { cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/p
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { _electron as electron } from "playwright";
-import { desktopOffProfile } from "../../apps/desktop/src/profile.ts";
+import { desktopOffProfile } from "@starter/desktop/profile";
 import { repositoryRoot } from "../../scripts/command.ts";
 import { prepareConsumerIdentity } from "../../scripts/copy-consumer.ts";
 import { desktopRoot, readDesktopManifest } from "../../scripts/desktop/packaged-app.ts";

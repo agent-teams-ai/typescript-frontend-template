@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { packager } from "@electron/packager";
-import { validateDesktopProfile } from "../../apps/desktop/src/profile.ts";
+import { validateDesktopProfile } from "@starter/desktop/profile";
 import { runNative } from "../command.ts";
 import { stageDesktopWeb } from "./package-web.ts";
 import {

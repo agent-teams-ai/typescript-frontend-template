@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { repositoryRoot } from "../command.ts";
-import { desktopOffProfile } from "../../apps/desktop/src/profile.ts";
+import { desktopOffProfile } from "@starter/desktop/profile";
 import { assertDesktopDevLiveGraph } from "./off-graph.ts";
 import { createDesktopLiveBuildProfile } from "./live-build-profile.ts";
 import { desktopRoot } from "./packaged-app.ts";

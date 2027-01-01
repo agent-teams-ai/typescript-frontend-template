@@ -62,7 +62,7 @@ boundaries:
     entrypoints: [scripts/check-commands.ts, scripts/desktop/product-identity.ts, scripts/desktop/export-source-map.ts, scripts/desktop/off-graph.ts, scripts/desktop/live-build-profile.ts, scripts/desktop/package-web.ts, scripts/command.ts, scripts/copy-consumer.ts, scripts/feature-profile.ts, scripts/clean.ts, scripts/artifacts.ts, scripts/packed-consumers.ts, scripts/growth-consumer.ts, scripts/migration-fixture.ts, scripts/ci/desktop-impact.ts, scripts/tokens/generate-themes.ts, scripts/desktop/package-desktop.ts, scripts/desktop/packaged-app.ts]
     allow:
       boundaries: [desktop.main]
-      packages: ["@agent-teams/docs-protocol", "@agent-teams/docs-protocol-agent-teams", "@agent-teams/engineering-foundation", "@agent-teams/feature-module-standard", "@agent-teams/repository-mutation", "@agent-teams/ui-theme", "@electron/packager", node-or-bun, style-dictionary]
+      packages: ["@agent-teams/docs-protocol", "@agent-teams/docs-protocol-agent-teams", "@agent-teams/engineering-foundation", "@agent-teams/feature-module-standard", "@agent-teams/repository-mutation", "@agent-teams/ui-theme", "@starter/desktop", "@electron/packager", node-or-bun, style-dictionary]
       builtins: [node:assert/strict, node:crypto, node:fs/promises, node:os, node:path, node:stream/consumers, node:url, node:util]
       runtimeReferences: []
   - id: repository.tests
@@ -71,7 +71,7 @@ boundaries:
     entrypoints: [tests/support/theme-inputs.ts, tests/migration/guidance-transaction.test.ts]
     allow:
       boundaries: [repository.tools, document.ports, document.composition, document.memory, document.file, document.gm-composition, universal.composition, desktop.main]
-      packages: [esbuild, expo-server, playwright, "@agent-teams/docs-protocol", "@agent-teams/repository-mutation", "@starter/document", "@starter/document-contracts", "@starter/document-gm", "@starter/document-gm-contracts", "@get-modular/assembly", "@get-modular/conformance", "@get-modular/core", "@get-modular/observation", "@get-modular/resources", live-module-updates]
+      packages: [esbuild, expo-server, playwright, "@agent-teams/docs-protocol", "@agent-teams/repository-mutation", "@starter/desktop", "@starter/document", "@starter/document-contracts", "@starter/document-gm", "@starter/document-gm-contracts", "@get-modular/assembly", "@get-modular/conformance", "@get-modular/core", "@get-modular/observation", "@get-modular/resources", live-module-updates]
       builtins: [node:http, node:assert/strict, node:crypto, node:fs, node:fs/promises, node:module, node:os, node:path, node:test, node:url, node:vm]
       runtimeReferences: []
   - id: universal.composition
@@ -97,7 +97,7 @@ boundaries:
     allow:
       boundaries: [universal.ui, universal.composition, universal.config, repository.tests, document.ports, document.composition, document.memory, document.gm-contracts, document.gm-composition]
       packages: ["@starter/document", "@starter/document-contracts", "@starter/document-gm", "@starter/document-gm-contracts", "@get-modular/observation", esbuild, jsdom, live-module-updates, react, react-dom]
-      builtins: [node:assert/strict, node:fs, node:module, node:test, node:url]
+      builtins: [node:assert/strict, node:fs, node:module, node:test, node:url, node:vm]
       runtimeReferences: []
   - id: universal.config
     dependencyMode: development
