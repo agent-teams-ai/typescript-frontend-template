@@ -3,6 +3,8 @@
 Read [README.md](README.md), [BOOTSTRAP.md](BOOTSTRAP.md) and
 [docs/README.md](docs/README.md), then the [starter owner guide](docs/owners/starter.md)
 and the current work in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
+For modular Document work, follow the canonical [FE0–FE7 plan](docs/plans/modular-frontend.md);
+its TEST-only scope and acceptance cases take precedence over older duplicate cards.
 Follow the canonical
 [Engineering Quality Standard](https://github.com/agent-teams-ai/.github/blob/main/docs/engineering-quality-standard.md)
 and [repository bootstrap](https://github.com/agent-teams-ai/.github/blob/main/docs/repository-admission.md#new-repository-bootstrap).
@@ -48,7 +50,8 @@ before delivery run the complete `pnpm check`. Do not infer success from a
 preview, skipped check, template copy or package installation. Read the maintained
 upgrade route before changing exact pins, policies or qualification evidence.
 
-For frontend work, use [the implementation plan](IMPLEMENTATION_PLAN.md).
+For frontend work, use [the implementation plan](IMPLEMENTATION_PLAN.md) and
+the [modular frontend plan](docs/plans/modular-frontend.md) for FE0–FE7.
 Keep each component in its own directory. Use the application contract that
 the root layout injects, choose the platform adapter only there, and keep Electron, native
 bridges and product authority out of portable features. Edit token sources

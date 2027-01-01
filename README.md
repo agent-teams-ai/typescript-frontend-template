@@ -1,6 +1,6 @@
 # TypeScript frontend template
 
-Public starter for shared TypeScript applications. Start with a working Document editor, two brands and two color modes. The [implementation plan](IMPLEMENTATION_PLAN.md) records the architecture, release boundaries and remaining work. [Bootstrap](BOOTSTRAP.md) explains project creation and organization admission.
+Public starter for shared TypeScript applications. Start with a working Document editor, two brands and two color modes. The [implementation plan](IMPLEMENTATION_PLAN.md) records the broader architecture and release boundaries; the [modular frontend plan](docs/plans/modular-frontend.md) owns the FE0–FE7 work. [Bootstrap](BOOTSTRAP.md) explains project creation and organization admission.
 
 The recorded admission run returned `configured_not_qualified`; managed Docs classification remains `pending_classification`. A green workflow does not establish qualification. The [qualification record](BOOTSTRAP.md#qualification-record) separates historical hosted checks, local observations and open work. Each product qualifies its own release builds.
 
@@ -77,7 +77,7 @@ the live session and two build-approved Document generations. It requires an exp
 choice for its browser journal; document contents remain in memory. Recovery of
 an unknown update across a full reload is not yet qualified, so this mode is not
 ready for product use. The app does not yet admit plugins. Follow the [modular
-frontend plan](IMPLEMENTATION_PLAN.md#required-modular-frontend) for integration,
+frontend plan](docs/plans/modular-frontend.md) for integration,
 upgrade and platform qualification still required.
 
 The journal requires persistent browser storage on HTTPS or localhost. If the

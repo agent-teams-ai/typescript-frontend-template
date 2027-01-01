@@ -13,8 +13,8 @@ This guide owns the starter's architecture and the path from a new capability to
 an executable profile. The template teaches one headless document-title feature
 with interchangeable storage and its screens on web, desktop and mobile. Its actual
 source and checks define those examples; [BOOTSTRAP.md](../../BOOTSTRAP.md#qualification-record) retains
-source-bound evidence and [the implementation plan](../../IMPLEMENTATION_PLAN.md)
-owns current delivery work.
+source-bound evidence. The [modular frontend plan](../plans/modular-frontend.md)
+owns the FE0–FE7 delivery cards.
 
 ## Choose the work and profile
 
@@ -28,11 +28,12 @@ Select the narrowest existing route that exercises the intended integration:
 | Show the capability on a screen | [Application composition](../../apps/universal/composition/createDocumentApi.ts), [root layout](../../apps/universal/app/_layout.tsx), [document session](../../apps/universal/src/components/DocumentSession/DocumentSession.tsx) | `pnpm frontend:check`, `pnpm web:single` and `pnpm test:web`; composition selects the adapter, the layout creates its API and screens depend on the contract |
 | Add a database, offline client or another runtime | [Conditional infrastructure below](#select-infrastructure-at-its-real-boundary) | Select the owning adapter and qualify the actual target before claiming its guarantees |
 
-The app uses a static Get Modular composition. The separate live preparation
-and facade do not yet connect the app to a live Host or plugin admission. Follow
-the [modular frontend plan](../../IMPLEMENTATION_PLAN.md#required-modular-frontend)
-for the remaining integration and qualification. The backend template provides a
-reference for the authoring workflow and ownership boundaries.
+The default app uses a static Get Modular composition; an experimental web-only
+development build connects the live session to a browser Host. Plugin admission,
+other live Hosts and production recovery remain unqualified. Follow the
+[modular frontend plan](../plans/modular-frontend.md) for the remaining integration
+and qualification. The backend template provides a reference for the authoring
+workflow and ownership boundaries.
 
 Before implementation, identify canonical state, current grants, pending work,
 resource custody and supported old/new readers or writers. Make the intended

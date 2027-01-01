@@ -91,7 +91,7 @@ representation and infrastructure remain in the selected adapter.
 | node-or-bun | Explicit Node adapter for finite tool subprocesses in qualification | [Canonical process rule](https://github.com/agent-teams-ai/.github/blob/main/docs/development-tools.md#node-or-bun-process-execution) |
 | MikroORM/PostgreSQL | Applicable when a project selects PostgreSQL, no database is required by the portable example | [ORM-first policy](https://github.com/agent-teams-ai/.github/blob/main/docs/backend-stack.md#orm-first-persistence-and-direct-driver-exceptions), implement the same store port and qualify real transactions, concurrency, isolation and recovery |
 | Sync Foundation | Applicable for offline client replicas and pending commands | [Consumer readiness](https://github.com/agent-teams-ai/sync-foundation/blob/main/docs/integration/consumer-readiness.md), one queue/retry owner and feature-owned settlement |
-| Get Modular, Live Module Updates, Extension Foundation | Integration in progress under the [modular frontend plan](IMPLEMENTATION_PLAN.md#required-modular-frontend) | The [backend template](https://github.com/agent-teams-ai/typescript-backend-template) supplies the authoring reference. Each frontend host requires its own qualification. |
+| Get Modular, Live Module Updates, Extension Foundation | Integration in progress under the [modular frontend plan](docs/plans/modular-frontend.md) | The [backend template](https://github.com/agent-teams-ai/typescript-backend-template) supplies the authoring reference. Each frontend host requires its own qualification. |
 
 Adding a library does not add its runtime behavior. Do not copy a second updater,
 registry, grant store, outbox, queue or ORM API into a new project. Reuse the
