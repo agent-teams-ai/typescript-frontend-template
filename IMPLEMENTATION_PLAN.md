@@ -2,11 +2,16 @@
 
 Delivery plan updated 29 December 2026. Start new work with [the required modular frontend](#required-modular-frontend). The [qualification record](BOOTSTRAP.md#qualification-record) distinguishes hosted results, local observations and open work. Existing product decisions belong to the product owners.
 
-The separate [modular frontend plan](docs/plans/modular-frontend.md) sequences the proposed synthetic Document work. Its FE0 successor decision must be accepted before changing the current scope.
+The canonical [modular frontend plan](docs/plans/modular-frontend.md) sequences
+the synthetic Document work. [ADR-0004](docs/decisions/0004-modular-frontend-foundation.md)
+accepts the owner's successor direction; implementation and qualification remain open.
 
 ## Decision to test
 
-Keep the UI stack in [ADR-0003](docs/decisions/0003-frontend-stack-and-template-scope.md). FE0 below replaces its exclusions through a successor decision. The existing implementation is the starting point.
+Keep the UI stack in [ADR-0003](docs/decisions/0003-frontend-stack-and-template-scope.md).
+ADR-0004 replaces its module, live-update and plugin exclusions and blanket
+restart-only fallback. The existing implementation is the starting point, not
+release qualification.
 
 Use React, Expo Router, React Native, React Native Web and themed Tamagui components for ordinary cross-platform application screens. Use Style Dictionary at build time for a constrained DTCG color profile. Start with styled components. Use unstyled parts only where the design calls for them. Keep the optional compiler, beta native runtime and additional headless libraries outside the baseline. The default has a real dependency on React and on Tamagui styling. The reusable assets that survive a renderer replacement are application contracts, state transitions, design tokens, behavior fixtures and accessible interaction specifications.
 

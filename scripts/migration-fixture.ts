@@ -10,7 +10,7 @@ template as their example. The same decision records the restart fallback to the
 
 const next = `The UI stack is recorded in [ADR-0003](docs/decisions/0003-frontend-stack-and-template-scope.md).
 The owner has directed the modular frontend described in [the implementation plan](IMPLEMENTATION_PLAN.md#required-modular-frontend).
-[ADR-0004](docs/decisions/0004-modular-frontend-foundation.md) records the proposed successor.
+[ADR-0004](docs/decisions/0004-modular-frontend-foundation.md) records the accepted successor.
 Qualify Get Modular, live replacement and extension admission on each supported host.`;
 
 /** Compile against exact bytes. Any edit after preview is rejected by the shared kernel. */

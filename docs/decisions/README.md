@@ -14,9 +14,7 @@ MADR-compatible decision records capture durable architectural choices, their co
 
 - [ADR-0001: Portable library and optional composition](0001-portable-library-and-optional-composition.md)
 
-- [ADR-0003: Frontend stack and minimal template scope](0003-frontend-stack-and-template-scope.md)
-
-## Proposed decisions
+- [ADR-0003: Frontend stack and minimal template scope](0003-frontend-stack-and-template-scope.md) — the stack remains; its module, live-update and plugin exclusions and blanket restart-only fallback are replaced by ADR-0004.
 
 - [ADR-0004: Modular frontend foundation](0004-modular-frontend-foundation.md)
 

@@ -12,7 +12,8 @@
   "architectureDocument": "docs/owners/starter.md",
   "decisionRecords": [
     "docs/decisions/0001-portable-library-and-optional-composition.md",
-    "docs/decisions/0003-frontend-stack-and-template-scope.md"
+    "docs/decisions/0003-frontend-stack-and-template-scope.md",
+    "docs/decisions/0004-modular-frontend-foundation.md"
   ],
   "topology": {
     "sourcePolicy": "architecture/foundation/source-dependencies.yaml"
