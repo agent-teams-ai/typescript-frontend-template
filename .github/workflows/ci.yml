@@ -107,7 +107,14 @@ jobs:
       - name: Install frozen dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts --config.engine-strict=true --strict-peer-dependencies
       - name: Install hosted browser
-        run: pnpm exec playwright install --with-deps chromium
+        run: |
+          pnpm exec playwright install chromium
+          # Hosted images normally have Chromium's shared libraries already. If
+          # a real launch fails, install Playwright's OS dependencies and let the
+          # product journey verify the browser again.
+          if ! node --input-type=module -e 'import { chromium } from "playwright"; for (const options of [{ headless: true }, { channel: "chromium", headless: true }]) { const browser = await chromium.launch(options); await browser.close(); }'; then
+            pnpm exec playwright install-deps chromium
+          fi
       - name: Qualify a synthetic product live build
         env:
           EXPO_NO_TELEMETRY: '1'
