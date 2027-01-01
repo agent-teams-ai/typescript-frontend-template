@@ -16,7 +16,7 @@
     "clean": "node scripts/clean.ts",
     "typecheck": "stack-toolchain typecheck",
     "typecheck:declared": "node node_modules/typescript/bin/tsc --project tests/composition/tsconfig.minimum.json --pretty false",
-    "typecheck:minimum": "node node_modules/typescript-minimum/bin/tsc --project tests/composition/tsconfig.minimum.json --pretty false",
+    "typecheck:minimum": "stack-toolchain compile --project tests/composition/tsconfig.minimum.json",
     "lint": "stack-toolchain lint",
     "format:check": "stack-toolchain format:check",
     "quality:coverage:scope": "agent-teams-foundation quality check --consumer . --scope-only",
@@ -92,8 +92,7 @@
     "playwright": "1.66.1",
     "stack-toolchain": "0.7.0",
     "style-dictionary": "5.8.1",
-    "typescript": "7.1.2",
-    "typescript-minimum": "npm:typescript@7.0.2"
+    "typescript": "7.1.2"
   },
   "engines": {
     "node": "^24.22.3 || ^26.12.1"

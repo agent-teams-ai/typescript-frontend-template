@@ -90,7 +90,7 @@ export async function checkCommands(root: string): Promise<void> {
   assert.ok(fast.includes(`pnpm ${architecture}`), `check:fast must run pnpm ${architecture}.`);
   assert.equal(
     Reflect.get(scripts, "typecheck:minimum"),
-    "node node_modules/typescript-minimum/bin/tsc --project tests/composition/tsconfig.minimum.json --pretty false",
+    "stack-toolchain compile --project tests/composition/tsconfig.minimum.json",
     "typecheck:minimum changed its command.",
   );
   assert.ok(fast.includes("pnpm typecheck:minimum"), "check:fast must run pnpm typecheck:minimum.");

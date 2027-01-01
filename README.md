@@ -111,7 +111,7 @@ platform-specific build boundary remain to be qualified.
 | --- | --- |
 | `pnpm check:changed` | The Foundation agent workflow selects the native route for changed files |
 | `pnpm check:fast` | Generated token consistency and contrast, build, strict typing, formatting, FMS, coverage, typed lint and Docs authority |
-| `pnpm typecheck:minimum` / `pnpm typecheck:declared` | After `pnpm build`, check the live Document declaration and alternate entries with TypeScript 7.0.2 and the pinned 7.1.2, respectively. Both run in `check:fast`. |
+| `pnpm typecheck:minimum` / `pnpm typecheck:declared` | After `pnpm build`, check the live Document declaration and alternate entries with Stack Toolchain's pinned TypeScript 7.0.2 and the project's pinned 7.1.2, respectively. Both run in `check:fast`. |
 | `pnpm test` | Shared store semantics, persistence and restart, the copy tools and the CI selection |
 | `pnpm test:lmu:browser chromium` | After `pnpm build` and Playwright browser installation, exercises the browser authority and generation custody in a test fixture. It does not qualify the app, plugins or mobile. |
 | `pnpm test:packed` | Stack `consumer:check` over the profiles in `toolchain.config.json`, then frozen online/offline replay, the portable runtime tripwire and the contract variance rejection |
