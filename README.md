@@ -76,16 +76,23 @@ ready for product use. The app does not yet admit plugins. Follow the [modular
 frontend plan](IMPLEMENTATION_PLAN.md#required-modular-frontend) for integration,
 upgrade and platform qualification still required.
 
+The journal requires persistent browser storage on HTTPS or localhost. If the
+browser reports that persistence is unavailable, use **Request persistent
+storage** and then open the existing journal again. The browser may deny the
+request without a prompt; in that case the app will not create a replacement
+journal. Browser persistence protects the update journal, not the in-memory
+document. Do not delete or recreate the journal to resolve an unknown outcome.
+
 The experimental live session keeps confirmed state outside LMU generations and
 retains its close result and any cleanup debt. Its caller must supply a trusted
 runtime whose initial generation has already been admitted; the session itself
 does not admit that initial generation. Tests use a synthetic authority. They do
 not qualify a mobile authority, an Electron origin or production plugin admission.
 The separate build-gated web TEST Host exercises browser authority create, attach,
-close and reopen; it does not yet connect live updates to the application UI.
-Its experimental Document browser orchestration accepts only trusted build-owned
-identity, admission callbacks and adapters. Production policy, journal recovery
-and the platform-specific build boundary remain to be qualified.
+close and reopen independently of the experimental application path above. Its
+Document browser orchestration accepts only trusted build-owned identity,
+admission callbacks and adapters. Production policy, journal recovery and the
+platform-specific build boundary remain to be qualified.
 
 ## Native checks and tools
 

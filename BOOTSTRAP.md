@@ -191,6 +191,17 @@ and replacement-off runs remain open. Record the actual device or signing input,
 revision and result when each becomes available. The existing UI baseline below
 applies to its recorded revision.
 
+At `1a0c320`, [hosted CI](https://github.com/agent-teams-ai/typescript-frontend-template/actions/runs/52794696893)
+passed the full Node 24/26 checks, Linux and Windows desktop jobs, synthetic web
+live test and iOS/Android bundle-graph tests. A copied experimental product web
+build also passed a Chromium journey with a real persistent browser journal:
+denial in a fresh profile, an explicit storage request, create, save, update,
+rollback and reopen. The test set site engagement in its disposable browser
+profile before the successful persistence request. It does not show that a new
+user's browser will grant persistence, prove the updated implementation handled
+an operation, persist Document contents, or qualify mobile and signed releases.
+Repeat applicable checks for any later revision.
+
 On draft commit `b98ef65`, [hosted CI](https://github.com/agent-teams-ai/typescript-frontend-template/actions/runs/52589079716)
 passed Node 24 and 26, clean-copy and installed-consumer checks, growth with a
 deliberate type error, and the single, static and server web journeys in Chromium,
