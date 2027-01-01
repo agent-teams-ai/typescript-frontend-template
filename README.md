@@ -83,6 +83,13 @@ request without a prompt; in that case the app will not create a replacement
 journal. Browser persistence protects the update journal, not the in-memory
 document. Do not delete or recreate the journal to resolve an unknown outcome.
 
+After an update commits, the experimental memory Host asks LMU to perform a
+read-only adoption probe and shows which generation answered. A committed
+receipt and an observed read are separate facts: a failed or superseded probe
+does not undo the publication. A product replacing the memory store must
+qualify its read as safe before enabling this probe; a read may have effects
+in a different adapter.
+
 The experimental live session keeps confirmed state outside LMU generations and
 retains its close result and any cleanup debt. Its caller must supply a trusted
 runtime whose initial generation has already been admitted; the session itself

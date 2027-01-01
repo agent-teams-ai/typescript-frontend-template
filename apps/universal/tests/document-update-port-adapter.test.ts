@@ -34,7 +34,11 @@ const receipt = {
   previousHead: head,
   head: { generationId: candidate.generationId, revision: "1" },
 } as const;
-const committed: UpdateSnapshot = { ...unknown, publication: { status: "committed", receipt } };
+const committed: UpdateSnapshot = {
+  ...unknown,
+  publication: { status: "committed", receipt },
+  adoption: { status: "observed", generationId: candidate.generationId },
+};
 
 void test("the port preserves the exact unknown attempt and never reconciles a previous handle", async () => {
   let reconciles = 0;
@@ -128,6 +132,35 @@ void test("committed UI status requires the original committed receipt", async (
     status: "committed",
     current: "product/document/update-v2",
     outstandingHolds: 0,
+    adoption: { status: "observed", generationId: "generation/1" },
+  });
+});
+
+void test("a mismatched adoption never verifies the published generation", async () => {
+  const mismatch: UpdateSnapshot = {
+    ...committed,
+    adoption: { status: "observed", generationId: "generation/other" },
+  };
+  const handle: UpdateHandle = {
+    attemptId: "first",
+    inspect: () => mismatch,
+    firstPublication: Promise.resolve(mismatch.publication),
+    completion: Promise.resolve(mismatch),
+    reconcile: async () => mismatch,
+    retryCleanup: async () => mismatch,
+  };
+  const host: ReturnType<typeof createDocumentBrowserUpdates> = {
+    current: () => "product/document/update-v2",
+    attemptId: () => "first",
+    start: () => ({ status: "started", handle }),
+    last: () => handle,
+    original: async () => ({ status: "known", request, disposition: "completed", receipt }),
+  };
+  assert.deepEqual(await createDocumentUpdatePort(host).observe(), {
+    status: "committed",
+    current: "product/document/update-v2",
+    outstandingHolds: 0,
+    adoption: { status: "not-observed" },
   });
 });
 

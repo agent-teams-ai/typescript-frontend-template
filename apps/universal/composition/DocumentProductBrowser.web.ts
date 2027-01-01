@@ -72,6 +72,9 @@ export async function createProductBrowserDocument(bootstrap: "create" | "open")
       },
       admitInitial: policy.admitInitial,
       admitRetained: admitted,
+      // The experimental memory store's read is effect-free and can verify the
+      // selected generation without mutating the document or confirmed state.
+      verifyAdoptionByRead: true,
       attachment: {
         preparation,
         compatibility: {

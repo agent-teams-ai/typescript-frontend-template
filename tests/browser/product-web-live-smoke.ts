@@ -132,6 +132,9 @@ await runBrowserSmoke("product web live explicit create/open", host, async ({ or
     await page.getByRole("button", { name: "Apply approved Document update", exact: true }).click();
     const status = page.getByTestId("document-update-status");
     await status.filter({ hasText: "Update committed and settled; receipt confirmed." }).waitFor();
+    const adoption = page.getByTestId("document-update-adoption");
+    await adoption.filter({ hasText: "Generation answered read: generation/" }).waitFor();
+    const updatedGeneration = await adoption.innerText();
     assert.equal(await title.inputValue(), pending);
     await page.getByTestId("save-document").click();
     await page.getByTestId("document-revision").filter({ hasText: "Revision 2" }).waitFor();
@@ -150,6 +153,8 @@ await runBrowserSmoke("product web live explicit create/open", host, async ({ or
       firstAttempt,
     );
     await status.filter({ hasText: "Update committed and settled; receipt confirmed." }).waitFor();
+    await adoption.filter({ hasText: "Generation answered read: generation/" }).waitFor();
+    assert.notEqual(await adoption.innerText(), updatedGeneration);
     assert.equal(await title.inputValue(), rollbackDraft);
     assert.equal(
       await page.getByTestId("document-update-current").innerText(),

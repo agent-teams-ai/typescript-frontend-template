@@ -8,12 +8,14 @@ export function DocumentUpdateControls({ updates }: { readonly updates: Document
   const [status, setStatus] = useState("No update requested.");
   const [attempt, setAttempt] = useState("");
   const [current, setCurrent] = useState(() => updates.current());
+  const [adoption, setAdoption] = useState("");
   const alive = useRef(false);
   const sequence = useRef(0);
   useEffect(() => {
     alive.current = true;
     setCurrent(updates.current());
     setAttempt("");
+    setAdoption("");
     setStatus("No update requested.");
     return () => {
       alive.current = false;
@@ -34,6 +36,11 @@ export function DocumentUpdateControls({ updates }: { readonly updates: Document
     if (result.status === "committed") {
       if (alive.current && token === sequence.current) {
         setCurrent(result.current);
+        setAdoption(
+          result.adoption.status === "observed"
+            ? `Generation answered read: ${result.adoption.generationId}`
+            : "The new generation has not answered a verification read.",
+        );
       }
       write(
         token,
@@ -58,6 +65,7 @@ export function DocumentUpdateControls({ updates }: { readonly updates: Document
       return;
     }
     setAttempt(result.attemptId);
+    setAdoption("");
     if (result.status === "unknown") {
       write(
         token,
@@ -126,6 +134,7 @@ export function DocumentUpdateControls({ updates }: { readonly updates: Document
       <Text testID="document-update-status">{status}</Text>
       <Text testID="document-update-attempt">{attempt}</Text>
       <Text testID="document-update-current">{current}</Text>
+      <Text testID="document-update-adoption">{adoption}</Text>
       <Button
         label="Apply approved Document update"
         onPress={() => {

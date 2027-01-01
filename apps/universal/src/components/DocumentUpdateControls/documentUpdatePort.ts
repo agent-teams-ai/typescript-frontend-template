@@ -19,7 +19,14 @@ export type DocumentUpdateStart =
   | { readonly status: "refused"; readonly reason: DocumentUpdateRefusal };
 export type DocumentUpdateObservation =
   | { readonly status: "unknown" }
-  | { readonly status: "committed"; readonly current: string; readonly outstandingHolds: number }
+  | {
+      readonly status: "committed";
+      readonly current: string;
+      readonly outstandingHolds: number;
+      readonly adoption:
+        | { readonly status: "observed"; readonly generationId: string }
+        | { readonly status: "not-observed" };
+    }
   | { readonly status: "not-confirmed"; readonly publication: DocumentPublication }
   | { readonly status: "unavailable" };
 export type DocumentUpdateRecovery =

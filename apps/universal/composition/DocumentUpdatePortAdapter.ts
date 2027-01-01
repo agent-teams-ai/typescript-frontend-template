@@ -90,6 +90,11 @@ export function createDocumentUpdatePort(
           status: "committed",
           current: host.current(),
           outstandingHolds: result.holds.length,
+          adoption:
+            result.adoption.status === "observed" &&
+            result.adoption.generationId === result.candidate.generationId
+              ? { status: "observed", generationId: result.adoption.generationId }
+              : { status: "not-observed" },
         };
       }
       return { status: "not-confirmed", publication: result.publication.status };

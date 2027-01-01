@@ -20,6 +20,8 @@ export interface ExperimentalDocumentBrowserPolicy {
   readonly admitInitial: (initial: BrowserDomainOptions["initial"]) => boolean;
   /** Must admit the retained descriptor before any preparation or entry load. */
   readonly admitRetained: (candidate: BrowserDomainOptions["initial"]) => boolean;
+  /** Opt in only when a read has been qualified as safe for this Host's store. */
+  readonly verifyAdoptionByRead?: boolean;
   readonly attachment: Omit<Attach, "adoption">;
 }
 export class DocumentBrowserHostStartError extends Error {
@@ -94,6 +96,7 @@ export async function openExperimentalDocumentBrowserHost(
   const admitInitial = policy.admitInitial;
   const admitRetained = policy.admitRetained;
   const attachmentOptions = snapshotDocumentAttachment(policy.attachment);
+  const verifyAdoption = policy.verifyAdoptionByRead === true;
   Object.freeze(domain.initial.contract);
   Object.freeze(domain.initial);
   Object.freeze(domain.history);
@@ -123,7 +126,18 @@ export async function openExperimentalDocumentBrowserHost(
     custody.setBrowser(browser);
     const retained = browser.inspect();
     requireRetainedAdmission(retained.candidate, retained.head.generationId, admitRetained);
-    const attachment = await browser.attach(attachmentOptions);
+    const attachment = await browser.attach({
+      ...attachmentOptions,
+      ...(verifyAdoption
+        ? {
+            adoption: {
+              args: [{ kind: "read" }] as const,
+              accept: (value: DocumentOperationResult) =>
+                value.kind === "read" && value.result.status !== "unavailable",
+            },
+          }
+        : {}),
+    });
     if (attachment.status !== "attached") {
       throw new DisabledAuthorityError("The retained authority has disabled updates.");
     }
