@@ -2,6 +2,8 @@
 
 Delivery plan updated 29 December 2026. Start new work with [the required modular frontend](#required-modular-frontend). The [qualification record](BOOTSTRAP.md#qualification-record) distinguishes hosted results, local observations and open work. Existing product decisions belong to the product owners.
 
+The separate [modular frontend plan](docs/plans/modular-frontend.md) sequences the proposed synthetic Document work. Its FE0 successor decision must be accepted before changing the current scope.
+
 ## Decision to test
 
 Keep the UI stack in [ADR-0003](docs/decisions/0003-frontend-stack-and-template-scope.md). FE0 below replaces its exclusions through a successor decision. The existing implementation is the starting point.
