@@ -12,10 +12,24 @@ pnpm template:copy -- /absolute/existing-parent/my-project my-project @my-org/
 ```
 
 1. Copy before starting product development. Stage or commit only intended maintained source in the template first. Permanent copies refuse untracked inputs. Check the ignore list for generated files and local settings. A portable folder without Git can be copied too, so keep it free of personal files. Keep the destination and its ancestors under exclusive control throughout. Wait for exit zero and the “Portable project retained” message. Inspect leftovers after uncatchable termination before retrying.
-2. Pick a unique lower-case npm scope ending in a slash and a lower-case kebab-case ID starting with a letter, up to 63 characters. The scope must not overlap external dependencies: `@agent-teams/` is intentionally unsupported because this starter consumes external packages in that scope. Use a distinct internal workspace scope, including when integrating into an existing organization product. Keep that product's repository identity and import the useful slice through a normal change; never regenerate over it. This guide uses `@starter/` in examples.
+2. Pick a lower-case npm scope ending in a slash and a lower-case kebab-case ID starting with a letter, up to 63 characters. Projects may use the same scope with distinct IDs; the copy gives each workspace package a project-specific prefix. The scope must not overlap external dependencies: `@agent-teams/` is intentionally unsupported because this starter consumes external packages in that scope. Use a distinct internal workspace scope, including when integrating into an existing organization product. Keep that product's repository identity and import the useful slice through a normal change; never regenerate over it. This guide uses `@starter/` in examples.
 3. Review [product identity](#product-identity-and-existing-profiles), package names, Docs profile and project IDs. The copy gets its own development ID and display name, and release identifiers reset to examples. Run `pnpm identity:build` after editing `product-identity.json`. Publisher IDs, deep links, entitlements, signing and distribution belong to the product.
 4. Rebuild and run `pnpm web:single`, `pnpm test:web` and applicable target tests in the copy. Initialize independent Git history. The copy owns its lock, adapters and upgrades. Never regenerate a starter over an active application.
 5. Follow the [growth recipe](docs/owners/starter.md#add-a-second-feature-and-extract-a-library) with fresh intents and plans. Retire the example as a coherent feature when a real slice replaces it.
+
+Each fresh copy records its Document capability, module and package namespace once
+in `packages/document-gm-contracts/src/features/document/contracts/identity.ts`.
+The value is derived from the initial scope and project ID; it is stable when
+package names or display names later change. Treat it as owned identity, not a
+regenerable cache. Re-copying creates a new identity; it does not migrate an
+existing project or its live-update journal. Identical scope and project ID
+produce the same namespace and cannot be composed twice as independent projects.
+The experimental web journal uses that namespace together with the current
+product ID and channel. A legacy unnamespaced copy keeps its previous journal
+formula until a separately reviewed migration establishes continuity. Desktop
+profiles still require distinct product ID and channel pairs across applications.
+The installed two-copy and existing-copy migration gates remain qualification
+requirements, not a release claim.
 
 The source owns `apps/universal/.gitignore`. Expo may retain local state under `apps/universal/.expo` and regenerate `apps/universal/expo-env.d.ts`; the source census excludes those exact paths, and portable copies omit them independently. Keep custom ignore rules. Do not delete the app ignore file, stage unknown files or widen exclusions to all declarations. A nonignored untracked source file, custom ignore file or unexpected sibling still blocks a retained Git copy. A folder without Git uses an explicit directory-copy contract, so inspect its contents before copying.
 

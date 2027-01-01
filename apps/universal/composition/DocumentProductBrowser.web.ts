@@ -1,6 +1,6 @@
 import { productIdentity } from "../src/productIdentity";
 import { createMemoryDocumentStore } from "@starter/document/memory";
-import { DocumentCapability } from "@starter/document-gm-contracts";
+import { documentIdentity, DocumentCapability } from "@starter/document-gm-contracts";
 import { createDocumentPreparation, documentEntry } from "@starter/document-gm/live";
 import { DocumentSessionCleanupError } from "./DocumentSessionOwner.ts";
 import {
@@ -13,10 +13,12 @@ import { createDocumentProductPolicy } from "./DocumentProductPolicy.ts";
 import type { DocumentBrowserHostCleanup } from "./DocumentBrowserHostCustody.ts";
 
 /** A product build owns these identifiers; changing them requires an explicit migration. */
-const policy = createDocumentProductPolicy(productIdentity.id, productIdentity.channel, {
-  id: DocumentCapability.id,
-  revision: String(DocumentCapability.revision),
-});
+const policy = createDocumentProductPolicy(
+  productIdentity.id,
+  productIdentity.channel,
+  { id: DocumentCapability.id, revision: String(DocumentCapability.revision) },
+  documentIdentity.journalId,
+);
 const { initial, admitted } = policy;
 
 export class DocumentBrowserRefusal extends Error {

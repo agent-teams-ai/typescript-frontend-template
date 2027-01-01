@@ -2,6 +2,13 @@ import assert from "node:assert/strict";
 import { cp, lstat, readFile, readdir, realpath } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import { readGitInventory, repositoryRoot, runGit } from "./command.ts";
+import {
+  documentCopyPackageBase,
+  documentIdentityForCopy,
+  documentIdentityPath,
+  sourceDocumentPrefix,
+} from "./document-copy-identity.ts";
+export { documentCopyPackageBase } from "./document-copy-identity.ts";
 
 function escapeIdentity(token: string): string {
   return token.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
@@ -49,6 +56,108 @@ function developmentIdentity(projectId: string): string {
   );
 }
 
+interface CopyInventory {
+  readonly sourceRoot: string;
+  readonly includes: (path: string) => boolean;
+  readonly projectId: string;
+  readonly scope: string;
+  readonly root: Record<string, unknown>;
+  readonly workspaceRecords: readonly {
+    readonly path: string;
+    readonly manifest: Record<string, unknown>;
+  }[];
+  readonly names: readonly string[];
+  readonly own: ReadonlySet<string>;
+}
+
+async function preparePackageReplacements(input: CopyInventory): Promise<Map<string, string>> {
+  const { sourceRoot, includes, projectId, scope, root, workspaceRecords, names, own } = input;
+  const workspaces = workspaceRecords.map((entry) => entry.manifest);
+  for (const entry of [root, ...workspaces]) {
+    for (const key of [
+      "dependencies",
+      "devDependencies",
+      "peerDependencies",
+      "optionalDependencies",
+    ]) {
+      const dependencies = entry[key];
+      if (dependencies === undefined) {
+        continue;
+      }
+      assert.ok(typeof dependencies === "object" && dependencies !== null);
+      for (const name of Object.keys(dependencies)) {
+        assert.ok(
+          own.has(name) || !name.startsWith(scope),
+          `The requested npm scope is already used by an external dependency: ${name}`,
+        );
+      }
+    }
+  }
+  // Only a template with the managed Document identity owns these generated package prefixes.
+  // Keep the previous immutable prefix for a fresh copy of an already renamed project.
+  let previousPrefix: string | undefined;
+  try {
+    await lstat(join(sourceRoot, documentIdentityPath));
+    assert.ok(includes(documentIdentityPath), "Selected copy must include the Document identity.");
+    await assertCopyPath(sourceRoot, documentIdentityPath);
+    const identity = await readFile(join(sourceRoot, documentIdentityPath), "utf8");
+    previousPrefix = sourceDocumentPrefix(identity);
+  } catch (error: unknown) {
+    if (!(error instanceof Error && "code" in error && error.code === "ENOENT")) {
+      throw error;
+    }
+    assert.ok(
+      !names.some(
+        (name) =>
+          name.endsWith("/document-gm-contracts") || name.endsWith("-document-gm-contracts"),
+      ),
+      "The selected Document contracts require their managed identity file.",
+    );
+  }
+  if (previousPrefix !== undefined && previousPrefix !== "") {
+    for (const suffix of [
+      "document",
+      "document-contracts",
+      "document-gm",
+      "document-gm-contracts",
+    ]) {
+      const entry = workspaceRecords.find((record) => record.path === `packages/${suffix}`);
+      assert.ok(entry !== undefined, `The managed Document package is missing: ${suffix}`);
+      const name = entry.manifest.name;
+      assert.equal(typeof name, "string");
+      assert.equal(
+        String(name).slice(String(name).indexOf("/") + 1),
+        `${previousPrefix}${suffix}`,
+        `The Document package name disagrees with the retained identity: ${suffix}`,
+      );
+    }
+  }
+  const nextPrefix =
+    previousPrefix === undefined
+      ? ""
+      : documentCopyPackageBase(projectId, scope).slice(scope.length);
+  const replacements = new Map<string, string>();
+  for (const name of names) {
+    const offset = name.indexOf("/") + 1;
+    const original = name.slice(offset);
+    const suffix =
+      previousPrefix !== undefined && previousPrefix !== "" && original.startsWith(previousPrefix)
+        ? original.slice(previousPrefix.length)
+        : original;
+    assert.notEqual(suffix, "", "A copied workspace package must retain a name suffix.");
+    const renamed = `${scope}${nextPrefix}${suffix}`;
+    assert.ok(
+      /^@[a-z0-9][a-z0-9-]{0,62}\/[a-z0-9][a-z0-9._~-]*$/u.test(renamed) &&
+        Buffer.byteLength(renamed, "utf8") <= 214,
+      `The copied package name is invalid or too long: ${renamed}`,
+    );
+    replacements.set(name, renamed);
+  }
+  const copiedNames = new Set([`${scope}${projectId}`, ...replacements.values()]);
+  assert.equal(copiedNames.size, own.size, "Project and workspace package names must be distinct.");
+  return replacements;
+}
+
 /** Derive identity from manifests so a retained copy never rewrites this algorithm. */
 export async function prepareConsumerIdentity(
   sourceRoot: string,
@@ -78,7 +187,7 @@ export async function prepareConsumerIdentity(
       throw error;
     }
   }
-  const workspaces = await Promise.all(
+  const workspaceRecords = await Promise.all(
     (
       await Promise.all(
         directories.map(async (directory) =>
@@ -97,9 +206,10 @@ export async function prepareConsumerIdentity(
       .map(async ({ directory, entry }) => {
         const path = `${directory}/${entry.name}`;
         await assertCopyPath(sourceRoot, path, "directory");
-        return manifest(`${path}/package.json`);
+        return { path, manifest: await manifest(`${path}/package.json`) };
       }),
   );
+  const workspaces = workspaceRecords.map((entry) => entry.manifest);
   const names = workspaces.map((entry) => {
     assert.ok(typeof entry.name === "string" && /^@[^/]+\/[^/]+$/u.test(entry.name));
     return entry.name;
@@ -109,38 +219,22 @@ export async function prepareConsumerIdentity(
     names.length > 0 && own.size === names.length + 1,
     "Expected distinct maintained workspace packages.",
   );
-  for (const entry of [root, ...workspaces]) {
-    for (const key of [
-      "dependencies",
-      "devDependencies",
-      "peerDependencies",
-      "optionalDependencies",
-    ]) {
-      const dependencies = entry[key];
-      if (dependencies !== undefined) {
-        assert.ok(typeof dependencies === "object" && dependencies !== null);
-        for (const name of Object.keys(dependencies)) {
-          assert.ok(
-            own.has(name) || !name.startsWith(scope),
-            `The requested npm scope is already used by an external dependency: ${name}`,
-          );
-        }
-      }
-    }
-  }
-  const replacements = new Map<string, string>();
-  for (const name of names) {
-    const offset = name.indexOf("/") + 1;
-    replacements.set(name, `${scope}${name.slice(offset)}`);
-  }
-  assert.equal(
-    new Set([`${scope}${projectId}`, ...replacements.values()]).size,
-    own.size,
-    "Project and workspace package names must be distinct.",
-  );
+  const replacements = await preparePackageReplacements({
+    sourceRoot,
+    includes,
+    projectId,
+    scope,
+    root,
+    workspaceRecords,
+    names,
+    own,
+  });
   return (bytes, path) => {
     if (path === "product-identity.json") {
       return developmentIdentity(projectId);
+    }
+    if (path === documentIdentityPath) {
+      return documentIdentityForCopy(bytes, projectId, scope);
     }
     const selected = new Map(replacements);
     if (path === "package.json") {

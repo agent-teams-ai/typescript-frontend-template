@@ -14,7 +14,12 @@ import {
 import { tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, sep } from "node:path";
 import { docsInfoV2, docsInitApply, docsInitPlan } from "@agent-teams/docs-protocol";
-import { assertCopyPath, prepareConsumerCopy, prepareConsumerIdentity } from "./copy-consumer.ts";
+import {
+  assertCopyPath,
+  documentCopyPackageBase,
+  prepareConsumerCopy,
+  prepareConsumerIdentity,
+} from "./copy-consumer.ts";
 import {
   consumerQualificationTimeoutMs,
   qualifyConsumerInstall,
@@ -393,7 +398,7 @@ try {
   if (qualifyStarter) {
     cancellation.signal.throwIfAborted();
     const { qualifyGrowth } = await import("./growth-consumer.ts");
-    await qualifyGrowth(root, scope, projectId);
+    await qualifyGrowth(root, documentCopyPackageBase(projectId, scope), projectId);
     cancellation.signal.throwIfAborted();
   }
   completed = true;

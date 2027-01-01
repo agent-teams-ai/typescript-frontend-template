@@ -5,6 +5,7 @@ import { createDocument } from "@starter/document";
 import { createMemoryDocumentStore } from "@starter/document/memory";
 import type { DocumentApi, DocumentStore } from "@starter/document-contracts";
 import {
+  documentIdentity,
   DocumentCapability,
   StoreCapability,
   type DocumentCapabilities,
@@ -47,7 +48,7 @@ function createFixture() {
     expect(candidate.closureId === `test/document/${label}`, "Unknown candidate was loaded");
     loads.push(label);
     const declaration = declareModule({
-      moduleId: "starter/document",
+      moduleId: `${documentIdentity.namespace}/document`,
       implementationId: `test/document/${label}`,
       owner: { authority: "test", path: ["document"] },
       provides: [DocumentCapability.provide()],

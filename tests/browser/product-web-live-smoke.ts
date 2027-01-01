@@ -3,10 +3,17 @@ import { mkdtemp, readFile, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { chromium } from "playwright";
+import { chromium, type Page } from "playwright";
+import { documentIdentity } from "@starter/document-gm-contracts";
 import { sourceMapReferencesLiveHost } from "../../scripts/desktop/export-source-map.ts";
 import { runBrowserSmoke } from "./browser-run.ts";
 import { serveFiles } from "./web-host.ts";
+
+async function checkJournalNamespace(page: Page, namespace: string | null): Promise<void> {
+  if (namespace !== null) {
+    await page.getByText(namespace, { exact: false }).waitFor();
+  }
+}
 
 const output = fileURLToPath(new URL("../../apps/universal/dist/live-web/", import.meta.url));
 const maps: string[] = [];
@@ -86,6 +93,7 @@ await runBrowserSmoke("product web live explicit create/open", host, async ({ or
   try {
     await page.goto(origin);
     await page.getByText("Local journal identity:", { exact: false }).waitFor();
+    await checkJournalNamespace(page, documentIdentity.journalId);
     await page.getByRole("button", { name: "Open existing journal", exact: true }).click();
     await page.getByText("Persistent browser storage is required", { exact: false }).waitFor();
     await page.getByRole("button", { name: "Request persistent storage", exact: true }).click();
@@ -143,7 +151,7 @@ await runBrowserSmoke("product web live explicit create/open", host, async ({ or
     assert.equal(await title.inputValue(), pending, "navigation preserves the live draft");
     assert.equal(
       await page.getByTestId("document-update-current").innerText(),
-      "product/document/update-v2",
+      `${documentIdentity.productNamespace}/document/update-v2`,
       "navigation retains the active generation",
     );
     await page.getByRole("button", { name: "Apply approved Document update", exact: true }).click();
@@ -155,7 +163,7 @@ await runBrowserSmoke("product web live explicit create/open", host, async ({ or
     assert.equal(await title.inputValue(), pending);
     assert.equal(
       await page.getByTestId("document-update-current").innerText(),
-      "product/document/update-v2",
+      `${documentIdentity.productNamespace}/document/update-v2`,
     );
     const firstAttempt = await page.getByTestId("document-update-attempt").innerText();
     const rollbackDraft = "Rollback e\u0301";
@@ -172,7 +180,7 @@ await runBrowserSmoke("product web live explicit create/open", host, async ({ or
     assert.equal(await title.inputValue(), rollbackDraft);
     assert.equal(
       await page.getByTestId("document-update-current").innerText(),
-      "product/document/initial-v1",
+      `${documentIdentity.productNamespace}/document/initial-v1`,
     );
     await page.getByTestId("save-document").click();
     await page.getByTestId("document-revision").filter({ hasText: "Revision 3" }).waitFor();

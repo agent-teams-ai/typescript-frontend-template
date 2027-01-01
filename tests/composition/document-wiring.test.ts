@@ -6,6 +6,7 @@ import { createScope } from "@get-modular/resources";
 import { createMemoryDocumentStore } from "@starter/document/memory";
 import {
   ConfirmedDocumentCapability,
+  documentIdentity,
   StoreCapability,
   type DocumentCapabilities,
 } from "@starter/document-gm-contracts";
@@ -21,12 +22,15 @@ import {
 // Independent expectations for the production root, not derived from its plan.
 const oracle = {
   providers: {
-    "starter/document": "starter/document/portable",
-    "starter/document-store": "starter/host-store/selected",
-    "starter/document-confirmed": "starter/host-confirmed/selected",
-    "starter/document-views": "starter/document-view/default",
+    [`${documentIdentity.namespace}/document`]: `${documentIdentity.namespace}/document/portable`,
+    [`${documentIdentity.namespace}/document-store`]: `${documentIdentity.namespace}/host-store/selected`,
+    [`${documentIdentity.namespace}/document-confirmed`]: `${documentIdentity.namespace}/host-confirmed/selected`,
+    [`${documentIdentity.namespace}/document-views`]: `${documentIdentity.namespace}/document-view/default`,
   },
-  roots: ["starter/document/portable", "starter/document-view/default"],
+  roots: [
+    `${documentIdentity.namespace}/document/portable`,
+    `${documentIdentity.namespace}/document-view/default`,
+  ],
 };
 
 void test("the production Document composition selects its expected providers", async () => {
@@ -45,7 +49,15 @@ void test("the production Document composition selects its expected providers", 
     () => {
       checkWiring(
         result.composition,
-        [{ ...oracle, providers: { ...oracle.providers, "starter/document-store": "test/wrong" } }],
+        [
+          {
+            ...oracle,
+            providers: {
+              ...oracle.providers,
+              [`${documentIdentity.namespace}/document-store`]: "test/wrong",
+            },
+          },
+        ],
         { declarations },
       );
     },
@@ -68,10 +80,10 @@ void test("the production Document root closes scopes after injected failures an
     assert.deepEqual(
       steps.map(({ inject, at, outcome }) => `${inject}:${at ?? "root"}:${outcome}`).toSorted(),
       [
-        "abort:starter/document-view/default:cancelled",
-        "abort:starter/document/portable:cancelled",
-        "fail:starter/document-view/default:failed",
-        "fail:starter/document/portable:failed",
+        `abort:${documentIdentity.namespace}/document-view/default:cancelled`,
+        `abort:${documentIdentity.namespace}/document/portable:cancelled`,
+        `fail:${documentIdentity.namespace}/document-view/default:failed`,
+        `fail:${documentIdentity.namespace}/document/portable:failed`,
         "none:root:succeeded",
       ],
     );

@@ -4,13 +4,17 @@ import { scoped, type ScopeControl } from "@get-modular/resources";
 import {
   ConfirmedDocumentCapability,
   DocumentViewsCapability,
+  documentIdentity,
   type DocumentCapabilities,
 } from "@starter/document-gm-contracts";
 
 const declaration = declareModule({
-  moduleId: "starter/document-view",
-  implementationId: "starter/document-view/default",
-  owner: { authority: "starter", path: ["document-view"] },
+  moduleId: `${documentIdentity.namespace}/document-view`,
+  implementationId: `${documentIdentity.namespace}/document-view/default`,
+  owner: {
+    authority: documentIdentity.ownerAuthority,
+    path: [...documentIdentity.ownerPath, "document-view"],
+  },
   provides: [DocumentViewsCapability.provide()],
   slots: [ConfirmedDocumentCapability.slot("confirmed", required())],
 });

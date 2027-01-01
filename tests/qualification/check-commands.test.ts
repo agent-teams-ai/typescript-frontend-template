@@ -55,7 +55,13 @@ await test("complete frontend command path cannot lose a check or delegate to a 
       /check:fast must run pnpm typecheck/u,
     );
   }
-  for (const name of ["frontend:check", "identity:check", "tokens:check", "test:frontend-model"]) {
+  for (const name of [
+    "frontend:check",
+    "identity:check",
+    "tokens:check",
+    "test:frontend-model",
+    "test:copy:pair",
+  ]) {
     for (const command of [undefined, "echo pass"]) {
       await mutate("package.json", name, command, /changed its command/u);
     }

@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { assemblyFor, declareModule, formatFailure, input } from "@get-modular/assembly";
-import { StoreCapability, type DocumentCapabilities } from "@starter/document-gm-contracts";
+import {
+  ConfirmedDocumentCapability,
+  documentIdentity,
+  StoreCapability,
+  type DocumentCapabilities,
+} from "@starter/document-gm-contracts";
 import {
   confirmedViewEntry,
   documentEntry,
@@ -70,7 +75,7 @@ void test("a view without its required confirmed-state provider is refused", asy
   assert.equal(result.error.code, "assembly.prepare.unresolved-binding");
   assert.match(
     formatFailure(result, { includeAuthoringContext: true }),
-    /starter\/document-confirmed/u,
+    new RegExp(ConfirmedDocumentCapability.id, "u"),
   );
 });
 
@@ -87,9 +92,9 @@ void test("multiple store candidates are refused before opening storage", async 
   assert.equal(result.error.code, "assembly.prepare.unresolved-binding");
   assert.deepEqual(result.error.cause, [
     {
-      consumerImplementationId: "starter/document/portable",
+      consumerImplementationId: `${documentIdentity.namespace}/document/portable`,
       slotId: "store",
-      capabilityId: "starter/document-store",
+      capabilityId: StoreCapability.id,
       cardinality: "required",
       groupPath: ["document"],
       candidates: ["test/first/selected", "test/second/selected"],
@@ -97,7 +102,7 @@ void test("multiple store candidates are refused before opening storage", async 
   ]);
   const diagnostic = formatFailure(result, { includeAuthoringContext: true });
   assert.match(diagnostic, /choose a provider/u);
-  assert.match(diagnostic, /starter\/document\/portable/u);
+  assert.ok(diagnostic.includes(`${documentIdentity.namespace}/document/portable`));
   assert.match(diagnostic, /test\/first\/selected/u);
   assert.match(diagnostic, /test\/second\/selected/u);
 });

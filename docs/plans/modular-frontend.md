@@ -59,12 +59,15 @@ The backend template is reference material, not an application dependency.
 - Reconcile the candidate static GM composition in `apps/universal/composition/createDocumentApi.ts` with the integrated candidate rather than building a second root. The Host owns one store per application session. Inject the application facade into `apps/universal/app/_layout.tsx` and `DocumentSession`. Keep construction that acquires resources out of render. Handle setup, pending, failed, retry, ready and teardown. A late setup result closes its own resources without replacing the active session. Isolate server requests, renderer windows and mobile sessions. Navigation within a session must keep the same owner.
 - Run the existing store contract against the selected adapters. Prove normal save, conflicting revision, failed read and retry. Omit a required provider and then select two incompatible candidates. Both must fail before opening storage, with the consumer, slot, candidate and remedy visible. Run `pnpm quality:topology:write` only for changed topology, review its diff, then `pnpm architecture:check`, `pnpm test:boundaries` and `pnpm test:packed`. Verify a contracts-only consumer still installs independently.
 
-The first draft uses `starter/document` and `starter/document-store` as fixed
-GM identities. The candidate exercises independent applications in separate graphs; combining
-two copies in one graph has not been qualified and can collide. Before accepting
-the copy workflow, distinguish a genuinely shared capability identity from each
-product's module and implementation identities, and test two independently
-renamed copies together. Do not infer uniqueness from their npm package names.
+Fresh copies generate an immutable namespace for their privately owned Document
+capabilities, modules and package names from the initial scope and project ID.
+This keeps independently evolved contracts distinct; an intentionally shared
+contract still needs one published owner. Source-level synthetic copies in the
+same scope have composed in one graph, but acceptance requires the ordinary copy
+command, independently packed packages, one shared GM runtime, both TypeScript
+versions and rejecting cross-binding controls. Existing copies and live journals
+must retain their old identities until a separately qualified migration. Desktop
+profiles still require distinct product ID and channel pairs.
 
 The candidate static Document factory does not own resources or subscriptions.
 The candidate Host aborts its scope before draining calls, but cannot yet detach a

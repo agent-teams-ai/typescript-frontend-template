@@ -36,6 +36,11 @@ const frontend = [
   },
   {
     manifest: "package.json",
+    name: "test:copy:pair",
+    command: "node scripts/copy-pair-consumer.ts",
+  },
+  {
+    manifest: "package.json",
     name: "test:lmu:browser",
     command: "node tests/browser/lmu-smoke.ts",
   },

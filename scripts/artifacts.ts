@@ -22,11 +22,14 @@ export interface PackedPackage {
 }
 
 /** Native packing rewrites workspace/catalog declarations; no hand-built tarballs. */
-export async function packPackages(destination: string): Promise<readonly PackedPackage[]> {
+export async function packPackages(
+  destination: string,
+  sourceRoot = repositoryRoot,
+): Promise<readonly PackedPackage[]> {
   const packages: PackedPackage[] = [];
-  const profile = await readFeatureProfile();
+  const profile = await readFeatureProfile(sourceRoot);
   for (const module of profile.modules) {
-    const root = join(repositoryRoot, module.root);
+    const root = join(sourceRoot, module.root);
     const manifest = await readObject(join(root, "package.json"));
     if (typeof manifest.name !== "string") {
       throw new Error(`Missing package identity: ${module.root}`);

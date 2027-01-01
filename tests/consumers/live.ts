@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { DocumentCapability } from "@starter/document-gm-contracts";
 import { createMemoryDocumentStore } from "@starter/document/memory";
 import { createDocumentPreparation, createLiveDocumentFacade } from "@starter/document-gm/live";
 import { documentEntry } from "@starter/document-gm/testing";
@@ -11,7 +12,7 @@ const custody = createDocumentPreparation(store, () => documentEntry).open({
     candidate: {
       generationId: "a",
       closureId: "installed/document/a",
-      contract: { id: "starter/document", revision: "1" },
+      contract: { id: DocumentCapability.id, revision: "1" },
       profile: "cooperative-operation-v1",
     },
   },

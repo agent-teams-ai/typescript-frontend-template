@@ -6,14 +6,17 @@ import type {
   DocumentStore,
 } from "@starter/document-contracts";
 import type { ReadonlyStore } from "@get-modular/observation";
+import { documentIdentity } from "./identity.js";
+
+export { documentIdentity } from "./identity.js";
 
 export const DocumentCapability = defineContract<DocumentApi>()({
-  id: "starter/document",
+  id: `${documentIdentity.namespace}/document` as const,
   revision: 1,
 });
 
 export const StoreCapability = defineContract<DocumentStore>()({
-  id: "starter/document-store",
+  id: `${documentIdentity.namespace}/document-store` as const,
   revision: 1,
 });
 
@@ -22,12 +25,12 @@ export interface ConfirmedDocumentSlice {
 }
 
 export const ConfirmedDocumentCapability = defineContract<ReadonlyStore<ConfirmedDocumentSlice>>()({
-  id: "starter/document-confirmed",
+  id: `${documentIdentity.namespace}/document-confirmed` as const,
   revision: 1,
 });
 
 export const DocumentViewsCapability = defineContract<ConfirmedDocumentViews>()({
-  id: "starter/document-views",
+  id: `${documentIdentity.namespace}/document-views` as const,
   revision: 1,
 });
 

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { DocumentCapability } from "@starter/document-gm-contracts";
 import { createMemoryDocumentStore } from "@starter/document/memory";
 import {
   createDocumentPreparation,
@@ -19,7 +20,7 @@ const context: PreparationContext = {
     candidate: {
       generationId: "b",
       closureId: "test/document/b",
-      contract: { id: "starter/document", revision: "1" },
+      contract: { id: DocumentCapability.id, revision: "1" },
       profile: "cooperative-operation-v1",
     },
   },

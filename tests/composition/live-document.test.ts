@@ -84,7 +84,7 @@ const context: PreparationContext = {
     candidate: {
       generationId: "a",
       closureId: "test/document/a",
-      contract: { id: "starter/document", revision: "1" },
+      contract: { id: DocumentCapability.id, revision: "1" },
       profile: "cooperative-operation-v1",
     },
   },
@@ -232,7 +232,7 @@ void test("a candidate with the wrong contract is rejected before loading", asyn
       ...context.request,
       candidate: {
         ...context.request.candidate,
-        contract: { id: "starter/document", revision: "2" },
+        contract: { id: DocumentCapability.id, revision: "2" },
       },
     },
   };

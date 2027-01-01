@@ -62,3 +62,28 @@ void test("preview and stable fail closed for experimental live policy", () => {
     );
   }
 });
+
+void test("a generated journal identity keeps same-named projects separate", () => {
+  const capability = { id: "document", revision: "1" };
+  const first = createDocumentProductPolicy("same-name", "development", capability, "p-one");
+  const repeated = createDocumentProductPolicy("same-name", "development", capability, "p-one");
+  const other = createDocumentProductPolicy("same-name", "development", capability, "p-two");
+  assert.equal(first.databaseName, repeated.databaseName);
+  assert.equal(first.domainId, repeated.domainId);
+  assert.notEqual(first.databaseName, other.databaseName);
+  assert.notEqual(first.domainId, other.domainId);
+  const renamedId = createDocumentProductPolicy("different-id", "development", capability, "p-one");
+  assert.notEqual(first.databaseName, renamedId.databaseName);
+  assert.notEqual(first.domainId, renamedId.domainId);
+  const longest = createDocumentProductPolicy(
+    `a${"b".repeat(62)}`,
+    "development",
+    capability,
+    `p-${"f".repeat(24)}`,
+  );
+  assert.ok(Buffer.byteLength(longest.domainId, "utf8") <= 128);
+  assert.ok(Buffer.byteLength(longest.incarnation, "utf8") <= 128);
+  assert.throws(() =>
+    createDocumentProductPolicy("same-name", "development", capability, "../bad"),
+  );
+});
