@@ -182,27 +182,47 @@ jobs:
           FRONTEND_SYNTHETIC_DESKTOP_LIVE: '1'
         run: |
           TEST_ROOT="$(node --input-type=module -e 'import { mkdtempSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path"; console.log(mkdtempSync(join(tmpdir(), "frontend-desktop-live-")))')"
-          echo "DESKTOP_LIVE_TEST_ROOT=$TEST_ROOT" >> "$GITHUB_ENV"
-          pnpm template:copy -- "$TEST_ROOT/app" test-desktop-live @test-desktop/
-          pnpm --dir "$TEST_ROOT/app/apps/desktop" exec install-electron
-          pnpm --dir "$TEST_ROOT/app" web:desktop:live
-          pnpm --dir "$TEST_ROOT/app/apps/desktop" build:live
+          APP_ROOT="$TEST_ROOT/app"
+          COPY_UNSUPPORTED=false
+          if pnpm template:copy -- "$APP_ROOT" test-desktop-live @test-desktop/ 2>&1 | tee "$TEST_ROOT/copy.log"; then
+            :
+          elif [[ "$RUNNER_OS" == Windows ]] && node -e 'if (!require("node:fs").readFileSync(process.argv[1], "utf8").includes("KNOWN_FILE_APPLY_UNSUPPORTED")) process.exit(1)' "$TEST_ROOT/copy.log"; then
+            # Keep the Windows copy gate red, but independently test the Host
+            # using a disposable archive with a synthetic development identity.
+            COPY_UNSUPPORTED=true
+            APP_ROOT="$TEST_ROOT/synthetic-app"
+            mkdir -p "$APP_ROOT"
+            git archive HEAD | tar -x -C "$APP_ROOT"
+            node -e 'const fs=require("node:fs"), path=require("node:path"), file=path.join(process.argv[1],"product-identity.json"), identity=JSON.parse(fs.readFileSync(file,"utf8")); identity.id="test-desktop-live"; identity.channel="development"; fs.writeFileSync(file,JSON.stringify(identity,null,2)+"\n");' "$APP_ROOT"
+            pnpm --dir "$APP_ROOT" install --frozen-lockfile --ignore-scripts --config.engine-strict=true --strict-peer-dependencies
+            pnpm --dir "$APP_ROOT" identity:build
+          else
+            exit 1
+          fi
+          echo "DESKTOP_LIVE_APP_ROOT=$APP_ROOT" >> "$GITHUB_ENV"
+          pnpm --dir "$APP_ROOT/apps/desktop" exec install-electron
+          pnpm --dir "$APP_ROOT" web:desktop:live
+          pnpm --dir "$APP_ROOT/apps/desktop" build:live
           # Change only the compiled disposable fixture's app-data root. The
           # test itself refuses to launch if this isolation is absent.
-          node --input-type=module -e 'import {readFileSync,writeFileSync} from "node:fs"; import {join} from "node:path"; const root=process.argv[1], file=join(root,"apps/desktop/dist/main.js"), source=readFileSync(file,"utf8"), needle="app.getPath(\"appData\"),"; if(source.split(needle).length!==2) throw Error("desktop profile root changed"); writeFileSync(file,source.replace(needle,JSON.stringify(join(root,".desktop-live-test-profile"))+","));' "$TEST_ROOT/app"
-          cd "$TEST_ROOT/app"
+          node --input-type=module -e 'import {readFileSync,writeFileSync} from "node:fs"; import {join} from "node:path"; const root=process.argv[1], file=join(root,"apps/desktop/dist/main.js"), source=readFileSync(file,"utf8"), needle="app.getPath(\"appData\"),"; if(source.split(needle).length!==2) throw Error("desktop profile root changed"); writeFileSync(file,source.replace(needle,JSON.stringify(join(root,".desktop-live-test-profile"))+","));' "$APP_ROOT"
+          cd "$APP_ROOT"
           if [[ "$RUNNER_OS" == Linux ]]; then
             sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
             xvfb-run --auto-servernum node tests/browser/desktop-live-product.ts
           else
             node tests/browser/desktop-live-product.ts
           fi
+          if [[ "$COPY_UNSUPPORTED" == true ]]; then
+            echo "Windows template copy remains unsupported; the runtime-only fixture does not qualify it." >&2
+            exit 1
+          fi
       - name: Retain disposable live export on failure
-        if: ${{ failure() && env.DESKTOP_LIVE_TEST_ROOT != '' }}
+        if: ${{ failure() && env.DESKTOP_LIVE_APP_ROOT != '' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: synthetic-desktop-live-export-${{ matrix.name }}
-          path: ${{ env.DESKTOP_LIVE_TEST_ROOT }}/app/apps/universal/dist/desktop-live-dev
+          path: ${{ env.DESKTOP_LIVE_APP_ROOT }}/apps/universal/dist/desktop-live-dev
           if-no-files-found: ignore
           retention-days: 3
 
