@@ -1,12 +1,19 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { assemblyFor } from "@get-modular/assembly";
-import { checkWiring } from "@get-modular/conformance";
-import type { DocumentCapabilities } from "@starter/document-gm-contracts";
+import { checkWiring, smoke } from "@get-modular/conformance";
+import { createScope } from "@get-modular/resources";
+import { createMemoryDocumentStore } from "@starter/document/memory";
+import {
+  ConfirmedDocumentCapability,
+  StoreCapability,
+  type DocumentCapabilities,
+} from "@starter/document-gm-contracts";
 import {
   borrowedStoreInput,
   confirmedInput,
   confirmedViewEntry,
+  createConfirmedSession,
   documentEntry,
   prepareDocument,
 } from "@starter/document-gm/testing";
@@ -44,4 +51,32 @@ void test("the production Document composition selects its expected providers", 
     },
     { code: "conformance.wiring.mismatch" },
   );
+});
+
+void test("the production Document root closes scopes after injected failures and aborts", async () => {
+  const owner = createScope({ name: "document-smoke-owner" });
+  try {
+    const confirmed = createConfirmedSession(owner.resources);
+    const steps = await smoke({
+      api: assemblyFor<DocumentCapabilities>(),
+      compose: prepareDocument,
+      inputs: {
+        store: { [StoreCapability.id]: createMemoryDocumentStore() },
+        confirmed: { [ConfirmedDocumentCapability.id]: confirmed.readonly },
+      },
+    });
+    assert.deepEqual(
+      steps.map(({ inject, at, outcome }) => `${inject}:${at ?? "root"}:${outcome}`).sort(),
+      [
+        "abort:starter/document-view/default:cancelled",
+        "abort:starter/document/portable:cancelled",
+        "fail:starter/document-view/default:failed",
+        "fail:starter/document/portable:failed",
+        "none:root:succeeded",
+      ],
+    );
+    assert.ok(steps.every((step) => step.report.complete));
+  } finally {
+    assert.equal((await owner.control.close()).complete, true);
+  }
 });

@@ -9,3 +9,4 @@ export { createDocumentCompositionWithLifetime as createDocumentCompositionForTe
 export { prepareDocument } from "./document.root.js";
 export { borrowedStoreInput } from "./host-store.inputs.js";
 export { confirmedInput } from "./host-confirmed.inputs.js";
+export { createConfirmedSession } from "./confirmed-session.js";
