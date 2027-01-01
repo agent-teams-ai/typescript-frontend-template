@@ -6,6 +6,12 @@ Start at [README](README.md). This frontend template adopts the [backend starter
 
 Use Node 26.15.1 and pnpm 11.29.1. Use a new absolute destination outside the source under a directory you control.
 
+On Windows the copy currently fails during Docs setup with
+`KNOWN_FILE_APPLY_UNSUPPORTED`: the shared repository mutation package has not
+qualified its durable apply and recovery there. Preserve any output left by a
+failed attempt and use a supported environment until that shared capability is
+qualified. The Windows desktop runtime fixture is not a substitute for this copy.
+
 ```sh
 pnpm install --frozen-lockfile --ignore-scripts --config.engine-strict=true --strict-peer-dependencies
 pnpm template:copy -- /absolute/existing-parent/my-project my-project @my-org/
@@ -212,6 +218,17 @@ macOS, Windows and Linux installations, and mobile development replacement-on
 and replacement-off runs remain open. Record the actual device or signing input,
 revision and result when each becomes available. The existing UI baseline below
 applies to its recorded revision.
+
+At `741dee4`, the [hosted Linux product live job](https://github.com/agent-teams-ai/typescript-frontend-template/actions/runs/53146001721/job/164574212193)
+passed against a newly copied project. It opened a second real shell window,
+refused its attempt to acquire the first window's journal, then exercised update,
+refusal, clean restart and rollback. A [Windows runtime-only fixture](https://github.com/agent-teams-ai/typescript-frontend-template/actions/runs/53146001721/job/164574212279)
+passed the same journey after the actual copy failed. The second window was
+opened through a test-only event in the disposable compiled Host; the Document
+Host and shell window factory were real. These are development runs in one
+process, not crash recovery, competing processes or signed-release evidence.
+The [overall run](https://github.com/agent-teams-ai/typescript-frontend-template/actions/runs/53146001721)
+failed because Windows project creation is unsupported; its other jobs passed.
 
 At `1a0c320`, [hosted CI](https://github.com/agent-teams-ai/typescript-frontend-template/actions/runs/52794696893)
 passed the full Node 24/26 checks, Linux and Windows desktop jobs, synthetic web

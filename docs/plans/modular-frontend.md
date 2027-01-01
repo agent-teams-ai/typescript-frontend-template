@@ -101,8 +101,8 @@ editable draft in memory. A read alone cannot establish that a late write has
 settled: safe recovery across sessions needs an owning store's settlement or
 idempotency contract. This is not yet implemented. Both the static and live
 Document sessions use one confirmed-state owner and scoped views. The
-experimental web path exercises that live session; mobile and desktop Hosts
-still require their own supported integration and qualification.
+experimental web and unpackaged desktop paths exercise that live session;
+mobile integration and release qualification remain open.
 3. Keep the application facade stable through a live swap. A deliberate change of application identity creates a fresh editor session. Test both cases, a double mount, a delayed read after close and two simultaneous server requests using the existing `tests/document` and `apps/universal/tests` suites. Reuse `pnpm test:frontend-model`. Keep theme and navigation checks.
 
 ### FE3. Implement the LMU switch
@@ -129,18 +129,27 @@ tests ran the real LMU browser-authority fixture in the shell's renderer at
 publication, an in-flight call, IndexedDB receipt, reopening and lock release.
 Automation injected the TEST fixture; it did not load it through the packaged
 application or qualify the product Host, signed releases, macOS or recovery
-after process interruption. The current product browser Host explicitly refuses
-`app://` before acquiring storage, and the ordinary desktop export selects the
-off mode. A desktop live mode needs an explicit trusted Host policy, persistent
-storage and the product journey; the injected fixture does not implement it.
+after process interruption. At that revision, the product browser Host refused
+`app://` before acquiring storage, and the ordinary desktop export selected the
+off mode. The injected fixture did not implement a product live mode.
 At `9043518`, hosted [Linux](https://github.com/agent-teams-ai/typescript-frontend-template/actions/runs/53124439504/job/164506809323)
 and [Windows](https://github.com/agent-teams-ai/typescript-frontend-template/actions/runs/53124439504/job/164506809406)
 reported a secure context and Web Locks, but `persist()` returned false and
 `persisted()` remained false for both development and unsigned packaged runs.
 This specific runner/profile result is not proof for every installation. The
-current product requires persistence, so do not enable it on this evidence or
-silently downgrade to best effort. The LMU and shell owners need to qualify a
-durable authority for the actual desktop Host and its crash recovery.
+product required persistence, so those results did not justify enabling it or
+downgrading to best effort.
+
+The later unpackaged development profile accepts only `app://local`, uses the
+shell's explicit persistent-storage permission, and validates a separate build
+snapshot before opening its profile. The [Linux product journey at `741dee4`](https://github.com/agent-teams-ai/typescript-frontend-template/actions/runs/53146001721/job/164574212193)
+passed a fresh copy, two-window journal contention, update, refusal, clean
+restart and rollback. The [Windows runtime fixture](https://github.com/agent-teams-ai/typescript-frontend-template/actions/runs/53146001721/job/164574212279)
+passed the same journey, but actual Windows project creation failed before the
+fixture was made. The test-only second-window trigger uses the real shell factory.
+Neither run proves an interrupted update, competing processes or signed-release
+recovery. The ordinary and packaged desktop builds remain off; mobile live
+authority and desktop crash recovery still need supported contracts and evidence.
 
 An exploratory Node 26.15.1 run used `live-module-updates@0.6.0`, the actual
 GM preparation adapter and the backend's finite TEST authority: an A rename

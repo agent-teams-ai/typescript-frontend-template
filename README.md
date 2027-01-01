@@ -8,6 +8,10 @@ The recorded admission run returned `configured_not_qualified`; managed Docs cla
 
 Use Node 26.15.1 and pnpm 11.29.1. CI also runs the source checks on Node 24. Keep install scripts disabled. Create the product before developing it; use a new absolute destination and a distinct workspace scope. [Bootstrap](BOOTSTRAP.md#starting-another-project) explains the copy guard and identity choices.
 
+The copy command currently refuses to apply its Docs setup on Windows. Use a
+qualified supported environment to create a project; do not treat the Windows
+desktop runtime checks as proof that Windows project creation works.
+
 ```sh
 pnpm install --frozen-lockfile --ignore-scripts --config.engine-strict=true --strict-peer-dependencies
 pnpm template:copy -- /absolute/existing-parent/my-product my-product @my-product/

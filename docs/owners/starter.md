@@ -28,9 +28,10 @@ Select the narrowest existing route that exercises the intended integration:
 | Show the capability on a screen | [Application composition](../../apps/universal/composition/createDocumentApi.ts), [root layout](../../apps/universal/app/_layout.tsx), [document session](../../apps/universal/src/components/DocumentSession/DocumentSession.tsx) | `pnpm frontend:check`, `pnpm web:single` and `pnpm test:web`; composition selects the adapter, the layout creates its API and screens depend on the contract |
 | Add a database, offline client or another runtime | [Conditional infrastructure below](#select-infrastructure-at-its-real-boundary) | Select the owning adapter and qualify the actual target before claiming its guarantees |
 
-The default app uses a static Get Modular composition; an experimental web-only
-development build connects the live session to a browser Host. Plugin admission,
-other live Hosts and production recovery remain unqualified. Follow the
+The default app uses a static Get Modular composition; experimental web and
+unpackaged desktop development builds connect the live session to the browser
+Host under their respective origin policies. Plugin admission, mobile live Hosts
+and production recovery remain unqualified. Follow the
 [modular frontend plan](../plans/modular-frontend.md) for the remaining integration
 and qualification. The backend template provides a reference for the authoring
 workflow and ownership boundaries.
