@@ -192,7 +192,7 @@ jobs:
             COPY_UNSUPPORTED=true
             APP_ROOT="$TEST_ROOT/synthetic-app"
             mkdir -p "$APP_ROOT"
-            git archive HEAD | tar -x -C "$APP_ROOT"
+            (cd "$APP_ROOT" && git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x)
             node -e 'const fs=require("node:fs"), path=require("node:path"), file=path.join(process.argv[1],"product-identity.json"), identity=JSON.parse(fs.readFileSync(file,"utf8")); identity.id="test-desktop-live"; identity.channel="development"; fs.writeFileSync(file,JSON.stringify(identity,null,2)+"\n");' "$APP_ROOT"
             pnpm --dir "$APP_ROOT" install --frozen-lockfile --ignore-scripts --config.engine-strict=true --strict-peer-dependencies
             pnpm --dir "$APP_ROOT" identity:build
