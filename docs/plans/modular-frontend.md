@@ -62,10 +62,10 @@ The backend template is reference material, not an application dependency.
 Fresh copies generate an immutable namespace for their privately owned Document
 capabilities, modules and package names from the initial scope and project ID.
 This keeps independently evolved contracts distinct; an intentionally shared
-contract still needs one published owner. Source-level synthetic copies in the
-same scope have composed in one graph, but acceptance requires the ordinary copy
-command, independently packed packages, one shared GM runtime, both TypeScript
-versions and rejecting cross-binding controls. Existing copies and live journals
+contract still needs one published owner. The [two-copy hosted qualification](https://github.com/agent-teams-ai/typescript-frontend-template/actions/runs/53120886639/job/164495743604)
+at `dda401a` used the ordinary copy command, independently packed packages, one
+shared GM runtime, both TypeScript versions and rejecting cross-binding controls.
+This job is not yet required by the main-branch ruleset. Existing copies and live journals
 must retain their old identities until a separately qualified migration. Desktop
 profiles still require distinct product ID and channel pairs.
 

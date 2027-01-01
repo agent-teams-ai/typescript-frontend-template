@@ -106,8 +106,9 @@ function createFixture() {
 }
 
 async function runBrowserQualification(): Promise<string> {
+  const databaseName = `frontend-lmu-test-${crypto.randomUUID()}`;
   const journal = await openBrowserAuthorityStore({
-    databaseName: `frontend-lmu-test-${crypto.randomUUID()}`,
+    databaseName,
     persistence: "best-effort",
   });
   const { entered, resume, actualStore, loads, calls, releases, initial, domain, options } =
@@ -230,6 +231,22 @@ async function runBrowserQualification(): Promise<string> {
       }
     } finally {
       await journal.close();
+      await new Promise<void>((resolve, reject) => {
+        const removal = indexedDB.deleteDatabase(databaseName);
+        removal.addEventListener("success", () => resolve(), { once: true });
+        removal.addEventListener(
+          "error",
+          () => reject(removal.error ?? new Error("Test database deletion failed")),
+          { once: true },
+        );
+        removal.addEventListener(
+          "blocked",
+          () => reject(new Error("Test database deletion was blocked")),
+          {
+            once: true,
+          },
+        );
+      });
     }
   }
 }

@@ -28,8 +28,9 @@ The experimental web journal uses that namespace together with the current
 product ID and channel. A legacy unnamespaced copy keeps its previous journal
 formula until a separately reviewed migration establishes continuity. Desktop
 profiles still require distinct product ID and channel pairs across applications.
-The installed two-copy and existing-copy migration gates remain qualification
-requirements, not a release claim.
+The [hosted installed two-copy check](https://github.com/agent-teams-ai/typescript-frontend-template/actions/runs/53120886639/job/164495743604)
+passed on `dda401a`; it does not qualify existing-copy migration. The two-copy
+job is not yet required by the main-branch ruleset.
 
 The source owns `apps/universal/.gitignore`. Expo may retain local state under `apps/universal/.expo` and regenerate `apps/universal/expo-env.d.ts`; the source census excludes those exact paths, and portable copies omit them independently. Keep custom ignore rules. Do not delete the app ignore file, stage unknown files or widen exclusions to all declarations. A nonignored untracked source file, custom ignore file or unexpected sibling still blocks a retained Git copy. A folder without Git uses an explicit directory-copy contract, so inspect its contents before copying.
 
