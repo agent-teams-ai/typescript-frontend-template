@@ -6,6 +6,7 @@ catalog:
   '@agent-teams/repository-mutation': 0.5.2
   '@get-modular/assembly': 0.9.0
   '@get-modular/core': 0.9.0
+  '@get-modular/conformance': 0.7.0
   '@get-modular/observation': 0.3.0
   '@get-modular/resources': 0.3.0
   'live-module-updates': 0.6.0

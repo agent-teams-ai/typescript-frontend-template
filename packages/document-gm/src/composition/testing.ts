@@ -6,3 +6,6 @@ export { createDocumentLifetime } from "./document-lifetime.js";
 export { createLiveDocumentSessionForTest } from "./live-session.js";
 export { operationResult, readResult, renameResult } from "./document-results.js";
 export { createDocumentCompositionWithLifetime as createDocumentCompositionForTest } from "./create-document-internal.js";
+export { prepareDocument } from "./document.root.js";
+export { borrowedStoreInput } from "./host-store.inputs.js";
+export { confirmedInput } from "./host-confirmed.inputs.js";

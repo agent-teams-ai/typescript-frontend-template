@@ -24,6 +24,9 @@ catalogs:
     '@get-modular/assembly':
       specifier: 0.9.0
       version: 0.9.0
+    '@get-modular/conformance':
+      specifier: 0.7.0
+      version: 0.7.0
     '@get-modular/core':
       specifier: 0.9.0
       version: 0.9.0
@@ -116,6 +119,9 @@ importers:
       '@get-modular/assembly':
         specifier: 'catalog:'
         version: 0.9.0
+      '@get-modular/conformance':
+        specifier: 'catalog:'
+        version: 0.7.0(@get-modular/assembly@0.9.0)(@get-modular/core@0.9.0)(@get-modular/resources@0.3.0)
       '@get-modular/core':
         specifier: 'catalog:'
         version: 0.9.0
@@ -1279,6 +1285,14 @@ packages:
   '@get-modular/assembly@0.9.0':
     resolution: {integrity: sha512-LFjMMV6NdCcH4VqWymINdGtPYXLhsDEByyoplhkIhoxnKDgoLNDdG1LhWvMO96foEbWkF3dOrFg0UKl0OtraFg==}
     engines: {node: '>=24.18.0 <25 || >=26.10.0 <27'}
+
+  '@get-modular/conformance@0.7.0':
+    resolution: {integrity: sha512-nS/9ssr61nTlgSuBFCKx0Y4W1tagohbbnkBDEUkvOYzRjpveiQzwrtYuU6LFGLcs7kFKCRLnYScOnryDVlHUnQ==}
+    engines: {node: '>=24.18.0 <25 || >=26.10.0 <27'}
+    peerDependencies:
+      '@get-modular/assembly': ^0.9.0
+      '@get-modular/core': ^0.9.0
+      '@get-modular/resources': ^0.3.0
 
   '@get-modular/core@0.9.0':
     resolution: {integrity: sha512-h2vQBCjA8qq9cg0NutO7+Yr5XCeV+8g7FV9x2NuCKasqwkazJVqZ5naw0PcywqUmxkCXenrygXCHIlkyFCN7pA==}
@@ -7003,6 +7017,12 @@ snapshots:
   '@get-modular/assembly@0.9.0':
     dependencies:
       '@get-modular/core': 0.9.0
+
+  '@get-modular/conformance@0.7.0(@get-modular/assembly@0.9.0)(@get-modular/core@0.9.0)(@get-modular/resources@0.3.0)':
+    dependencies:
+      '@get-modular/assembly': 0.9.0
+      '@get-modular/core': 0.9.0
+      '@get-modular/resources': 0.3.0
 
   '@get-modular/core@0.9.0': {}
 
