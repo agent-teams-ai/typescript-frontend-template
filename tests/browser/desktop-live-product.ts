@@ -97,11 +97,18 @@ async function run(): Promise<void> {
       .getByTestId("document-update-status")
       .filter({ hasText: "Update committed and settled; receipt confirmed." })
       .waitFor();
+    await page
+      .getByTestId("document-update-adoption")
+      .filter({ hasText: "Generation answered read: generation/" })
+      .waitFor();
     assert.equal(await title.inputValue(), "Desktop rollback draft");
     assert.equal(
       await page.getByTestId("document-update-current").innerText(),
       `${documentIdentity.productNamespace}/document/initial-v1`,
     );
+    await page.getByTestId("save-document").click();
+    await page.getByTestId("document-revision").filter({ hasText: "Revision 1" }).waitFor();
+    assert.equal(await title.inputValue(), "Desktop rollback draft");
   } finally {
     await reopened.close();
   }
