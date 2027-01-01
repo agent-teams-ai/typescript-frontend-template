@@ -18,6 +18,7 @@ import type { CandidateDescription, PreparationPort } from "live-module-updates"
 import { createResourcesPreparation } from "live-module-updates/resources";
 import { borrowedStoreInput } from "./host-store.inputs.js";
 import { operationResult } from "./document-results.js";
+import type { documentEntry } from "../features/document/composition/document.module.js";
 
 export { createLiveDocumentFacade, LiveDocumentError } from "./live-facade.js";
 /** The existing portable Document entry is selected by an admitted Host. */
@@ -35,17 +36,8 @@ export type DocumentOperationResult =
   | { readonly kind: "rename"; readonly result: DocumentCommandResult };
 
 /** A generation provides Document and consumes the Host's required store only. */
-type LiveDocumentDeclaration = Omit<ModuleDeclaration, "provides" | "slots"> & {
-  readonly provides: readonly [
-    ModuleDeclaration["provides"][number] & { readonly capabilityId: typeof DocumentCapability.id },
-  ];
-  readonly slots: readonly [
-    ModuleDeclaration["slots"][number] & {
-      readonly capabilityId: typeof StoreCapability.id;
-      readonly cardinality: { readonly kind: "required" };
-    },
-  ];
-};
+type LiveDocumentDeclaration = Omit<ModuleDeclaration, "provides" | "slots"> &
+  Pick<typeof documentEntry.declaration, "provides" | "slots">;
 export type LiveDocumentEntry =
   | ModuleEntry<DocumentCapabilities, LiveDocumentDeclaration, DocumentApi, NoScope>
   | ModuleEntry<DocumentCapabilities, LiveDocumentDeclaration, DocumentApi, Resources>;

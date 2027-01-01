@@ -21,6 +21,50 @@ import type {
 import type { DocumentApi } from "@starter/document-contracts";
 
 type AssertFalse<T extends false> = T;
+type AssertTrue<T extends true> = T;
+type ActualDeclaration = typeof documentEntry.declaration;
+type ActualStoreSlot = ActualDeclaration["slots"][0];
+type WithSlots<Slots extends ModuleDeclaration["slots"]> = Omit<ActualDeclaration, "slots"> & {
+  readonly slots: Slots;
+};
+type EntryFor<D extends ModuleDeclaration, C = DocumentCapabilities> = ModuleEntry<
+  C,
+  D,
+  DocumentApi,
+  NoScope
+>;
+type WrongName = Omit<ActualStoreSlot, "slotId"> & { readonly slotId: "wrong" };
+type WrongCapability = Omit<ActualStoreSlot, "capabilityId"> & {
+  readonly capabilityId: "wrong/store";
+};
+type WrongPort = Omit<DocumentCapabilities, typeof StoreCapability.id> & {
+  readonly [StoreCapability.id]: {
+    readonly value: { readonly load: () => Promise<string> };
+    readonly compatibility: DocumentCapabilities[typeof StoreCapability.id]["compatibility"];
+  };
+};
+
+/** Contract-derived boundaries accept the original and reject altered declarations. */
+export type AcceptActualLiveEntry = AssertTrue<
+  typeof documentEntry extends LiveDocumentEntry ? true : false
+>;
+export type RejectRenamedStore = AssertFalse<
+  EntryFor<WithSlots<readonly [WrongName]>> extends LiveDocumentEntry ? true : false
+>;
+export type RejectMissingStore = AssertFalse<
+  EntryFor<WithSlots<readonly []>> extends LiveDocumentEntry ? true : false
+>;
+export type RejectWrongStoreCapability = AssertFalse<
+  EntryFor<WithSlots<readonly [WrongCapability]>> extends LiveDocumentEntry ? true : false
+>;
+export type RejectExtraStore = AssertFalse<
+  EntryFor<WithSlots<readonly [ActualStoreSlot, ActualStoreSlot]>> extends LiveDocumentEntry
+    ? true
+    : false
+>;
+export type RejectIncompatibleStorePort = AssertFalse<
+  EntryFor<ActualDeclaration, WrongPort> extends LiveDocumentEntry ? true : false
+>;
 /** A declaration with unknown capability dependencies must not be accepted. */
 export type RejectUnboundedLiveEntry = AssertFalse<
   ModuleEntry<

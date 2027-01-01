@@ -167,6 +167,9 @@ importers:
       typescript:
         specifier: 7.1.2
         version: 7.1.2
+      typescript-minimum:
+        specifier: npm:typescript@7.0.2
+        version: typescript@7.0.2
 
   apps/desktop:
     dependencies:
