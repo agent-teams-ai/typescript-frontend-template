@@ -73,17 +73,14 @@ drain. Do not generalize it to such modules: establish and test explicit
 unsubscribe → drain → provider release with the shared lifecycle owner first.
 The candidate module graph's GM scope remains the one resource owner.
 
-The candidate live entry widens its declaration in `live-document.ts`: its
-handwritten `LiveDocumentDeclaration` specifies a required Store capability but
-does not preserve the literal slot name. Derive the dependency shape and literal
-declaration from the owning descriptors using the supported Assembly types; if
-alternative entries cannot share that exact shape, return the minimal failing
-case to GM instead of asserting it away. Keep function-valued port properties.
-Add negative type probes for a renamed or missing store slot, wrong capability,
-incompatible port and extra dependency on the minimum and pinned TypeScript;
-retain runtime admission checks for untyped input before factory or storage
-access. No `any`, double cast, broad record or duplicated declaration as a
-substitute for the actual type contract.
+The candidate live entry derives its provided capability and literal slot shape
+from the owning Document entry. Negative type probes reject a renamed or missing
+store slot, wrong capability, incompatible port and extra dependency. Both the
+minimum and pinned TypeScript checks run in `check:fast`; runtime admission still
+checks untyped candidates before factory or storage access. Scoped and
+resource-free alternatives use the same declared shape. Keep this contract tied
+to the owning declaration as the feature evolves; do not substitute `any`, a
+double cast, a broad record or a duplicated declaration for that contract.
 
 ### FE2. Keep state and the screen consistent
 
@@ -93,14 +90,16 @@ substitute for the actual type contract.
 **Static candidate and remaining boundary.** The candidate static GM session owns a
 confirmed observation store outside the Document module and exposes scoped views
 through a required slot. Model tests cover two views, delayed replies, revision
-conflicts and detachment on abort. The review buttons retain the revision shown
-to the user; their React rendering and interaction still require hosted tests.
+conflicts and detachment on abort. React tests exercise recovery interaction and
+confirm that review retains the revision shown to the user; platform-specific
+accessibility and release-device qualification remain open.
 An unknown write blocks further writes in that session while preserving the
 editable draft in memory. A read alone cannot establish that a late write has
 settled: safe recovery across sessions needs an owning store's settlement or
-idempotency contract. This is not yet implemented. The low-level LMU facade is
-not wired to the confirmed owner; FE3 must supply one session-level owner and
-the same views for either selected runtime without a second generation owner.
+idempotency contract. This is not yet implemented. Both the static and live
+Document sessions use one confirmed-state owner and scoped views. The
+experimental web path exercises that live session; mobile and desktop Hosts
+still require their own supported integration and qualification.
 3. Keep the application facade stable through a live swap. A deliberate change of application identity creates a fresh editor session. Test both cases, a double mount, a delayed read after close and two simultaneous server requests using the existing `tests/document` and `apps/universal/tests` suites. Reuse `pnpm test:frontend-model`. Keep theme and navigation checks.
 
 ### FE3. Implement the LMU switch
@@ -217,9 +216,9 @@ blocking `check` merely to fit the current API.
 In a fresh renamed disposable TEST copy, load a document, edit and save, navigate away and back, retain a newer draft during replacement, observe the authorized finding, reject an unauthorized contribution, disable the plugin, save again and close. Repeat the disabled-replacement path. Check the visible result, actual stored revision and final resource ownership. Keep test-only markers outside the production API. The first qualification can use a packaged module pair without remote code distribution.
 
 Install the exact selected public packages with the template's locked,
-script-free install route, makes the disposable copy using the documented copy
-command and a distinct TEST identity outside the source tree, builds and starts
-its ordinary app, then records commands, package/source revisions and the visible
+script-free install route, make the disposable copy using the documented copy
+command and a distinct TEST identity outside the source tree, build and start
+its ordinary app, then record commands, package/source revisions and the visible
 on/off journey. Install a separately packed TEST contribution through the
 supported admission path; record a refusal if that path is unavailable instead
 of substituting a mock and claiming admission. An exact private TEST cohort may
