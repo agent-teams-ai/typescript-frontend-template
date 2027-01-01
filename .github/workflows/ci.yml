@@ -150,6 +150,42 @@ jobs:
           pnpm --dir "$LIVE_TEST_ROOT/app" web:live
           pnpm --dir "$LIVE_TEST_ROOT/app" test:web:live chromium
 
+  desktop-live-product-test:
+    name: Synthetic product desktop live (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11.29.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+          cache: pnpm
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts --config.engine-strict=true --strict-peer-dependencies
+      - name: Qualify a disposable product Host and real update
+        env:
+          EXPO_NO_TELEMETRY: '1'
+          EXPO_OFFLINE: '1'
+          FRONTEND_SYNTHETIC_DESKTOP_LIVE: '1'
+        run: |
+          TEST_ROOT="$(node --input-type=module -e 'import { mkdtempSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path"; console.log(mkdtempSync(join(tmpdir(), "frontend-desktop-live-")))')"
+          pnpm template:copy -- "$TEST_ROOT/app" test-desktop-live @test-desktop/
+          pnpm --dir "$TEST_ROOT/app/apps/desktop" exec install-electron
+          pnpm --dir "$TEST_ROOT/app" web:desktop:live
+          pnpm --dir "$TEST_ROOT/app/apps/desktop" build:live
+          # Change only the compiled disposable fixture's app-data root. The
+          # test itself refuses to launch if this isolation is absent.
+          node --input-type=module -e 'import {readFileSync,writeFileSync} from "node:fs"; import {join} from "node:path"; const root=process.argv[1], file=join(root,"apps/desktop/dist/main.js"), source=readFileSync(file,"utf8"), needle="app.getPath(\"appData\"),"; if(source.split(needle).length!==2) throw Error("desktop profile root changed"); writeFileSync(file,source.replace(needle,JSON.stringify(join(root,".desktop-live-test-profile"))+","));' "$TEST_ROOT/app"
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          cd "$TEST_ROOT/app"
+          xvfb-run --auto-servernum node tests/browser/desktop-live-product.ts
+
   native-graph-test:
     name: Synthetic native bundle graph
     runs-on: ubuntu-24.04

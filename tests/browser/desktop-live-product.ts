@@ -1,0 +1,100 @@
+import assert from "node:assert/strict";
+import { readFile, realpath } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { isAbsolute, join, relative, sep } from "node:path";
+import { _electron as electron } from "playwright";
+import { documentIdentity } from "@starter/document-gm-contracts";
+import { repositoryRoot } from "../../scripts/command.ts";
+import { readProductIdentity } from "../../scripts/desktop/product-identity.ts";
+import { selectDesktopTarget } from "./desktop-target.ts";
+
+/** Real product Host and UI on a disposable hosted profile; no TEST loader is injected. */
+async function run(): Promise<void> {
+  assert.equal(process.env["FRONTEND_SYNTHETIC_DESKTOP_LIVE"], "1");
+  const identity = await readProductIdentity();
+  assert.equal(identity.id, "test-desktop-live");
+  assert.equal(identity.channel, "development");
+  const insideTemp = relative(await realpath(tmpdir()), await realpath(repositoryRoot));
+  assert.ok(
+    insideTemp !== "" &&
+      insideTemp !== ".." &&
+      !insideTemp.startsWith(`..${sep}`) &&
+      !isAbsolute(insideTemp),
+  );
+  // The hosted fixture patches only its own compiled host to keep Chromium data
+  // in the disposable copy. Refuse to launch any other build.
+  const compiledHost = join(repositoryRoot, "apps/desktop/dist/main.js");
+  const host = await readFile(compiledHost, "utf8");
+  assert.ok(
+    host.includes(`${JSON.stringify(join(repositoryRoot, ".desktop-live-test-profile"))},`),
+  );
+  assert.ok(!host.includes('app.getPath("appData"),'));
+  const app = await electron.launch(await selectDesktopTarget());
+  try {
+    const page = await app.firstWindow();
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.getByText("Local journal identity:", { exact: false }).waitFor();
+    assert.equal(page.url(), "app://local/");
+    const persisted = await page.evaluate(() => navigator.storage.persisted());
+    if (!persisted) {
+      await page.getByRole("button", { name: "Open existing journal", exact: true }).click();
+      await page.getByText("Persistent browser storage is required", { exact: false }).waitFor();
+      await page.getByRole("button", { name: "Request persistent storage", exact: true }).click();
+      await page.getByText("Persistent storage is available", { exact: false }).waitFor();
+    }
+    assert.equal(await page.evaluate(() => navigator.storage.persisted()), true);
+    await page.getByRole("button", { name: "Open existing journal", exact: true }).click();
+    await page.getByText("No existing journal was found.", { exact: false }).waitFor();
+    await page.getByRole("button", { name: "Create local journal", exact: true }).click();
+    const title = page.getByTestId("document-title");
+    await title.waitFor({ state: "visible" });
+    await title.fill("Desktop saved");
+    await page.getByTestId("save-document").click();
+    await page.getByTestId("document-revision").filter({ hasText: "Revision 1" }).waitFor();
+    await title.fill("Unsaved desktop draft");
+    await page.getByRole("button", { name: "Apply approved Document update", exact: true }).click();
+    await page
+      .getByTestId("document-update-status")
+      .filter({ hasText: "Update committed and settled; receipt confirmed." })
+      .waitFor();
+    assert.equal(await title.inputValue(), "Unsaved desktop draft");
+    assert.equal(
+      await page.getByTestId("document-update-current").innerText(),
+      `${documentIdentity.productNamespace}/document/update-v2`,
+    );
+    await page.getByRole("button", { name: "Apply approved Document update", exact: true }).click();
+    await page
+      .getByTestId("document-update-status")
+      .filter({ hasText: "Update refused: already-active." })
+      .waitFor();
+    assert.equal(await title.inputValue(), "Unsaved desktop draft");
+    assert.deepEqual(errors, []);
+  } finally {
+    await app.close();
+  }
+
+  const reopened = await electron.launch(await selectDesktopTarget());
+  try {
+    const page = await reopened.firstWindow();
+    await page.getByText("Local journal identity:", { exact: false }).waitFor();
+    await page.getByRole("button", { name: "Open existing journal", exact: true }).click();
+    const title = page.getByTestId("document-title");
+    await title.waitFor({ state: "visible" });
+    assert.equal(
+      await title.inputValue(),
+      "",
+      "the example Document store is intentionally in memory",
+    );
+    assert.equal(
+      await page.getByTestId("document-update-current").innerText(),
+      `${documentIdentity.productNamespace}/document/update-v2`,
+      "the journal retained the selected update across a clean restart",
+    );
+  } finally {
+    await reopened.close();
+  }
+}
+
+await run();
+console.log("PASS: product desktop live update and journal reopen");

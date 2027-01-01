@@ -48,6 +48,13 @@ Existing copies do not migrate old `Document Studio` profiles or the old `theme-
 
 In a trusted development environment use `pnpm --dir apps/desktop exec install-electron` to obtain the matching Electron distribution, then `pnpm desktop`. The dependency installation remains script-free. The desktop host loads local files from its separate `dist/desktop` export and exposes no privileged API. `@agent-teams/electron-shell` (see its installed `README.md`) owns the local protocol, content policy, navigation and permission rules and the locked-down window. Add API origins through its `connectSrc`. The policy permits empty style elements that trusted scripts fill through CSSOM. `installThemeStyles` of `@agent-teams/ui-tamagui` uses that path, so no `unsafe-inline` is needed. A component that inserts style text is refused: fix that component instead of relaxing the policy. After `pnpm web:desktop` and `pnpm --dir apps/desktop build`, `pnpm test:desktop` checks this on the unpackaged application.
 
+`pnpm desktop:live` selects the experimental live Document Host for an
+unpackaged development-channel application. It uses a separate checked export
+and explicitly requests persistent storage from the shell; the ordinary desktop
+and packaged builds remain off. It shares the web experiment's recovery and
+plugin limitations and is not qualified for product release. A mismatched or
+stale build profile is refused before opening the application data directory.
+
 CI runs the development host, profile isolation and the unsigned package smoke
 test on Linux and Windows when a change can affect desktop, and on each push to
 main. Run the same checks on macOS before distributing that target. [The selector](scripts/ci/desktop-impact.ts) lists the paths that are safe to skip, so an unknown path runs the test. CI takes the selector from the base branch, so a pull request cannot extend the list for itself. A change of the workflow needs a careful review. The job always reports its decision, so it can be a required check. Add a path to the list only when no desktop build or test reads it.

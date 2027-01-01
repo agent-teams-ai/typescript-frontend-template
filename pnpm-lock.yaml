@@ -7,8 +7,8 @@ settings:
 catalogs:
   default:
     '@agent-teams/electron-shell':
-      specifier: 0.2.1
-      version: 0.2.1
+      specifier: 0.2.2
+      version: 0.2.2
     '@agent-teams/repository-mutation':
       specifier: 0.5.2
       version: 0.5.2
@@ -178,7 +178,7 @@ importers:
     dependencies:
       '@agent-teams/electron-shell':
         specifier: 'catalog:'
-        version: 0.2.1(electron@45.8.2(supports-color@8.1.1))
+        version: 0.2.2(electron@45.8.2(supports-color@8.1.1))
     devDependencies:
       '@types/node':
         specifier: 24.19.5
@@ -374,8 +374,8 @@ packages:
     resolution: {integrity: sha512-GwwoWOwBD61qi0mnyCNGUxSmx+iaH8iA9C0UirnoUm8M2XoIWbJL6MoLQ8ZRXnFcN46gI64bandjLLGnDDTuqg==}
     engines: {node: ^24.18.0 || ^26.0.0, pnpm: '>=11.17.0 <12'}
 
-  '@agent-teams/electron-shell@0.2.1':
-    resolution: {integrity: sha512-pQLmsFNF/CUBRWFjt5Oz0vdyBCLnOglJevzMqge1dMyCPikSxcSx7z5KyzDYl9uixTJjYMJgWn9lHKTNLvhk9Q==}
+  '@agent-teams/electron-shell@0.2.2':
+    resolution: {integrity: sha512-1GL1lvAROgJOedgZZRw5BrfLUoIIdpNKQcPepUfYCgScqsZTzhafJcqMM6KUW0qWQbpCic/NMaqkd/TC5Sreog==}
     peerDependencies:
       electron: ^45.8.2
 
@@ -5848,7 +5848,7 @@ snapshots:
       ajv: 8.20.0
       yaml: 2.9.0
 
-  '@agent-teams/electron-shell@0.2.1(electron@45.8.2(supports-color@8.1.1))':
+  '@agent-teams/electron-shell@0.2.2(electron@45.8.2(supports-color@8.1.1))':
     dependencies:
       electron: 45.8.2(supports-color@8.1.1)
 

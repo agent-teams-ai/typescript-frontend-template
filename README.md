@@ -72,15 +72,17 @@ Its session exposes the same update port in disabled mode: a replacement
 request returns `replacement-disabled` without loading the live Host. Document
 reads and writes remain available. The ordinary screen shows that replacement
 is disabled for this build.
-An experimental development-channel web-only build (`pnpm web:live`) connects
-the live session and two build-approved Document generations. It requires an explicit create or open
+Experimental development-channel web (`pnpm web:live`) and desktop
+(`pnpm desktop:live`) builds connect
+the live session and two build-approved Document generations. Each requires an explicit create or open
 choice for its browser journal; document contents remain in memory. Recovery of
 an unknown update across a full reload is not yet qualified, so this mode is not
 ready for product use. The app does not yet admit plugins. Follow the [modular
 frontend plan](docs/plans/modular-frontend.md) for integration,
 upgrade and platform qualification still required.
 
-The journal requires persistent browser storage on HTTPS or localhost. If the
+The journal requires persistent browser storage on HTTPS, localhost, or the
+explicit desktop development origin. If the
 browser reports that persistence is unavailable, use **Request persistent
 storage** and then open the existing journal again. The browser may deny the
 request without a prompt; in that case the app will not create a replacement

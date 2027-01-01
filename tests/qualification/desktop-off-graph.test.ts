@@ -1,11 +1,82 @@
 import assert from "node:assert/strict";
-import { mkdtemp, writeFile } from "node:fs/promises";
+import { mkdtemp, unlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { assertDesktopOffGraph } from "../../scripts/desktop/off-graph.ts";
+import {
+  assertDesktopDevLiveGraph,
+  assertDesktopOffGraph,
+} from "../../scripts/desktop/off-graph.ts";
 
-const map = (sources: string[]) => JSON.stringify({ version: 3, sources, names: [], mappings: "" });
+const map = (sources: string[], identity = "identity A") =>
+  JSON.stringify({
+    version: 3,
+    sources,
+    sourcesContent: sources.map((source) =>
+      source.endsWith("/src/productIdentity.ts") ? identity : "",
+    ),
+    names: [],
+    mappings: "",
+  });
+
+void test("desktop development graph requires the product live Host and rejects TEST entries", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "desktop-dev-graph-"));
+  const bundle = join(directory, "index.js");
+  const sourceMap = `${bundle}.map`;
+  await writeFile(bundle, "bundle");
+  await writeFile(
+    join(directory, "index.html"),
+    '<html><body><script src="/index.js" defer></script></body></html>',
+  );
+  await writeFile(sourceMap, map(["DocumentSession.ts"]));
+  await assert.rejects(
+    assertDesktopDevLiveGraph(directory, "identity A"),
+    /lacks the selected product entry or Host/u,
+  );
+  await writeFile(
+    join(directory, "unused.js.map"),
+    map(["createDocumentApiDesktopLive.web.ts", "DocumentProductBrowser.web.ts"]),
+  );
+  await assert.rejects(
+    assertDesktopDevLiveGraph(directory, "identity A"),
+    /source map has no bundle/u,
+  );
+  await writeFile(join(directory, "unused.js"), "not referenced");
+  await assert.rejects(
+    assertDesktopDevLiveGraph(directory, "identity A"),
+    /lacks the selected product entry or Host/u,
+  );
+  await unlink(join(directory, "unused.js"));
+  await unlink(join(directory, "unused.js.map"));
+  await writeFile(
+    sourceMap,
+    map([
+      "createDocumentApiDesktopLive.web.ts",
+      "DocumentProductBrowser.web.ts",
+      "apps/universal/src/productIdentity.ts",
+    ]),
+  );
+  assert.equal(await assertDesktopDevLiveGraph(directory, "identity A"), 1);
+  await assert.rejects(
+    assertDesktopDevLiveGraph(directory, "identity B"),
+    /DESKTOP_PROFILE_IDENTITY_STALE/u,
+  );
+  await writeFile(join(directory, "unused.html"), '<script src="/index.js" defer></script>');
+  await assert.rejects(
+    assertDesktopDevLiveGraph(directory, "identity A"),
+    /must have one root page/u,
+  );
+  await unlink(join(directory, "unused.html"));
+  await writeFile(
+    sourceMap,
+    map([
+      "createDocumentApiDesktopLive.web.ts",
+      "DocumentProductBrowser.web.ts",
+      "DocumentLiveTestHost.web.ts",
+    ]),
+  );
+  await assert.rejects(assertDesktopDevLiveGraph(directory, "identity A"), /contains TEST Host/u);
+});
 
 void test("desktop graph requires source maps and rejects live Host modules", async () => {
   const directory = await mkdtemp(join(tmpdir(), "desktop-off-graph-"));

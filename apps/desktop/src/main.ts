@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { createAppWindow, registerAppScheme, serveApp } from "@agent-teams/electron-shell";
 import { app, BrowserWindow } from "electron";
+import { openDesktopLiveSnapshot, validateDesktopProfile } from "./profile.js";
 
 // The build copies the reviewed product authority alongside this host. Configure both paths
 // before ready/session creation; a rebrand never migrates an ambiguous legacy profile.
@@ -13,6 +14,37 @@ if (
   !["development", "preview", "stable"].includes(identity.channel)
 ) {
   throw new Error("PRODUCT_IDENTITY_INVALID");
+}
+const requested: unknown = JSON.parse(
+  readFileSync(new URL("./desktop-profile.json", import.meta.url), "utf8"),
+);
+const live =
+  typeof requested === "object" &&
+  requested !== null &&
+  "kind" in requested &&
+  requested.kind === "desktop-dev-on";
+const snapshot = live
+  ? openDesktopLiveSnapshot(requested, {
+      packaged: app.isPackaged,
+      owner: identity,
+      sourceRoot: path.resolve(import.meta.dirname, "../../universal/dist/desktop-live-dev"),
+    })
+  : undefined;
+const root =
+  snapshot?.root ??
+  (app.isPackaged
+    ? path.join(process.resourcesPath, "desktop")
+    : path.resolve(import.meta.dirname, "../../universal/dist/desktop"));
+const buildProfile =
+  snapshot?.profile ??
+  validateDesktopProfile(requested, {
+    packaged: app.isPackaged,
+    owner: identity,
+  });
+if (snapshot !== undefined) {
+  process.once("exit", () => {
+    snapshot.close();
+  });
 }
 const profile = path.join(
   app.getPath("appData"),
@@ -27,14 +59,13 @@ app.setPath("userData", profile);
 app.setPath("sessionData", sessions);
 
 registerAppScheme();
-// The packager copies the same export next to the application archive.
-const root = app.isPackaged
-  ? path.join(process.resourcesPath, "desktop")
-  : path.resolve(import.meta.dirname, "../../universal/dist/desktop");
-
 async function start(): Promise<void> {
   await app.whenReady();
-  serveApp({ root });
+  serveApp(
+    buildProfile.kind === "desktop-dev-on"
+      ? { root, permissions: ["persistent-storage"] }
+      : { root },
+  );
   await createAppWindow();
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) {

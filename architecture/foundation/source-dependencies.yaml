@@ -59,9 +59,9 @@ boundaries:
   - id: repository.tools
     dependencyMode: development
     roots: [scripts]
-    entrypoints: [scripts/check-commands.ts, scripts/desktop/product-identity.ts, scripts/desktop/export-source-map.ts, scripts/desktop/off-graph.ts, scripts/desktop/package-web.ts, scripts/command.ts, scripts/copy-consumer.ts, scripts/feature-profile.ts, scripts/clean.ts, scripts/artifacts.ts, scripts/packed-consumers.ts, scripts/growth-consumer.ts, scripts/migration-fixture.ts, scripts/ci/desktop-impact.ts, scripts/tokens/generate-themes.ts, scripts/desktop/package-desktop.ts, scripts/desktop/packaged-app.ts]
+    entrypoints: [scripts/check-commands.ts, scripts/desktop/product-identity.ts, scripts/desktop/export-source-map.ts, scripts/desktop/off-graph.ts, scripts/desktop/live-build-profile.ts, scripts/desktop/package-web.ts, scripts/command.ts, scripts/copy-consumer.ts, scripts/feature-profile.ts, scripts/clean.ts, scripts/artifacts.ts, scripts/packed-consumers.ts, scripts/growth-consumer.ts, scripts/migration-fixture.ts, scripts/ci/desktop-impact.ts, scripts/tokens/generate-themes.ts, scripts/desktop/package-desktop.ts, scripts/desktop/packaged-app.ts]
     allow:
-      boundaries: []
+      boundaries: [desktop.main]
       packages: ["@agent-teams/docs-protocol", "@agent-teams/docs-protocol-agent-teams", "@agent-teams/engineering-foundation", "@agent-teams/feature-module-standard", "@agent-teams/repository-mutation", "@agent-teams/ui-theme", "@electron/packager", node-or-bun, style-dictionary]
       builtins: [node:assert/strict, node:crypto, node:fs/promises, node:os, node:path, node:stream/consumers, node:url, node:util]
       runtimeReferences: []
@@ -70,13 +70,13 @@ boundaries:
     roots: [tests]
     entrypoints: [tests/support/theme-inputs.ts, tests/migration/guidance-transaction.test.ts]
     allow:
-      boundaries: [repository.tools, document.ports, document.composition, document.memory, document.file, document.gm-composition, universal.composition]
+      boundaries: [repository.tools, document.ports, document.composition, document.memory, document.file, document.gm-composition, universal.composition, desktop.main]
       packages: [esbuild, expo-server, playwright, "@agent-teams/docs-protocol", "@agent-teams/repository-mutation", "@starter/document", "@starter/document-contracts", "@starter/document-gm", "@starter/document-gm-contracts", "@get-modular/assembly", "@get-modular/conformance", "@get-modular/core", "@get-modular/observation", "@get-modular/resources", live-module-updates]
       builtins: [node:http, node:assert/strict, node:crypto, node:fs, node:fs/promises, node:module, node:os, node:path, node:test, node:url, node:vm]
       runtimeReferences: []
   - id: universal.composition
     roots: [apps/universal/app/_layout.tsx, apps/universal/composition]
-    entrypoints: [apps/universal/app/_layout.tsx, apps/universal/composition/createDocumentApi.ts, apps/universal/composition/DocumentSessionOwner.ts, apps/universal/composition/DocumentBrowserHost.web.ts, apps/universal/composition/DocumentBrowserUpdates.ts, apps/universal/composition/DocumentUpdatePortAdapter.ts, apps/universal/composition/DocumentProductEntryV2.ts, apps/universal/composition/DocumentProductPolicy.ts, apps/universal/composition/DocumentStartupController.ts, apps/universal/composition/DocumentLiveTestHost.web.ts, apps/universal/composition/DocumentLiveTestEntryB.ts, apps/universal/composition/DocumentLiveTestStore.ts, apps/universal/composition/DocumentLiveTestTrace.ts, apps/universal/composition/DocumentLiveTestUpdates.ts]
+    entrypoints: [apps/universal/app/_layout.tsx, apps/universal/composition/createDocumentApi.ts, apps/universal/composition/createDocumentApiDesktopLive.web.ts, apps/universal/composition/DocumentSessionOwner.ts, apps/universal/composition/DocumentBrowserHost.web.ts, apps/universal/composition/DocumentBrowserUpdates.ts, apps/universal/composition/DocumentUpdatePortAdapter.ts, apps/universal/composition/DocumentProductEntryV2.ts, apps/universal/composition/DocumentProductPolicy.ts, apps/universal/composition/DocumentStartupController.ts, apps/universal/composition/DocumentLiveTestHost.web.ts, apps/universal/composition/DocumentLiveTestEntryB.ts, apps/universal/composition/DocumentLiveTestStore.ts, apps/universal/composition/DocumentLiveTestTrace.ts, apps/universal/composition/DocumentLiveTestUpdates.ts]
     allow:
       boundaries: [universal.ui, document.ports, document.composition, document.memory, document.gm-contracts, document.gm-composition]
       packages: ["@starter/document", "@starter/document-contracts", "@starter/document-gm", "@starter/document-gm-contracts", "@agent-teams/ui-tamagui", "@get-modular/assembly", "@get-modular/core", "@get-modular/resources", expo-router, live-module-updates, react, tamagui]
@@ -93,7 +93,7 @@ boundaries:
   - id: universal.tests
     dependencyMode: development
     roots: [apps/universal/tests]
-    entrypoints: [apps/universal/tests/document-static-updates.test.ts, apps/universal/tests/document-switch.test.ts, apps/universal/tests/document-browser-host-policy.test.ts, apps/universal/tests/document-build-selector.test.ts, apps/universal/tests/document-live-test-entry.test.ts, apps/universal/tests/document-live-test-host-fixture.ts, apps/universal/tests/document-live-test-updates.test.ts, apps/universal/tests/document-product-entry.test.ts, apps/universal/tests/document-product-policy.test.ts, apps/universal/tests/document-startup-controller.test.ts, apps/universal/tests/document-startup-ui.test.ts, apps/universal/tests/document-update-controls.test.ts, apps/universal/tests/document-update-port-adapter.test.ts, apps/universal/tests/editor-confirmed.test.ts, apps/universal/tests/editor-state.test.ts, apps/universal/tests/recovery-render.test.ts, apps/universal/tests/session-lifetime.test.ts, apps/universal/tests/session-owner-render.test.ts, apps/universal/tests/theme-choice.test.ts, apps/universal/tests/theme-cookie.test.ts]
+    entrypoints: [apps/universal/tests/document-static-updates.test.ts, apps/universal/tests/document-switch.test.ts, apps/universal/tests/document-browser-host-policy.test.ts, apps/universal/tests/document-build-selector.test.ts, apps/universal/tests/document-origin-host.test.ts, apps/universal/tests/document-live-test-entry.test.ts, apps/universal/tests/document-live-test-host-fixture.ts, apps/universal/tests/document-live-test-updates.test.ts, apps/universal/tests/document-product-entry.test.ts, apps/universal/tests/document-product-policy.test.ts, apps/universal/tests/document-startup-controller.test.ts, apps/universal/tests/document-startup-ui.test.ts, apps/universal/tests/document-update-controls.test.ts, apps/universal/tests/document-update-port-adapter.test.ts, apps/universal/tests/editor-confirmed.test.ts, apps/universal/tests/editor-state.test.ts, apps/universal/tests/recovery-render.test.ts, apps/universal/tests/session-lifetime.test.ts, apps/universal/tests/session-owner-render.test.ts, apps/universal/tests/theme-choice.test.ts, apps/universal/tests/theme-cookie.test.ts]
     allow:
       boundaries: [universal.ui, universal.composition, universal.config, repository.tests, document.ports, document.composition, document.memory, document.gm-contracts, document.gm-composition]
       packages: ["@starter/document", "@starter/document-contracts", "@starter/document-gm", "@starter/document-gm-contracts", "@get-modular/observation", esbuild, jsdom, live-module-updates, react, react-dom]
@@ -110,10 +110,10 @@ boundaries:
       runtimeReferences: []
   - id: desktop.main
     dependencyMode: development
-    roots: [apps/desktop/src/main.ts]
-    entrypoints: [apps/desktop/src/main.ts]
+    roots: [apps/desktop/src]
+    entrypoints: [apps/desktop/src/main.ts, apps/desktop/src/profile.ts]
     allow:
       boundaries: []
       packages: ["@agent-teams/electron-shell", electron]
-      builtins: [node:fs, node:path]
+      builtins: [node:crypto, node:fs, node:os, node:path]
       runtimeReferences: []

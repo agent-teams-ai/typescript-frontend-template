@@ -61,6 +61,8 @@ await test("complete frontend command path cannot lose a check or delegate to a 
     "tokens:check",
     "test:frontend-model",
     "test:copy:pair",
+    "desktop:live",
+    "web:desktop:live",
   ]) {
     for (const command of [undefined, "echo pass"]) {
       await mutate("package.json", name, command, /changed its command/u);
@@ -83,6 +85,18 @@ await test("complete frontend command path cannot lose a check or delegate to a 
     "build",
     "echo pass",
     /apps\/desktop\/package.json: build changed/u,
+  );
+  await mutate(
+    "apps/desktop/package.json",
+    "build:live",
+    "echo pass",
+    /apps\/desktop\/package.json: build:live changed/u,
+  );
+  await mutate(
+    "apps/universal/package.json",
+    "export:desktop:live",
+    "echo pass",
+    /apps\/universal\/package.json: export:desktop:live changed/u,
   );
   await mutate("package.json", "check", `${check} && false || true`, /only pnpm scripts/u);
   for (const command of ["node scripts/packed-consumers.ts", "stack-toolchain consumer:check"]) {

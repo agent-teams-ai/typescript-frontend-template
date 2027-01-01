@@ -46,9 +46,31 @@ const frontend = [
   },
   { manifest: "apps/universal/package.json", name: "typecheck", command: "tsc --noEmit" },
   {
+    manifest: "apps/universal/package.json",
+    name: "export:desktop:live",
+    command:
+      "cross-env DOCUMENT_WEB_BUILD=desktop-dev-on EXPO_WEB_OUTPUT=single expo export --platform web --output-dir dist/desktop-live-dev --source-maps --max-workers 2",
+  },
+  {
     manifest: "apps/desktop/package.json",
     name: "build",
     command: "node ../../scripts/desktop/build-identity.ts --desktop && tsc",
+  },
+  {
+    manifest: "apps/desktop/package.json",
+    name: "build:live",
+    command: "node ../../scripts/desktop/build-identity.ts --desktop-live && tsc",
+  },
+  {
+    manifest: "package.json",
+    name: "desktop:live",
+    command:
+      "pnpm web:desktop:live && pnpm --dir apps/desktop build:live && pnpm --dir apps/desktop start",
+  },
+  {
+    manifest: "package.json",
+    name: "web:desktop:live",
+    command: "pnpm identity:check && pnpm build && pnpm --dir apps/universal export:desktop:live",
   },
 ] as const;
 

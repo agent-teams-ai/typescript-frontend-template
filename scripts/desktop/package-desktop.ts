@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { packager } from "@electron/packager";
+import { validateDesktopProfile } from "../../apps/desktop/src/profile.ts";
 import { runNative } from "../command.ts";
 import { stageDesktopWeb } from "./package-web.ts";
 import {
@@ -28,6 +29,14 @@ assert.deepEqual(
   JSON.parse(await readFile(join(desktopRoot, "dist/product-identity.json"), "utf8")),
   identity,
   "PRODUCT_IDENTITY_STALE: rebuild the desktop host before packaging",
+);
+const profile: unknown = JSON.parse(
+  await readFile(join(desktopRoot, "dist/desktop-profile.json"), "utf8"),
+);
+assert.equal(
+  validateDesktopProfile(profile, { packaged: true, owner: identity }).kind,
+  "off",
+  "DESKTOP_PROFILE_INVALID: packaged builds must disable live replacement",
 );
 await assertDesktopDependencyClosure(manifest);
 await assertPackageDestinationAvailable(output, identity);

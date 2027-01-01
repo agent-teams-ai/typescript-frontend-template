@@ -2,10 +2,18 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 
-import { sourceMapReferencesLiveHost } from "./export-source-map.ts";
+import {
+  sourceMapContainsSource,
+  sourceMapReferencesLiveHost,
+  sourceMapSourceContents,
+} from "./export-source-map.ts";
 
 /** Source paths are build evidence, not a proof of semantic mapping completeness. */
-export async function assertDesktopOffGraph(root: string): Promise<number> {
+async function assertDesktopGraph(
+  root: string,
+  mode: "off" | "desktop-dev-on",
+  identitySource?: string,
+): Promise<number> {
   const maps: string[] = [];
   const bundles: string[] = [];
   const pages: string[] = [];
@@ -39,16 +47,43 @@ export async function assertDesktopOffGraph(root: string): Promise<number> {
   for (const bundle of bundles) {
     assert.ok(mapSet.has(`${bundle}.map`), `Desktop bundle lacks its source map: ${bundle}`);
   }
+  const bundleSet = new Set(bundles);
+  const parsedMaps = new Map<string, unknown>();
   for (const path of maps) {
+    if (mode === "desktop-dev-on") {
+      assert.ok(bundleSet.has(path.slice(0, -4)), `Desktop live source map has no bundle: ${path}`);
+    }
     const parsed: unknown = JSON.parse(await readFile(path, "utf8"));
-    assert.equal(
-      sourceMapReferencesLiveHost(parsed),
-      false,
-      `Desktop export contains live Host/LMU: ${path}`,
-    );
+    parsedMaps.set(relative(root, path.slice(0, -4)).split(sep).join("/"), parsed);
+    if (mode === "off") {
+      assert.equal(
+        sourceMapReferencesLiveHost(parsed),
+        false,
+        `Desktop export contains live Host/LMU: ${path}`,
+      );
+    } else {
+      assert.equal(
+        sourceMapContainsSource(parsed, "DocumentLiveTestHost"),
+        false,
+        `Desktop export contains TEST Host: ${path}`,
+      );
+      assert.equal(
+        sourceMapContainsSource(parsed, "DocumentLiveTestEntryB"),
+        false,
+        `Desktop export contains TEST entry: ${path}`,
+      );
+    }
   }
   assert.ok(pages.length > 0, "Desktop export did not produce an HTML entry");
+  if (mode === "desktop-dev-on") {
+    assert.deepEqual(
+      pages,
+      [join(root, "index.html")],
+      "Desktop live export must have one root page",
+    );
+  }
   const paths = new Set(bundles.map((path) => relative(root, path).split(sep).join("/")));
+  const referenced = new Set<string>();
   for (const page of pages) {
     const html = await readFile(page, "utf8");
     assert.ok(
@@ -64,6 +99,7 @@ export async function assertDesktopOffGraph(root: string): Promise<number> {
           !name.split("/").includes("..") && paths.has(name),
           `Desktop HTML references an unknown bundle: ${src}`,
         );
+        referenced.add(name);
         scripts++;
         return "";
       },
@@ -73,5 +109,28 @@ export async function assertDesktopOffGraph(root: string): Promise<number> {
       "Desktop HTML contains unsupported or inline scripts",
     );
   }
+  if (mode === "desktop-dev-on") {
+    const referencedMaps = [...referenced].map((name) => parsedMaps.get(name));
+    assert.ok(
+      referencedMaps.some((map) =>
+        sourceMapContainsSource(map, "createDocumentApiDesktopLive.web"),
+      ) && referencedMaps.some((map) => sourceMapContainsSource(map, "DocumentProductBrowser.web")),
+      "Desktop live export lacks the selected product entry or Host in its HTML bundles",
+    );
+    assert.equal(typeof identitySource, "string", "Desktop live identity evidence is required");
+    const identities = referencedMaps.flatMap((map) =>
+      sourceMapSourceContents(map, "/src/productIdentity.ts"),
+    );
+    assert.ok(
+      identities.length > 0 && identities.every((content) => content === identitySource),
+      "DESKTOP_PROFILE_IDENTITY_STALE: export identity differs from the current product",
+    );
+  }
   return maps.length;
 }
+
+export const assertDesktopOffGraph = (root: string): Promise<number> =>
+  assertDesktopGraph(root, "off");
+
+export const assertDesktopDevLiveGraph = (root: string, identitySource: string): Promise<number> =>
+  assertDesktopGraph(root, "desktop-dev-on", identitySource);

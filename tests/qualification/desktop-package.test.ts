@@ -138,6 +138,7 @@ await test("native config and direct packaging enforce the same release contract
       "scripts/desktop",
       "apps/universal",
       "apps/desktop/dist",
+      "apps/desktop/src",
       "apps/desktop/node_modules/fixture",
     ]) {
       await mkdir(join(fixture, directory), { recursive: true });
@@ -162,6 +163,7 @@ await test("native config and direct packaging enforce the same release contract
       "scripts/desktop/package-web.ts",
       "scripts/desktop/export-source-map.ts",
       "scripts/desktop/package-desktop.ts",
+      "apps/desktop/src/profile.ts",
       "apps/universal/app.config.ts",
       "apps/universal/package.json",
     ]) {
@@ -216,6 +218,10 @@ await test("native config and direct packaging enforce the same release contract
       await writeFile(
         join(fixture, "apps/desktop/dist/product-identity.json"),
         JSON.stringify(candidate),
+      );
+      await writeFile(
+        join(fixture, "apps/desktop/dist/desktop-profile.json"),
+        JSON.stringify({ kind: "off", id: candidate.id, channel: candidate.channel }),
       );
       const native = JSON.parse((await config(0)).stdout) as {
         ios: { bundleIdentifier: string };
