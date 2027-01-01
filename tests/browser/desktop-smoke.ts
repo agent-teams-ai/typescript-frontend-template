@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
 import { _electron as electron } from "playwright";
 import { resolvePackagedDesktopResource, selectDesktopTarget } from "./desktop-target.ts";
 import { assertPackagedDesktopResources } from "./desktop-resource-check.ts";
@@ -33,6 +35,41 @@ try {
   await page.reload({ waitUntil: "networkidle" });
   await assertStyleOwner(page);
   assert.equal(page.url(), "app://local/");
+  // Serve the same isolated LMU fixture under the shell's actual origin. This
+  // uses the real renderer, protocol privileges, IndexedDB and Web Locks.
+  const bundle = await build({
+    entryPoints: [fileURLToPath(new URL("./lmu-fixture.ts", import.meta.url))],
+    bundle: true,
+    platform: "browser",
+    format: "iife",
+    target: "es2022",
+    write: false,
+  });
+  const fixture = bundle.outputFiles[0];
+  assert.ok(bundle.outputFiles.length === 1 && fixture !== undefined);
+  const fixtureUrl = "app://local/__frontend_lmu_test__.js";
+  await page.route(fixtureUrl, async (route) => {
+    await route.fulfill({ status: 200, contentType: "text/javascript", body: fixture.text });
+  });
+  try {
+    await page.addScriptTag({ url: fixtureUrl });
+    const result = await page.evaluate(async () => {
+      const probe = (globalThis as typeof globalThis & { frontendLmuProbe: Promise<string> })
+        .frontendLmuProbe;
+      return await Promise.race([
+        probe,
+        new Promise<never>((_resolve, reject) => {
+          setTimeout(() => reject(new Error("Desktop LMU probe did not settle")), 30_000);
+        }),
+      ]);
+    });
+    assert.equal(
+      result,
+      "A retained, B published, store preserved, original receipt recorded, lock released",
+    );
+  } finally {
+    await page.unroute(fixtureUrl);
+  }
   const title = page.getByRole("textbox", { name: "Document title" });
   await title.fill("Desktop document");
   await title.press("Enter");
