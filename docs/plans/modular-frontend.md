@@ -122,9 +122,14 @@ does not establish that the portable runtime cannot run on Hermes.
 
 The current Electron renderer uses `app://local/`, whereas the published LMU
 browser-authority qualification used a stable HTTPS origin and persistent
-partition. This does not prove `app://` fails. Qualify the actual scheme and
-storage behavior, or agree a supported alternative with the shell owner and
-explicitly migrate identity and existing data before changing origins.
+partition. At `d66baee`, hosted [Linux](https://github.com/agent-teams-ai/typescript-frontend-template/actions/runs/53122920137/job/164502119154)
+and [Windows](https://github.com/agent-teams-ai/typescript-frontend-template/actions/runs/53122920137/job/164502119328)
+tests ran the real LMU browser-authority fixture in the shell's renderer at
+`app://local/`, for development and unsigned packaged builds. They exercised
+publication, an in-flight call, IndexedDB receipt, reopening and lock release.
+Automation injected the TEST fixture; it did not load it through the packaged
+application or qualify the product Host, signed releases, macOS or recovery
+after process interruption. Qualify those separately before adopting this origin.
 
 An exploratory Node 26.15.1 run used `live-module-updates@0.6.0`, the actual
 GM preparation adapter and the backend's finite TEST authority: an A rename

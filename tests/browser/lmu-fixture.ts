@@ -233,14 +233,14 @@ async function runBrowserQualification(): Promise<string> {
     return "A retained, B published, store preserved, original receipt recorded, lock released";
   } finally {
     resume.resolve();
-    if (session !== undefined) {
-      const closed = await session.close();
-      expect(
-        closed.complete && closed.runtimeReleased && closed.bootstrapReleased,
-        "Browser session did not release ownership",
-      );
-    }
     try {
+      if (session !== undefined) {
+        const closed = await session.close();
+        expect(
+          closed.complete && closed.runtimeReleased && closed.bootstrapReleased,
+          "Browser session did not release ownership",
+        );
+      }
       if (passed) {
         expect(ownershipReleased?.() === true, "LMU still owns generation resources");
         expect(releases.join(",") === "a,b", "B cleanup did not occur exactly once");
