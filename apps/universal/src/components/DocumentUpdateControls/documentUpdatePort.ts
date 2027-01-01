@@ -5,6 +5,7 @@ export type DocumentUpdateRefusal =
   | "already-active"
   | "host-closed"
   | "authority-unavailable"
+  | "replacement-disabled"
   | "update-refused";
 export type DocumentPublication =
   | "not-requested"
@@ -39,6 +40,7 @@ export type DocumentUpdateRecovery =
   | { readonly status: "original"; readonly disposition: DocumentOriginalDisposition | undefined }
   | { readonly status: "unavailable" };
 export interface DocumentUpdatePort {
+  readonly mode: "enabled" | "disabled";
   readonly current: () => string;
   readonly start: (target: "update" | "rollback") => DocumentUpdateStart;
   readonly observe: () => Promise<DocumentUpdateObservation>;

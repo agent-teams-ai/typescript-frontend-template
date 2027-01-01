@@ -5,6 +5,14 @@ import type { DocumentUpdatePort } from "./documentUpdatePort";
 
 /** Explicit product commands; the receipt always belongs to the original attempt. */
 export function DocumentUpdateControls({ updates }: { readonly updates: DocumentUpdatePort }) {
+  return updates.mode === "disabled" ? (
+    <Text>Live replacement is disabled for this build.</Text>
+  ) : (
+    <EnabledDocumentUpdateControls updates={updates} />
+  );
+}
+
+function EnabledDocumentUpdateControls({ updates }: { readonly updates: DocumentUpdatePort }) {
   const [status, setStatus] = useState("No update requested.");
   const [attempt, setAttempt] = useState("");
   const [current, setCurrent] = useState(() => updates.current());

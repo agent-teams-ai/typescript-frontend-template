@@ -68,6 +68,10 @@ This is the Universal SDK **Library** profile: ordinary compilation, explicit ex
 and real installed archive consumers.
 
 The default app selects its Document through a static Get Modular composition.
+Its session exposes the same update port in disabled mode: a replacement
+request returns `replacement-disabled` without loading the live Host. Document
+reads and writes remain available. The ordinary screen shows that replacement
+is disabled for this build.
 An experimental development-channel web-only build (`pnpm web:live`) connects
 the live session and two build-approved Document generations. It requires an explicit create or open
 choice for its browser journal; document contents remain in memory. Recovery of

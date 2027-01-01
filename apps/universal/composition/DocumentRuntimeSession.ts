@@ -7,5 +7,5 @@ export interface DocumentRuntimeSession {
   readonly views: ConfirmedDocumentViews;
   readonly close: () => Promise<void>;
   readonly retryCleanup: () => Promise<void>;
-  readonly updates?: DocumentUpdatePort;
+  readonly updates: DocumentUpdatePort;
 }

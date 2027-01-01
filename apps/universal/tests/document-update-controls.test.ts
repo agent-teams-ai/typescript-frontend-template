@@ -47,6 +47,25 @@ function registerControlsHarness() {
     },
   });
 }
+
+async function assertDisabledMode(
+  root: ReturnType<typeof createRoot>,
+  target: HTMLElement,
+  Controls: ComponentType<{ updates: DocumentUpdatePort }>,
+  updates: DocumentUpdatePort,
+) {
+  await act(async () => {
+    root.render(
+      createElement(
+        Fragment,
+        null,
+        createElement(Controls, { key: "second", updates: { ...updates, mode: "disabled" } }),
+      ),
+    );
+  });
+  assert.match(target.textContent, /live replacement is disabled/iu);
+  assert.equal(target.querySelectorAll("button").length, 0);
+}
 void test("reconciliation refreshes the active generation only for a committed outcome", async () => {
   const hooks = registerControlsHarness();
   const dom = new JSDOM("<!doctype html><div id='root'></div>");
@@ -81,6 +100,7 @@ void test("reconciliation refreshes the active generation only for a committed o
     resolveLate = resolve;
   });
   const updates: DocumentUpdatePort = {
+    mode: "enabled",
     current: () => current,
     start: () => ({ status: "started", attemptId: "original" }),
     observe: async () => ({ status: "unknown" }),
@@ -115,6 +135,7 @@ void test("reconciliation refreshes the active generation only for a committed o
       buttons[0]?.click();
     });
     const nextUpdates: DocumentUpdatePort = {
+      mode: "enabled",
       current: () => "new-host/generation",
       start: () => ({ status: "refused", reason: "host-closed" }),
       observe: async () => ({ status: "unavailable" }),
@@ -171,6 +192,7 @@ void test("reconciliation refreshes the active generation only for a committed o
       container.querySelector('[data-testid="document-update-status"]')?.textContent,
       "No update requested.",
     );
+    await assertDisabledMode(root, container, DocumentUpdateControls, nextUpdates);
   } finally {
     await act(async () => {
       root.unmount();

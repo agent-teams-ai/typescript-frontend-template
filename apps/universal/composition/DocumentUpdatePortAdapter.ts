@@ -49,6 +49,7 @@ export function createDocumentUpdatePort(
     );
   }
   return {
+    mode: "enabled",
     current: host.current,
     start(target) {
       const result = host.start(target);
