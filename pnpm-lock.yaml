@@ -105,8 +105,8 @@ importers:
         specifier: 4.3.3
         version: 4.3.3
       '@agent-teams/feature-module-standard':
-        specifier: 0.4.16
-        version: 0.4.16(@agent-teams/engineering-foundation@4.3.3)
+        specifier: 0.5.0
+        version: 0.5.0(@agent-teams/engineering-foundation@4.3.3)
       '@agent-teams/repository-mutation':
         specifier: 'catalog:'
         version: 0.5.2
@@ -162,8 +162,8 @@ importers:
         specifier: 'catalog:'
         version: 0.6.0(@get-modular/resources@0.3.0)
       node-or-bun:
-        specifier: 0.3.0
-        version: 0.3.0
+        specifier: 0.3.1
+        version: 0.3.1
       playwright:
         specifier: 1.66.1
         version: 1.66.1
@@ -387,9 +387,10 @@ packages:
     engines: {node: ^24.18.0 || ^26.0.0, pnpm: '>=11.17.0 <12'}
     hasBin: true
 
-  '@agent-teams/feature-module-standard@0.4.16':
-    resolution: {integrity: sha512-Q1uOd8by4AqOAmNtUfx/5B/3d4whluSVyjeoLEnPvRS4Mj8ijugEX26eNH5Bv8ofQNT8EXYWOzAttTMtiiOv0Q==}
-    engines: {node: ^24.18.0 || ^26.0.0, pnpm: '>=11.17.0 <12'}
+  '@agent-teams/feature-module-standard@0.5.0':
+    resolution: {integrity: sha512-w+b88xRK0AoQZewPafPq8iawwmcpITgaYMgG0a/xaPChKOqj9wYDUp7FSLM2uDJ/SF27GOxa3hcK43PajgTv1w==}
+    engines: {node: ^24.18.0 || ^26.0.0, pnpm: '>=11.17.0 <13'}
+    hasBin: true
     peerDependencies:
       '@agent-teams/engineering-foundation': ^1.8.0 || ^2.0.0 || ^3.0.0 || ^4.0.0
     peerDependenciesMeta:
@@ -4889,8 +4890,8 @@ packages:
     resolution: {integrity: sha512-oPk7oyOqj+5TUPVsmq9cpCBNobD/DEFiKHdhXyt9n0Ncr0cFcrQEO56dro8yK+DREog7mk4FULojIi8joTWp7w==}
     engines: {bun: '>=1.4.3', node: ^24.18.0 || ^26.0.0}
 
-  node-or-bun@0.3.0:
-    resolution: {integrity: sha512-S+HwdxiTCU2dgWsaMcR4OrJHch13POOW0i0rVYA31UqquNKN7YUoO6HMK1JLPQP9W77bMkLnEPy1ffv+1L9EAw==}
+  node-or-bun@0.3.1:
+    resolution: {integrity: sha512-E4H4A1SyJqRmtVN+fi6P0jWr+Lcr9DSsR4shciwkcTZQdgbYrktmvZng14ncth37UT3mvLCAHcGPSbOvRXIGoA==}
     engines: {bun: '>=1.4.3', node: ^24.18.0 || ^26.0.0}
 
   node-releases@2.0.70:
@@ -5871,7 +5872,7 @@ snapshots:
       typescript: 7.0.2
       yaml: 2.9.0
 
-  '@agent-teams/feature-module-standard@0.4.16(@agent-teams/engineering-foundation@4.3.3)':
+  '@agent-teams/feature-module-standard@0.5.0(@agent-teams/engineering-foundation@4.3.3)':
     optionalDependencies:
       '@agent-teams/engineering-foundation': 4.3.3
 
@@ -11799,7 +11800,7 @@ snapshots:
 
   node-or-bun@0.2.5: {}
 
-  node-or-bun@0.3.0: {}
+  node-or-bun@0.3.1: {}
 
   node-releases@2.0.70: {}
 
