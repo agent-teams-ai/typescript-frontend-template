@@ -77,10 +77,13 @@ formula until a separately reviewed migration establishes continuity. Desktop
 profiles still require distinct product ID and channel pairs across applications.
 The [hosted installed two-copy check](https://github.com/agent-teams-ai/typescript-frontend-template/actions/runs/53120886639/job/164495743604)
 passed on `dda401a`; it does not qualify existing-copy migration. The
-main-branch ruleset now requires that job together with `Copy migration on a
-fresh copy`, `Copy snapshot on Windows`, the three product live jobs, `Synthetic
-live web application`, `Synthetic native bundle graph` and `Desktop (Windows)`,
-in addition to the earlier Node, Desktop, Docs and admission contexts.
+main-branch ruleset requires that job together with `Copy migration on a fresh
+copy`, `Copy snapshot on Windows`, the Linux and web product live jobs,
+`Synthetic live web application`, `Synthetic native bundle graph` and `Desktop
+(Windows)`, in addition to the earlier Node, Desktop, Docs and admission
+contexts. `Synthetic product desktop live (Windows)` stays red while Windows
+copy is unsupported and is not a required context until the shared transaction
+qualifies it.
 
 The source owns `apps/universal/.gitignore`. Expo may retain local state under `apps/universal/.expo` and regenerate `apps/universal/expo-env.d.ts`; the source census excludes those exact paths, and portable copies omit them independently. Keep custom ignore rules. Do not delete the app ignore file, stage unknown files or widen exclusions to all declarations. A nonignored untracked source file, custom ignore file or unexpected sibling still blocks a retained Git copy. A folder without Git uses an explicit directory-copy contract, so inspect its contents before copying.
 
