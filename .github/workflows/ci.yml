@@ -17,7 +17,7 @@ jobs:
   quality:
     # The name stays the same after an update, so it can be a required check.
     name: Node ${{ matrix.major }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     # The Node 26 lane installs three browser engines and their OS dependencies.
     timeout-minutes: 35
     strategy:
@@ -71,7 +71,7 @@ jobs:
 
   copy-pair-test:
     name: Two installed copies
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -92,7 +92,7 @@ jobs:
 
   copy-migration:
     name: Copy migration on a fresh copy
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -135,7 +135,7 @@ jobs:
 
   live-app-test:
     name: Synthetic live web application
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -158,7 +158,7 @@ jobs:
 
   product-live-test:
     name: Synthetic product web live
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -271,7 +271,7 @@ jobs:
 
   native-graph-test:
     name: Synthetic native bundle graph
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
