@@ -10,6 +10,7 @@ import {
   runPnpm,
 } from "./command.ts";
 import { assertCopyPath, prepareConsumerCopy } from "./copy-consumer.ts";
+import { items, object, operationPaths } from "./growth-values.ts";
 
 interface GrowthFeature {
   readonly id: string;
@@ -17,26 +18,6 @@ interface GrowthFeature {
   readonly source: string;
   readonly consumer: string;
   readonly dependencies: readonly string[];
-}
-
-function object(value: unknown): Record<string, unknown> {
-  assert.ok(typeof value === "object" && value !== null && !Array.isArray(value));
-  return Object.fromEntries(Object.entries(value));
-}
-
-function items(value: unknown): readonly unknown[] {
-  assert.ok(Array.isArray(value));
-  const result: readonly unknown[] = value;
-  return result;
-}
-
-function operationPaths(operations: readonly Record<string, unknown>[]): readonly string[] {
-  return operations
-    .map(({ path }) => {
-      assert.ok(typeof path === "string");
-      return path;
-    })
-    .toSorted();
 }
 
 function replaceOnce(bytes: string, from: string, to: string): string {
@@ -360,23 +341,30 @@ async function addSourcePolicy(root: string, scope: string, features: readonly G
     const before = parts[0];
     const tail = parts[1];
     assert.ok(parts.length === 2 && before !== undefined && tail !== undefined);
+    const nextBoundary = "  - id: universal.composition\n";
+    const testParts = tail.split(nextBoundary);
+    const testSection = testParts[0];
+    const following = testParts[1];
+    assert.ok(testParts.length === 2 && testSection !== undefined && following !== undefined);
     const changed = replaceOnce(
-      tail,
-      "document.file]",
-      "document.file, csv.format, document.export]",
+      testSection,
+      "document.file,",
+      "document.file, csv.format, document.export,",
     );
     return (
       before +
       tests +
       replaceOnce(
         changed,
-        '"' + scope + 'document-contracts"]',
+        '"' + scope + 'document-contracts",',
         '"' +
           scope +
           'document-contracts", ' +
           features.map((f) => JSON.stringify(scope + f.id)).join(", ") +
-          "]",
-      )
+          ",",
+      ) +
+      nextBoundary +
+      following
     );
   });
 }

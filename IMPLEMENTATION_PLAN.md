@@ -1,12 +1,17 @@
 # Frontend template and shared component plan
 
-Design and executable template, updated 26 December 2026. The [qualification record](BOOTSTRAP.md#qualification-record) distinguishes hosted results, local observations and open work. Existing product decisions belong to the product owners.
+Delivery plan updated 29 December 2026. Start new work with [the required modular frontend](#required-modular-frontend). The [qualification record](BOOTSTRAP.md#qualification-record) distinguishes hosted results, local observations and open work. Existing product decisions belong to the product owners.
 
-The separate [modular frontend plan](docs/plans/modular-frontend.md) sequences the proposed synthetic Document work. Its FE0 successor decision must be accepted before changing the current scope.
+The canonical [modular frontend plan](docs/plans/modular-frontend.md) sequences
+the synthetic Document work. [ADR-0004](docs/decisions/0004-modular-frontend-foundation.md)
+accepts the owner's successor direction; implementation and qualification remain open.
 
 ## Decision to test
 
-The accepted stack and scope are in [ADR-0003](docs/decisions/0003-frontend-stack-and-template-scope.md). This section explains how the template applies them.
+Keep the UI stack in [ADR-0003](docs/decisions/0003-frontend-stack-and-template-scope.md).
+ADR-0004 replaces its module, live-update and plugin exclusions and blanket
+restart-only fallback. The existing implementation is the starting point, not
+release qualification.
 
 Use React, Expo Router, React Native, React Native Web and themed Tamagui components for ordinary cross-platform application screens. Use Style Dictionary at build time for a constrained DTCG color profile. Start with styled components. Use unstyled parts only where the design calls for them. Keep the optional compiler, beta native runtime and additional headless libraries outside the baseline. The default has a real dependency on React and on Tamagui styling. The reusable assets that survive a renderer replacement are application contracts, state transitions, design tokens, behavior fixtures and accessible interaction specifications.
 
@@ -46,9 +51,51 @@ UI Foundation owns the shared UI. [ADR-0001](https://github.com/agent-teams-ai/u
 
 This template consumes released npm archives. [Shared UI packages](BOOTSTRAP.md#shared-ui-packages) identifies the installed `README.md`/`CHANGELOG.md`, exact-pair upgrade route and product-owned platform checks. Package usage examples must match the installed version. One Host owns renderer configuration and style installation per shared document; independently configured applications need separate documents until that integration is qualified.
 
-## Removed profiles
+## Required modular frontend
 
-Module composition, the live update profile and the plugin author kit left this template on 25 December 2026 by [ADR-0003](docs/decisions/0003-frontend-stack-and-template-scope.md). The [backend template](https://github.com/agent-teams-ai/typescript-backend-template) keeps them. Their last frontend state and qualification history are at [`4a47934`](https://github.com/agent-teams-ai/typescript-frontend-template/blob/4a47934/IMPLEMENTATION_PLAN.md#complete-architecture-and-executable-profiles--12-december-2026).
+Owner direction, 29 December 2026. Every new project starts with Get Modular (GM), Live Module Updates (LMU) and an Extension Foundation (EF) contribution. Ship a working Document feature in the ordinary application. A build may turn off replacement or external admission. It must retain typed module selection, the built-in contribution and the same application contracts. These are implementation requirements. The [qualification record](BOOTSTRAP.md#qualification-record) describes only what has run.
+
+The canonical plan owns the execution order, acceptance cases and current candidate limitations. The links below preserve the earlier section anchors without maintaining a second copy of the work cards.
+
+### FE0. Reconcile the template rules
+
+See [FE0. Reconcile the template rules](docs/plans/modular-frontend.md#fe0-reconcile-the-template-rules).
+
+#### Consumer Module Standard baseline
+
+See the [selected standard and adoption status](docs/plans/modular-frontend.md#consumer-module-standard-baseline).
+
+#### Backend reference reviewed
+
+See the [reviewed portable ownership reference](docs/plans/modular-frontend.md#backend-reference-reviewed).
+
+### FE1. Assemble the existing Document slice
+
+See [FE1. Assemble the existing Document slice](docs/plans/modular-frontend.md#fe1-assemble-the-existing-document-slice).
+
+### FE2. Keep state and the screen consistent
+
+See [FE2. Keep state and the screen consistent](docs/plans/modular-frontend.md#fe2-keep-state-and-the-screen-consistent).
+
+### FE3. Implement the LMU switch
+
+See [FE3. Implement the LMU switch](docs/plans/modular-frontend.md#fe3-implement-the-lmu-switch).
+
+### FE4. Give an independent author one useful extension
+
+See [FE4. Give an independent author one useful extension](docs/plans/modular-frontend.md#fe4-give-an-independent-author-one-useful-extension).
+
+### FE5. Prove the same journey on every target
+
+See [FE5. Prove the same journey on every target](docs/plans/modular-frontend.md#fe5-prove-the-same-journey-on-every-target).
+
+### FE6. Make the next fifty upgrades repeatable
+
+See [FE6. Make the next fifty upgrades repeatable](docs/plans/modular-frontend.md#fe6-make-the-next-fifty-upgrades-repeatable).
+
+### FE7. Accept only what actually ran
+
+See [FE7. Accept only what actually ran](docs/plans/modular-frontend.md#fe7-accept-only-what-actually-ran).
 
 ## Repository parity and rollout
 
@@ -63,7 +110,7 @@ The following order lets a maintainer repeat the adoption when either starter ch
 | 5. Second consumer | Generate fresh IDs outside this tree. Test product/channel profiles, package output collisions, copy-after-development, raw brand inputs and a second feature with a separately installed library. | The regression routes are present. Record executed results on the delivery commit; source fixtures alone are not runtime or platform qualification. Repeat with consumer-owned features before library promotion. |
 | 6. Platform qualification | Test overlay focus and cancellation, CSS/JS policy under a local origin, accessibility, lifecycle, native modules, process boundaries, update and rollback. Verify SSR using requests and real hydration. | Partly open. Chromium, Firefox and WebKit cover the three web outputs, with per-request themes in server pages. Expo Go covers one session on an iOS simulator and an Android emulator. The unsigned macOS package covers routes, CSP and process boundaries. Overlays, screen readers, native release builds, physical devices, signed packages, other desktop systems, update and rollback remain open. Record an explicit decision per renderer and component. |
 | 7. Organization admission | Verify Central callers, exact Node lanes, current Docs cohort and managed identity, CI event coverage, settings, license, owners, branch and release rules. | Historical Linux results are in Bootstrap. The reviewed admission run at `4090baa8faedbcd5e4f10b85e449ac49a34dbdc6` returned `configured_not_qualified`; Central Docs role/admission remain `pending_classification`. Portable Docs checks do not establish managed enrollment. Review actual repository settings and release authority separately. |
-| 8. Rollout | Apply the template to two independent clean applications. Compare behavior and extraction cost, retain versioned packages only where the two implementations agree, measure migration and rollback. | Future product decision. |
+| 8. Rollout | Apply the template to two independent clean applications. Compare behavior and extraction cost, retain versioned packages only where the two implementations agree, measure migration and rollback. | FE6 covers clean template copies and upgrade. Record independent product adoption separately. |
 
 Existing copies adopt these changes through [the migration instructions](BOOTSTRAP.md#migrate-an-existing-copy), retaining their own state, release identity and lockfile. They are never regenerated in place.
 

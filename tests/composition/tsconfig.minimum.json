@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.tooling.json",
+  "files": [
+    "live-document.test.ts",
+    "../../apps/universal/tests/document-live-test-entry.test.ts",
+    "../../apps/universal/tests/document-product-entry.test.ts"
+  ]
+}

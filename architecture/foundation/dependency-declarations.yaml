@@ -8,6 +8,7 @@ policies:
   internalDependencies: workspace-protocol
   reservedScopes: ["@starter/"]
   developmentOnlyPackages:
+    - "@get-modular/conformance"
     - "@agent-teams/engineering-foundation"
     - "@agent-teams/feature-module-standard"
     - "@agent-teams/docs-protocol"
@@ -20,6 +21,7 @@ policies:
     - "@types/react-dom"
     - "@electron/packager"
     - cross-env
+    - esbuild
     - electron
     - jsdom
     - playwright
@@ -38,6 +40,7 @@ policies:
     - "@types/react-dom"
     - "@electron/packager"
     - cross-env
+    - esbuild
     - electron
     - jsdom
     - playwright

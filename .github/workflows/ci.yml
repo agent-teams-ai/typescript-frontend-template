@@ -18,7 +18,8 @@ jobs:
     # The name stays the same after an update, so it can be a required check.
     name: Node ${{ matrix.major }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # The Node 26 lane installs three browser engines and their OS dependencies.
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -48,7 +49,13 @@ jobs:
           EXPO_NO_TELEMETRY: '1'
           EXPO_OFFLINE: '1'
         run: |
-          pnpm exec playwright install --with-deps chromium firefox webkit
+          pnpm exec playwright install chromium firefox webkit
+          # Probe the actual browser binaries before installing OS packages.
+          if ! node --input-type=module -e 'import { chromium, firefox, webkit } from "playwright"; for (const engine of [chromium, firefox, webkit]) { const browser = await engine.launch({ headless: true }); await browser.close(); }'; then
+            pnpm exec playwright install-deps chromium firefox webkit
+          fi
+          pnpm test:lmu:browser chromium
+          node tests/browser/document-live-test-host-smoke.ts chromium
           pnpm web:single
           pnpm test:web chromium firefox webkit
           pnpm web:static
@@ -61,6 +68,227 @@ jobs:
           EXPO_NO_TELEMETRY: '1'
           EXPO_OFFLINE: '1'
         run: pnpm --dir apps/universal exec expo export --platform ios --platform android --output-dir dist/native --max-workers 2
+
+  copy-pair-test:
+    name: Two installed copies
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11.29.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+          cache: pnpm
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts --config.engine-strict=true --strict-peer-dependencies
+      - name: Copy, pack and compose two independent projects
+        run: pnpm test:copy:pair
+
+  copy-migration:
+    name: Copy migration on a fresh copy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11.29.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+          cache: pnpm
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts --config.engine-strict=true --strict-peer-dependencies
+      - name: Apply the recorded migration to a fresh copy
+        run: |
+          TEST_ROOT="$(mktemp -d "${RUNNER_TEMP}/frontend-copy-migration-XXXXXXXX")"
+          pnpm template:copy -- "$TEST_ROOT/app" copy-migration-test @copy-migration/
+          pnpm test:copy:migration -- "$TEST_ROOT/app"
+
+  copy-receipt-windows:
+    name: Copy snapshot on Windows
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11.29.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+          cache: pnpm
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts --config.engine-strict=true --strict-peer-dependencies
+      - name: Exercise copy snapshot and custody checks
+        run: node --test tests/qualification/copy-receipt.test.ts tests/qualification/copy-receipt-custody.test.ts tests/qualification/copy-migration.test.ts
+
+  live-app-test:
+    name: Synthetic live web application
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11.29.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+          cache: pnpm
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts --config.engine-strict=true --strict-peer-dependencies
+      - name: Install hosted browser
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Qualify synthetic on and off builds
+        run: pnpm test:live:app
+
+  product-live-test:
+    name: Synthetic product web live
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11.29.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+          cache: pnpm
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts --config.engine-strict=true --strict-peer-dependencies
+      - name: Install hosted browser
+        run: |
+          pnpm exec playwright install chromium
+          # Hosted images normally have Chromium's shared libraries already. If
+          # a real launch fails, install Playwright's OS dependencies and let the
+          # product journey verify the browser again.
+          if ! node --input-type=module -e 'import { chromium } from "playwright"; for (const options of [{ headless: true }, { channel: "chromium", headless: true }]) { const browser = await chromium.launch(options); await browser.close(); }'; then
+            pnpm exec playwright install-deps chromium
+          fi
+      - name: Qualify a synthetic product live build
+        env:
+          EXPO_NO_TELEMETRY: '1'
+          EXPO_OFFLINE: '1'
+        run: |
+          LIVE_TEST_ROOT="$(mktemp -d "${RUNNER_TEMP}/frontend-product-live-XXXXXXXX")"
+          pnpm template:copy -- "$LIVE_TEST_ROOT/app" live-test-app @live-test/
+          pnpm --dir "$LIVE_TEST_ROOT/app" web:live
+          pnpm --dir "$LIVE_TEST_ROOT/app" test:web:live chromium
+
+  desktop-live-product-test:
+    name: Synthetic product desktop live (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Linux, os: ubuntu-24.04 }
+          - { name: Windows, os: windows-2022 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11.29.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+          cache: pnpm
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts --config.engine-strict=true --strict-peer-dependencies
+      - name: Qualify a disposable product Host and real update
+        shell: bash
+        env:
+          EXPO_NO_TELEMETRY: '1'
+          EXPO_OFFLINE: '1'
+          FRONTEND_SYNTHETIC_DESKTOP_LIVE: '1'
+        run: |
+          TEST_ROOT="$(node --input-type=module -e 'import { mkdtempSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path"; console.log(mkdtempSync(join(tmpdir(), "frontend-desktop-live-")))')"
+          APP_ROOT="$TEST_ROOT/app"
+          COPY_UNSUPPORTED=false
+          if pnpm template:copy -- "$APP_ROOT" test-desktop-live @test-desktop/ 2>&1 | tee "$TEST_ROOT/copy.log"; then
+            :
+          elif [[ "$RUNNER_OS" == Windows ]] && node -e 'if (!require("node:fs").readFileSync(process.argv[1], "utf8").includes("KNOWN_FILE_APPLY_UNSUPPORTED")) process.exit(1)' "$TEST_ROOT/copy.log"; then
+            # Keep the Windows copy gate red, but independently test the Host
+            # using a disposable archive with a synthetic development identity.
+            COPY_UNSUPPORTED=true
+            APP_ROOT="$TEST_ROOT/synthetic-app"
+            mkdir -p "$APP_ROOT"
+            (cd "$APP_ROOT" && git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x)
+            node -e 'const fs=require("node:fs"), path=require("node:path"), file=path.join(process.argv[1],"product-identity.json"), identity=JSON.parse(fs.readFileSync(file,"utf8")); identity.id="test-desktop-live"; identity.channel="development"; fs.writeFileSync(file,JSON.stringify(identity,null,2)+"\n");' "$APP_ROOT"
+            pnpm --dir "$APP_ROOT" install --frozen-lockfile --ignore-scripts --config.engine-strict=true --strict-peer-dependencies
+            pnpm --dir "$APP_ROOT" identity:build
+          else
+            exit 1
+          fi
+          echo "DESKTOP_LIVE_APP_ROOT=$APP_ROOT" >> "$GITHUB_ENV"
+          pnpm --dir "$APP_ROOT/apps/desktop" exec install-electron
+          pnpm --dir "$APP_ROOT" web:desktop:live
+          pnpm --dir "$APP_ROOT/apps/desktop" build:live
+          # Isolate app data and expose the real shell's window factory only in
+          # this disposable compiled fixture. The test refuses an unpatched host.
+          node --input-type=module -e 'import {readFileSync,realpathSync,writeFileSync} from "node:fs"; import {join} from "node:path"; const root=realpathSync(process.argv[1]), file=join(root,"apps/desktop/dist/main.js"), source=readFileSync(file,"utf8"), needle="app.getPath(\"appData\"),", marker="frontend-synthetic-open-window"; if(source.split(needle).length!==2 || source.includes(marker)) throw Error("desktop fixture host changed"); writeFileSync(file,source.replace(needle,JSON.stringify(join(root,".desktop-live-test-profile"))+",")+"\napp.on(\""+marker+"\", () => { createAppWindow().catch(reportFatal); });\n");' "$APP_ROOT"
+          cd "$APP_ROOT"
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+            xvfb-run --auto-servernum node tests/browser/desktop-live-product.ts
+          else
+            node tests/browser/desktop-live-product.ts
+          fi
+          if [[ "$COPY_UNSUPPORTED" == true ]]; then
+            echo "Windows template copy remains unsupported; the runtime-only fixture does not qualify it." >&2
+            exit 1
+          fi
+      - name: Retain disposable live export on failure
+        if: ${{ failure() && env.DESKTOP_LIVE_APP_ROOT != '' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: synthetic-desktop-live-export-${{ matrix.name }}
+          path: ${{ env.DESKTOP_LIVE_APP_ROOT }}/apps/universal/dist/desktop-live-dev
+          if-no-files-found: ignore
+          retention-days: 3
+
+  native-graph-test:
+    name: Synthetic native bundle graph
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11.29.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+          cache: pnpm
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts --config.engine-strict=true --strict-peer-dependencies
+      - name: Qualify native export source maps
+        run: pnpm test:native:graph
 
   desktop:
     # Always reports, so it can be a required check. The steps run only for changes that can affect it.
@@ -120,10 +348,11 @@ jobs:
         env:
           EXPO_NO_TELEMETRY: '1'
           EXPO_OFFLINE: '1'
+          FRONTEND_TEST_REQUEST_PERSISTENCE: '1'
         run: |
           pnpm install --frozen-lockfile --ignore-scripts --config.engine-strict=true --strict-peer-dependencies
           pnpm --dir apps/desktop exec install-electron
-          pnpm web:single
+          pnpm web:desktop
           pnpm --dir apps/desktop build
           if [[ "$RUNNER_OS" == Linux ]]; then
             # Ubuntu blocks the user namespaces that the Chromium sandbox needs. Keep the sandbox on.

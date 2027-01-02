@@ -4,9 +4,13 @@
   "private": true,
   "type": "module",
   "main": "dist/main.js",
+  "exports": {
+    "./profile": "./src/profile.ts"
+  },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "node ../../scripts/desktop/build-identity.ts --desktop && tsc",
+    "build:live": "node ../../scripts/desktop/build-identity.ts --desktop-live && tsc",
     "start": "electron ."
   },
   "dependencies": {

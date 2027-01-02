@@ -3,7 +3,9 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { packager } from "@electron/packager";
+import { validateDesktopProfile } from "@starter/desktop/profile";
 import { runNative } from "../command.ts";
+import { stageDesktopWeb } from "./package-web.ts";
 import {
   assertDesktopDependencyClosure,
   assertPackageDestinationAvailable,
@@ -28,8 +30,19 @@ assert.deepEqual(
   identity,
   "PRODUCT_IDENTITY_STALE: rebuild the desktop host before packaging",
 );
+const profile: unknown = JSON.parse(
+  await readFile(join(desktopRoot, "dist/desktop-profile.json"), "utf8"),
+);
+assert.equal(
+  validateDesktopProfile(profile, { packaged: true, owner: identity }).kind,
+  "off",
+  "DESKTOP_PROFILE_INVALID: packaged builds must disable live replacement",
+);
 await assertDesktopDependencyClosure(manifest);
 await assertPackageDestinationAvailable(output, identity);
+const desktopWeb = await stageDesktopWeb(
+  fileURLToPath(new URL("../../apps/universal/dist/desktop", import.meta.url)),
+);
 /**
  * Only the manifest, the compiled host and its direct dependencies belong to the archive. A package
  * with dependencies of its own needs a bundled host, because pnpm keeps those outside this tree.
@@ -68,7 +81,7 @@ const [application] = await packager({
   prune: false,
   electronVersion: manifest.devDependencies.electron,
   ignore: (path) => !belongs(path),
-  extraResource: [fileURLToPath(new URL("../../apps/universal/dist/single", import.meta.url))],
+  extraResource: [desktopWeb],
 });
 assert.ok(
   application !== undefined && application.length > 0,

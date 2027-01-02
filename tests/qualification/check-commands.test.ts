@@ -44,7 +44,26 @@ await test("complete frontend command path cannot lose a check or delegate to a 
     check.replace(" && pnpm frontend:check", ""),
     /check must run pnpm frontend:check/u,
   );
-  for (const name of ["frontend:check", "identity:check", "tokens:check", "test:frontend-model"]) {
+  const fast = rootManifest.scripts["check:fast"];
+  assert.ok(fast !== undefined && fast.length > 0);
+  for (const name of ["typecheck:minimum", "typecheck:declared"]) {
+    await mutate("package.json", name, "echo pass", /changed its command/u);
+    await mutate(
+      "package.json",
+      "check:fast",
+      fast.replace(` && pnpm ${name}`, ""),
+      /check:fast must run pnpm typecheck/u,
+    );
+  }
+  for (const name of [
+    "frontend:check",
+    "identity:check",
+    "tokens:check",
+    "test:frontend-model",
+    "test:copy:pair",
+    "desktop:live",
+    "web:desktop:live",
+  ]) {
     for (const command of [undefined, "echo pass"]) {
       await mutate("package.json", name, command, /changed its command/u);
     }
@@ -66,6 +85,18 @@ await test("complete frontend command path cannot lose a check or delegate to a 
     "build",
     "echo pass",
     /apps\/desktop\/package.json: build changed/u,
+  );
+  await mutate(
+    "apps/desktop/package.json",
+    "build:live",
+    "echo pass",
+    /apps\/desktop\/package.json: build:live changed/u,
+  );
+  await mutate(
+    "apps/universal/package.json",
+    "export:desktop:live",
+    "echo pass",
+    /apps\/universal\/package.json: export:desktop:live changed/u,
   );
   await mutate("package.json", "check", `${check} && false || true`, /only pnpm scripts/u);
   for (const command of ["node scripts/packed-consumers.ts", "stack-toolchain consumer:check"]) {

@@ -10,6 +10,8 @@
       "tests/browser/tsconfig.json",
       "apps/universal/tsconfig.json",
       "apps/universal/tests/tsconfig.json",
+      "apps/universal/tests/tsconfig.recovery.json",
+      "apps/universal/tests/tsconfig.session-owner.json",
       "apps/desktop/tsconfig.json"
     ]
   },
@@ -18,6 +20,8 @@
     "paths": [
       "packages/document-contracts/src",
       "packages/document/src",
+      "packages/document-gm-contracts/src",
+      "packages/document-gm/src",
       "scripts",
       "tests",
       "apps/universal/app",
@@ -49,6 +53,39 @@
         "packages": ["@starter/document-contracts", "@starter/document"],
         "entry": "tests/consumers/plain.ts",
         "portable": true
+      },
+      {
+        "id": "gm",
+        "packages": [
+          "@starter/document-contracts",
+          "@starter/document-gm-contracts",
+          "@starter/document",
+          "@starter/document-gm"
+        ],
+        "install": [
+          "@get-modular/assembly",
+          "@get-modular/core",
+          "@get-modular/observation",
+          "@get-modular/resources"
+        ],
+        "entry": "tests/consumers/gm.ts"
+      },
+      {
+        "id": "live",
+        "packages": [
+          "@starter/document-contracts",
+          "@starter/document-gm-contracts",
+          "@starter/document",
+          "@starter/document-gm"
+        ],
+        "install": [
+          "@get-modular/assembly",
+          "@get-modular/core",
+          "@get-modular/observation",
+          "@get-modular/resources",
+          "live-module-updates"
+        ],
+        "entry": "tests/consumers/live.ts"
       }
     ]
   }

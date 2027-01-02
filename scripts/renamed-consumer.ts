@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import {
   lstat,
-  mkdir,
   mkdtemp,
   readFile,
   readdir,
@@ -14,7 +13,17 @@ import {
 import { tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, sep } from "node:path";
 import { docsInfoV2, docsInitApply, docsInitPlan } from "@agent-teams/docs-protocol";
-import { assertCopyPath, prepareConsumerCopy, prepareConsumerIdentity } from "./copy-consumer.ts";
+import {
+  assertCopyPath,
+  documentCopyPackageBase,
+  prepareConsumerCopy,
+  prepareConsumerIdentity,
+} from "./copy-consumer.ts";
+import {
+  createCopyDestination,
+  createTemporaryCopyDestination,
+  finishCopyDestination,
+} from "./copy-receipt.ts";
 import {
   consumerQualificationTimeoutMs,
   qualifyConsumerInstall,
@@ -228,18 +237,19 @@ const terminate = () => {
 };
 process.on("SIGINT", interrupt);
 process.on("SIGTERM", terminate);
-let ownedRoot: string | undefined;
+let ownedCopy: Awaited<ReturnType<typeof createCopyDestination>> | undefined;
 let completed = false;
+let copyReceipt: string | undefined;
+let operationFailure: { readonly cause: unknown } | undefined;
 const rewrittenFiles: string[] = [];
 try {
   // Only a successfully created directory belongs to this operation. Keep the
   // signal owner installed until active work settles and cleanup completes.
-  const root =
-    canonicalDestination ?? (await mkdtemp(join(tmpdir(), "renamed-foundation-consumer-")));
-  if (canonicalDestination !== undefined) {
-    await mkdir(root);
-  }
-  ownedRoot = root;
+  ownedCopy =
+    canonicalDestination === undefined
+      ? await createTemporaryCopyDestination(join(tmpdir(), "renamed-foundation-consumer-"))
+      : await createCopyDestination(canonicalDestination);
+  const root = ownedCopy.root;
   cancellation.signal.throwIfAborted();
   await copySelection.copy(root, omittedDocs);
   cancellation.signal.throwIfAborted();
@@ -393,24 +403,33 @@ try {
   if (qualifyStarter) {
     cancellation.signal.throwIfAborted();
     const { qualifyGrowth } = await import("./growth-consumer.ts");
-    await qualifyGrowth(root, scope, projectId);
+    await qualifyGrowth(root, documentCopyPackageBase(projectId, scope), projectId);
     cancellation.signal.throwIfAborted();
   }
+  // Only a destination created by this invocation can receive a new receipt.
+  copyReceipt = destination === undefined ? undefined : await ownedCopy.record();
+  cancellation.signal.throwIfAborted();
   completed = true;
-  if (destination !== undefined) {
-    process.stdout.write(`Portable project retained at ${root}\n`);
-  }
 } catch (cause) {
+  operationFailure = { cause };
   if (cancellationStatus === undefined) {
     throw cause;
   }
 } finally {
   try {
-    if (
-      ownedRoot !== undefined &&
-      (destination === undefined || !completed || cancellation.signal.aborted)
-    ) {
-      await rm(ownedRoot, { recursive: true, force: true });
+    const cleanup = await finishCopyDestination(
+      ownedCopy,
+      destination === undefined || !completed || cancellation.signal.aborted,
+      operationFailure,
+    );
+    if (cleanup === "preserved") {
+      process.stderr.write(
+        "Copy root identity was lost; inspect the destination and any moved copy before retrying.\n",
+      );
+      if (completed && destination !== undefined && !cancellation.signal.aborted) {
+        completed = false;
+        process.exitCode = 1;
+      }
     }
   } finally {
     process.removeListener("SIGINT", interrupt);
@@ -418,5 +437,16 @@ try {
     if (cancellationStatus !== undefined) {
       process.exitCode = cancellationStatus;
     }
+  }
+}
+if (
+  completed &&
+  destination !== undefined &&
+  !cancellation.signal.aborted &&
+  ownedCopy !== undefined
+) {
+  process.stdout.write(`Portable project retained at ${ownedCopy.root}\n`);
+  if (copyReceipt !== undefined) {
+    process.stdout.write(`Copy snapshot receipt: ${copyReceipt}\n`);
   }
 }

@@ -60,3 +60,25 @@ export async function selectDesktopTarget(output?: string): Promise<DesktopTarge
     ? developmentTarget()
     : packagedTarget(await resolvePackageOutput(output));
 }
+
+/** Resource location produced by Electron Packager on the selected platform. */
+export function packagedDesktopResourceDirectory(
+  directory: string,
+  productName: string,
+  platform: NodeJS.Platform,
+): string {
+  return platform === "darwin"
+    ? join(directory, `${productName}.app`, "Contents", "Resources", "desktop")
+    : join(directory, "resources", "desktop");
+}
+
+/** Resolve the packaged output through the same identity and destination rules as the executable. */
+export async function resolvePackagedDesktopResource(output: string): Promise<string> {
+  const identity = await readProductIdentity();
+  const directory = desktopPackageDirectory(await resolvePackageOutput(output), identity);
+  return packagedDesktopResourceDirectory(
+    directory,
+    desktopPackageName(identity),
+    process.platform,
+  );
+}

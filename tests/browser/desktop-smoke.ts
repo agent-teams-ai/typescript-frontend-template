@@ -1,10 +1,16 @@
 import assert from "node:assert/strict";
+import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
 import { _electron as electron } from "playwright";
-import { selectDesktopTarget } from "./desktop-target.ts";
+import { resolvePackagedDesktopResource, selectDesktopTarget } from "./desktop-target.ts";
+import { assertPackagedDesktopResources } from "./desktop-resource-check.ts";
 import { assertStyleOwner } from "./style-ownership.ts";
 
 const output = process.argv[2];
 const target = output === undefined ? "development" : "packaged";
+if (output !== undefined) {
+  await assertPackagedDesktopResources(await resolvePackagedDesktopResource(output));
+}
 const app = await electron.launch(await selectDesktopTarget(output));
 try {
   assert.equal(await app.evaluate((host) => host.app.isPackaged), target === "packaged");
@@ -29,6 +35,58 @@ try {
   await page.reload({ waitUntil: "networkidle" });
   await assertStyleOwner(page);
   assert.equal(page.url(), "app://local/");
+  const storageCapabilities = await page.evaluate(async () => ({
+    secureContext: window.isSecureContext,
+    locks: typeof navigator.locks.request === "function",
+    persisted:
+      typeof navigator.storage.persisted === "function"
+        ? await navigator.storage.persisted()
+        : null,
+    canRequestPersistence: typeof navigator.storage.persist === "function",
+  }));
+  console.log(`Desktop origin storage: ${JSON.stringify(storageCapabilities)}`);
+  if (process.env.FRONTEND_TEST_REQUEST_PERSISTENCE === "1") {
+    const persistence = await page.evaluate(async () => {
+      if (
+        typeof navigator.storage.persist !== "function" ||
+        typeof navigator.storage.persisted !== "function"
+      ) {
+        return null;
+      }
+      const requested = await navigator.storage.persist();
+      return { requested, persisted: await navigator.storage.persisted() };
+    });
+    console.log(`Desktop origin persistence request: ${JSON.stringify(persistence)}`);
+  }
+  // Inject the isolated TEST fixture into the actual renderer via automation.
+  // This exercises its origin, IndexedDB and Web Locks, not production loading.
+  const bundle = await build({
+    entryPoints: [fileURLToPath(new URL("./lmu-fixture.ts", import.meta.url))],
+    bundle: true,
+    platform: "browser",
+    format: "iife",
+    target: "es2022",
+    write: false,
+  });
+  const fixture = bundle.outputFiles[0];
+  assert.ok(bundle.outputFiles.length === 1 && fixture !== undefined);
+  await page.evaluate(fixture.text);
+  const result = await page.evaluate(async () => {
+    const probe = (globalThis as typeof globalThis & { frontendLmuProbe: Promise<string> })
+      .frontendLmuProbe;
+    return await Promise.race([
+      probe,
+      new Promise<never>((_resolve, reject) => {
+        setTimeout(() => {
+          reject(new Error("Desktop LMU probe did not settle"));
+        }, 30_000);
+      }),
+    ]);
+  });
+  assert.equal(
+    result,
+    "A retained, B published, store preserved, original receipt recorded, lock released",
+  );
   const title = page.getByRole("textbox", { name: "Document title" });
   await title.fill("Desktop document");
   await title.press("Enter");

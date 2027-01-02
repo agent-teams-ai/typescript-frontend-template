@@ -12,7 +12,7 @@ summary: Implementation sequence and acceptance cases for a synthetic Document f
 
 **Outcome.** Demonstrate one editable Document through explicit Get Modular (GM) composition, a built-in advisory contribution, and qualified live replacement where supported. This is a TEST-only workstream: use new synthetic applications, identities and data. Product adoption and release qualification require separate work.
 
-**Scope and authority.** This plan sequences the frontend Document example. The [organization map](https://github.com/agent-teams-ai/.github/blob/main/docs/plans/modular-architecture.md) coordinates shared owners. [ADR-0003](../decisions/0003-frontend-stack-and-template-scope.md) remains accepted on main; FE0 must adopt a successor before its exclusions change. Current source and executed evidence, not this plan, establish implementation and qualification.
+**Scope and authority.** This is the canonical FE0–FE7 plan for the frontend Document example. Its TEST-only scope and acceptance cases take precedence over older duplicate cards in the broader [implementation plan](../../IMPLEMENTATION_PLAN.md). The [organization map](https://github.com/agent-teams-ai/.github/blob/main/docs/plans/modular-architecture.md) coordinates shared owners. [ADR-0003](../decisions/0003-frontend-stack-and-template-scope.md) remains unchanged; [ADR-0004](../decisions/0004-modular-frontend-foundation.md) records the owner's accepted successor for its module, live-update and plugin exclusions and blanket restart-only fallback. Current source and executed evidence, not this decision, establish implementation and qualification.
 
 **Baseline.** Main at `37a137771214c6ca29c47f36c2b0b3226eee80ae` has the portable Document example and accepted minimal-scope decision. [PR #32](https://github.com/agent-teams-ai/typescript-frontend-template/pull/32) is an open candidate, not main; inspect its current head and reconcile its work before implementing any card. Candidate observations below are not delivered guarantees. Preserve and reuse the PR rather than duplicating its work.
 
@@ -59,12 +59,15 @@ The backend template is reference material, not an application dependency.
 - Reconcile the candidate static GM composition in `apps/universal/composition/createDocumentApi.ts` with the integrated candidate rather than building a second root. The Host owns one store per application session. Inject the application facade into `apps/universal/app/_layout.tsx` and `DocumentSession`. Keep construction that acquires resources out of render. Handle setup, pending, failed, retry, ready and teardown. A late setup result closes its own resources without replacing the active session. Isolate server requests, renderer windows and mobile sessions. Navigation within a session must keep the same owner.
 - Run the existing store contract against the selected adapters. Prove normal save, conflicting revision, failed read and retry. Omit a required provider and then select two incompatible candidates. Both must fail before opening storage, with the consumer, slot, candidate and remedy visible. Run `pnpm quality:topology:write` only for changed topology, review its diff, then `pnpm architecture:check`, `pnpm test:boundaries` and `pnpm test:packed`. Verify a contracts-only consumer still installs independently.
 
-The first draft uses `starter/document` and `starter/document-store` as fixed
-GM identities. The candidate exercises independent applications in separate graphs; combining
-two copies in one graph has not been qualified and can collide. Before accepting
-the copy workflow, distinguish a genuinely shared capability identity from each
-product's module and implementation identities, and test two independently
-renamed copies together. Do not infer uniqueness from their npm package names.
+Fresh copies generate an immutable namespace for their privately owned Document
+capabilities, modules and package names from the initial scope and project ID.
+This keeps independently evolved contracts distinct; an intentionally shared
+contract still needs one published owner. The [two-copy hosted qualification](https://github.com/agent-teams-ai/typescript-frontend-template/actions/runs/53120886639/job/164495743604)
+at `dda401a` used the ordinary copy command, independently packed packages, one
+shared GM runtime, both TypeScript versions and rejecting cross-binding controls.
+This job is not yet required by the main-branch ruleset. Existing copies and live journals
+must retain their old identities until a separately qualified migration. Desktop
+profiles still require distinct product ID and channel pairs.
 
 The candidate static Document factory does not own resources or subscriptions.
 The candidate Host aborts its scope before draining calls, but cannot yet detach a
@@ -73,17 +76,14 @@ drain. Do not generalize it to such modules: establish and test explicit
 unsubscribe → drain → provider release with the shared lifecycle owner first.
 The candidate module graph's GM scope remains the one resource owner.
 
-The candidate live entry widens its declaration in `live-document.ts`: its
-handwritten `LiveDocumentDeclaration` specifies a required Store capability but
-does not preserve the literal slot name. Derive the dependency shape and literal
-declaration from the owning descriptors using the supported Assembly types; if
-alternative entries cannot share that exact shape, return the minimal failing
-case to GM instead of asserting it away. Keep function-valued port properties.
-Add negative type probes for a renamed or missing store slot, wrong capability,
-incompatible port and extra dependency on the minimum and pinned TypeScript;
-retain runtime admission checks for untyped input before factory or storage
-access. No `any`, double cast, broad record or duplicated declaration as a
-substitute for the actual type contract.
+The candidate live entry derives its provided capability and literal slot shape
+from the owning Document entry. Negative type probes reject a renamed or missing
+store slot, wrong capability, incompatible port and extra dependency. Both the
+minimum and pinned TypeScript checks run in `check:fast`; runtime admission still
+checks untyped candidates before factory or storage access. Scoped and
+resource-free alternatives use the same declared shape. Keep this contract tied
+to the owning declaration as the feature evolves; do not substitute `any`, a
+double cast, a broad record or a duplicated declaration for that contract.
 
 ### FE2. Keep state and the screen consistent
 
@@ -93,14 +93,16 @@ substitute for the actual type contract.
 **Static candidate and remaining boundary.** The candidate static GM session owns a
 confirmed observation store outside the Document module and exposes scoped views
 through a required slot. Model tests cover two views, delayed replies, revision
-conflicts and detachment on abort. The review buttons retain the revision shown
-to the user; their React rendering and interaction still require hosted tests.
+conflicts and detachment on abort. React tests exercise recovery interaction and
+confirm that review retains the revision shown to the user; platform-specific
+accessibility and release-device qualification remain open.
 An unknown write blocks further writes in that session while preserving the
 editable draft in memory. A read alone cannot establish that a late write has
 settled: safe recovery across sessions needs an owning store's settlement or
-idempotency contract. This is not yet implemented. The low-level LMU facade is
-not wired to the confirmed owner; FE3 must supply one session-level owner and
-the same views for either selected runtime without a second generation owner.
+idempotency contract. This is not yet implemented. Both the static and live
+Document sessions use one confirmed-state owner and scoped views. The
+experimental web and unpackaged desktop paths exercise that live session;
+mobile integration and release qualification remain open.
 3. Keep the application facade stable through a live swap. A deliberate change of application identity creates a fresh editor session. Test both cases, a double mount, a delayed read after close and two simultaneous server requests using the existing `tests/document` and `apps/universal/tests` suites. Reuse `pnpm test:frontend-model`. Keep theme and navigation checks.
 
 ### FE3. Implement the LMU switch
@@ -120,9 +122,34 @@ does not establish that the portable runtime cannot run on Hermes.
 
 The current Electron renderer uses `app://local/`, whereas the published LMU
 browser-authority qualification used a stable HTTPS origin and persistent
-partition. This does not prove `app://` fails. Qualify the actual scheme and
-storage behavior, or agree a supported alternative with the shell owner and
-explicitly migrate identity and existing data before changing origins.
+partition. At `d66baee`, hosted [Linux](https://github.com/agent-teams-ai/typescript-frontend-template/actions/runs/53122920137/job/164502119154)
+and [Windows](https://github.com/agent-teams-ai/typescript-frontend-template/actions/runs/53122920137/job/164502119328)
+tests ran the real LMU browser-authority fixture in the shell's renderer at
+`app://local/`, for development and unsigned packaged builds. They exercised
+publication, an in-flight call, IndexedDB receipt, reopening and lock release.
+Automation injected the TEST fixture; it did not load it through the packaged
+application or qualify the product Host, signed releases, macOS or recovery
+after process interruption. At that revision, the product browser Host refused
+`app://` before acquiring storage, and the ordinary desktop export selected the
+off mode. The injected fixture did not implement a product live mode.
+At `9043518`, hosted [Linux](https://github.com/agent-teams-ai/typescript-frontend-template/actions/runs/53124439504/job/164506809323)
+and [Windows](https://github.com/agent-teams-ai/typescript-frontend-template/actions/runs/53124439504/job/164506809406)
+reported a secure context and Web Locks, but `persist()` returned false and
+`persisted()` remained false for both development and unsigned packaged runs.
+This specific runner/profile result is not proof for every installation. The
+product required persistence, so those results did not justify enabling it or
+downgrading to best effort.
+
+The later unpackaged development profile accepts only `app://local`, uses the
+shell's explicit persistent-storage permission, and validates a separate build
+snapshot before opening its profile. The [Linux product journey at `741dee4`](https://github.com/agent-teams-ai/typescript-frontend-template/actions/runs/53146001721/job/164574212193)
+passed a fresh copy, two-window journal contention, update, refusal, clean
+restart and rollback. The [Windows runtime fixture](https://github.com/agent-teams-ai/typescript-frontend-template/actions/runs/53146001721/job/164574212279)
+passed the same journey, but actual Windows project creation failed before the
+fixture was made. The test-only second-window trigger uses the real shell factory.
+Neither run proves an interrupted update, competing processes or signed-release
+recovery. The ordinary and packaged desktop builds remain off; mobile live
+authority and desktop crash recovery still need supported contracts and evidence.
 
 An exploratory Node 26.15.1 run used `live-module-updates@0.6.0`, the actual
 GM preparation adapter and the backend's finite TEST authority: an A rename
@@ -217,9 +244,9 @@ blocking `check` merely to fit the current API.
 In a fresh renamed disposable TEST copy, load a document, edit and save, navigate away and back, retain a newer draft during replacement, observe the authorized finding, reject an unauthorized contribution, disable the plugin, save again and close. Repeat the disabled-replacement path. Check the visible result, actual stored revision and final resource ownership. Keep test-only markers outside the production API. The first qualification can use a packaged module pair without remote code distribution.
 
 Install the exact selected public packages with the template's locked,
-script-free install route, makes the disposable copy using the documented copy
-command and a distinct TEST identity outside the source tree, builds and starts
-its ordinary app, then records commands, package/source revisions and the visible
+script-free install route, make the disposable copy using the documented copy
+command and a distinct TEST identity outside the source tree, build and start
+its ordinary app, then record commands, package/source revisions and the visible
 on/off journey. Install a separately packed TEST contribution through the
 supported admission path; record a refusal if that path is unavailable instead
 of substituting a mock and claiming admission. An exact private TEST cohort may
@@ -253,6 +280,16 @@ required behavior. Record the runtime result and, if it fails, resolve
 compatibility with the relevant owner before admission.
 
 ### FE6. Make the next fifty upgrades repeatable
+
+The retained-copy path records a versioned digest of selected initial files and
+offers read-only comparison as described in [Bootstrap](../../BOOTSTRAP.md#starting-another-project).
+One versioned record in [the copy migration record](../../scripts/copy-migration.ts)
+replaces the owned guidance passage and offers preview, apply and reversal through
+the shared repository-mutation kernel; a hosted job repeats it on a fresh copy
+as described in [Bootstrap](../../BOOTSTRAP.md#apply-a-recorded-copy-change). The source revision
+remains unknown, Windows apply stays unsupported, and neither record establishes
+provenance, qualifies Windows copy, migrates a whole copy, or closes any
+acceptance item below.
 
 1. Version shared UI, GM, LMU, EF and tool dependencies at their source. Use Renovate for versioned packages, compatible lock changes and reviewable PRs. Pin reusable Central workflows by reviewed revision. Keep product names, storage identities, platform grants, distribution and UI choices local. Share a deterministic migration or conformance check with Engineering Foundation or its existing tool owner when the same change crosses templates.
 2. For copied files record a versioned migration with source range, target, owned paths, expected original structure, preview, explicit apply, check and reversal. Update only owned fields. A second application produces an empty diff. An edited target reports a conflict with its path and preserves local content. A failed apply restores the previous consistent set. Never regenerate an existing product from the starter.

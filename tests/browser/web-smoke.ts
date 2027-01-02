@@ -72,6 +72,7 @@ await runBrowserSmoke(
     const revision = page.getByTestId("document-revision");
     const save = page.getByTestId("save-document");
     await title.waitFor({ state: "visible" });
+    await page.getByText("Live replacement is disabled for this build.").waitFor();
     await checkStyleOwnership(page);
     const heading = await page.getByText("Give your ideas a name.").boundingBox();
     assert.ok(heading !== null && heading.height < 100, "the heading keeps its line height");

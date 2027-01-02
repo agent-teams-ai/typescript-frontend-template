@@ -10,10 +10,10 @@ import { DocumentRecovery } from "../DocumentRecovery/DocumentRecovery";
 import { useDocumentSession } from "../DocumentSession/DocumentSession";
 
 export function DocumentEditor() {
-  const { title, setTitle, saved, error, phase, save, canSave } = useDocumentSession();
+  const { title, setTitle, confirmed, error, phase, save, canSave } = useDocumentSession();
   const saving = phase === "saving";
-  const editable = phase === "ready";
-  const invalidTitle = editable ? error : "";
+  const editable = phase === "ready" || phase === "busy" || phase === "unknown";
+  const invalidTitle = phase === "ready" ? error : "";
   const titleField = useRef<TextFieldHandle>(null);
   useEffect(() => {
     if (invalidTitle) {
@@ -55,11 +55,10 @@ export function DocumentEditor() {
             onChange={setTitle}
             onSubmit={submit}
             error={invalidTitle}
-            readOnly={saving}
             disabled={!editable && !saving}
             placeholder="e.g. A fresh perspective"
           />
-          {!!error && !editable && (
+          {!!error && phase !== "ready" && (
             <Text testID="document-problem" accessibilityRole="alert" color="danger">
               {error}
             </Text>
@@ -114,7 +113,7 @@ export function DocumentEditor() {
               {title.trim() || "Untitled document"}
             </LargeText>
             <Text testID="document-revision" color="muted" fontSize={13}>
-              Revision {saved?.revision ?? 0}
+              Revision {confirmed.status === "found" ? confirmed.document.revision : 0}
             </Text>
           </YStack>
           <Text color="muted" fontSize={13}>

@@ -11,10 +11,13 @@ summary: Use tutorials to learn, how-to guides to complete tasks, reference for 
 Use tutorials to learn, how-to guides to complete tasks, reference for exact facts, explanations for understanding, and decision records for architectural choices.
 
 For this starter, begin with [capability ownership and profile selection](owners/starter.md).
-The [implementation plan](../IMPLEMENTATION_PLAN.md) owns the current delivery
-work; the [modular frontend plan](plans/modular-frontend.md) owns the proposed synthetic Document work; [BOOTSTRAP.md](../BOOTSTRAP.md) owns adaptation, applicability and
-source-bound qualification. Read the accepted decisions linked by those owners
-before changing a contract. Current source and actual checks establish what runs.
+The [implementation plan](../IMPLEMENTATION_PLAN.md) describes the broader
+frontend work. The [modular frontend plan](plans/modular-frontend.md) is the
+canonical owner of the FE0–FE7 synthetic Document cards and their acceptance
+cases; use it where older duplicate cards differ. [BOOTSTRAP.md](../BOOTSTRAP.md)
+owns adaptation, applicability and source-bound qualification. Read the accepted
+decisions linked by those owners before changing a contract. Current source and
+actual checks establish what runs.
 
 This index describes the category. The deterministic documentation catalog is the source for document discovery, so this file does not duplicate a hand-maintained document list.
 

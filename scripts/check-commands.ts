@@ -34,11 +34,43 @@ const frontend = [
     name: "test:frontend-model",
     command: "node --test apps/universal/tests/*.test.ts",
   },
+  {
+    manifest: "package.json",
+    name: "test:copy:pair",
+    command: "node scripts/copy-pair-consumer.ts",
+  },
+  {
+    manifest: "package.json",
+    name: "test:lmu:browser",
+    command: "node tests/browser/lmu-smoke.ts",
+  },
   { manifest: "apps/universal/package.json", name: "typecheck", command: "tsc --noEmit" },
+  {
+    manifest: "apps/universal/package.json",
+    name: "export:desktop:live",
+    command:
+      "cross-env DOCUMENT_WEB_BUILD=desktop-dev-on EXPO_WEB_OUTPUT=single expo export --platform web --output-dir dist/desktop-live-dev --source-maps --max-workers 2",
+  },
   {
     manifest: "apps/desktop/package.json",
     name: "build",
     command: "node ../../scripts/desktop/build-identity.ts --desktop && tsc",
+  },
+  {
+    manifest: "apps/desktop/package.json",
+    name: "build:live",
+    command: "node ../../scripts/desktop/build-identity.ts --desktop-live && tsc",
+  },
+  {
+    manifest: "package.json",
+    name: "desktop:live",
+    command:
+      "pnpm web:desktop:live && pnpm --dir apps/desktop build:live && pnpm --dir apps/desktop start",
+  },
+  {
+    manifest: "package.json",
+    name: "web:desktop:live",
+    command: "pnpm identity:check && pnpm build && pnpm --dir apps/universal export:desktop:live",
   },
 ] as const;
 
@@ -78,11 +110,26 @@ export async function checkCommands(root: string): Promise<void> {
   const architecture = "architecture:check";
   for (const [name, command] of Object.entries({
     ...enforced,
-    [architecture]: "node scripts/check-features.ts",
+    [architecture]: "node scripts/check-features.ts && node scripts/check-consumer-standard.ts",
   })) {
     assert.equal(Reflect.get(scripts, name), command, `${name} changed its command.`);
   }
   assert.ok(fast.includes(`pnpm ${architecture}`), `check:fast must run pnpm ${architecture}.`);
+  assert.equal(
+    Reflect.get(scripts, "typecheck:minimum"),
+    "stack-toolchain compile --project tests/composition/tsconfig.minimum.json",
+    "typecheck:minimum changed its command.",
+  );
+  assert.ok(fast.includes("pnpm typecheck:minimum"), "check:fast must run pnpm typecheck:minimum.");
+  assert.equal(
+    Reflect.get(scripts, "typecheck:declared"),
+    "node node_modules/typescript/bin/tsc --project tests/composition/tsconfig.minimum.json --pretty false",
+    "typecheck:declared changed its command.",
+  );
+  assert.ok(
+    fast.includes("pnpm typecheck:declared"),
+    "check:fast must run pnpm typecheck:declared.",
+  );
   for (const name of ["check:fast", "frontend:check", ...Object.keys(enforced)]) {
     assert.ok(complete.includes(`pnpm ${name}`), `check must run pnpm ${name}.`);
   }

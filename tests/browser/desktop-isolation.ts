@@ -3,6 +3,7 @@ import { cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/p
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { _electron as electron } from "playwright";
+import { desktopOffProfile } from "@starter/desktop/profile";
 import { repositoryRoot } from "../../scripts/command.ts";
 import { prepareConsumerIdentity } from "../../scripts/copy-consumer.ts";
 import { desktopRoot, readDesktopManifest } from "../../scripts/desktop/packaged-app.ts";
@@ -16,6 +17,14 @@ const appData = join(temporary, "app-data");
 const target = await selectDesktopTarget();
 const sourceIdentity = await readFile(join(repositoryRoot, "product-identity.json"), "utf8");
 await mkdir(appData);
+
+async function writeFixtureIdentity(root: string, identity: ProductIdentity): Promise<void> {
+  await writeFile(join(root, "dist/product-identity.json"), JSON.stringify(identity));
+  await writeFile(
+    join(root, "dist/desktop-profile.json"),
+    JSON.stringify(desktopOffProfile(identity)),
+  );
+}
 
 async function product(id: string): Promise<string> {
   const root = join(temporary, id, "apps/desktop");
@@ -32,14 +41,14 @@ async function product(id: string): Promise<string> {
     });
   }
   await cp(
-    join(repositoryRoot, "apps/universal/dist/single"),
-    join(temporary, id, "apps/universal/dist/single"),
+    join(repositoryRoot, "apps/universal/dist/desktop"),
+    join(temporary, id, "apps/universal/dist/desktop"),
     { recursive: true },
   );
   const rewrite = await prepareConsumerIdentity(repositoryRoot, id, `@${id}/`, () => true);
-  await writeFile(
-    join(root, "dist/product-identity.json"),
-    rewrite(sourceIdentity, "product-identity.json"),
+  await writeFixtureIdentity(
+    root,
+    JSON.parse(rewrite(sourceIdentity, "product-identity.json")) as ProductIdentity,
   );
   await writeFile(
     join(root, "package.json"),
@@ -114,10 +123,7 @@ try {
   }
   const identityPath = join(firstRoot, "dist/product-identity.json");
   const identity = JSON.parse(await readFile(identityPath, "utf8")) as ProductIdentity;
-  await writeFile(
-    identityPath,
-    JSON.stringify({ ...identity, name: "A rebrand independent of its ID" }),
-  );
+  await writeFixtureIdentity(firstRoot, { ...identity, name: "A rebrand independent of its ID" });
   const reopenedFirst = await launch(firstRoot);
   try {
     const reopenedSecond = await launch(secondRoot);
@@ -133,10 +139,7 @@ try {
   }
   const channelRoots = { stable: firstRoot, preview: await product("isolation-preview-build") };
   for (const channel of ["stable", "preview"] as const) {
-    await writeFile(
-      join(channelRoots[channel], "dist/product-identity.json"),
-      JSON.stringify({ ...identity, channel }),
-    );
+    await writeFixtureIdentity(channelRoots[channel], { ...identity, channel });
   }
   const stable = await launch(channelRoots.stable);
   try {

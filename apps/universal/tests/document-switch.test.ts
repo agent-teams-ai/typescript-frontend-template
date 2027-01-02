@@ -5,12 +5,65 @@ import { createRoot } from "react-dom/client";
 import { JSDOM } from "jsdom";
 import type {
   DocumentApi,
+  ConfirmedDocument,
+  ConfirmedDocumentViews,
   ReadDocumentResult,
   RenameDocumentResult,
 } from "@starter/document-contracts";
 import { useDocumentEditor } from "../src/components/DocumentEditorState/useDocumentEditor.ts";
 
 type Editor = ReturnType<typeof useDocumentEditor>;
+
+function testSession(source: DocumentApi): {
+  document: DocumentApi;
+  views: ConfirmedDocumentViews;
+} {
+  let confirmed: ConfirmedDocument = { status: "unloaded" };
+  const listeners = new Set<() => void>();
+  const update = (next: ConfirmedDocument) => {
+    if (
+      confirmed.status === "found" &&
+      (next.status === "empty" ||
+        (next.status === "found" && next.document.revision < confirmed.document.revision))
+    ) {
+      return;
+    }
+    confirmed = next;
+    for (const listener of listeners) {
+      listener();
+    }
+  };
+  return {
+    document: {
+      read: async () => {
+        const result = await source.read();
+        if (result.status !== "unavailable") {
+          update(result);
+        }
+        return result;
+      },
+      rename: async (command) => {
+        const result = await source.rename(command);
+        if (result.status === "saved") {
+          update({ status: "found", document: result.document });
+        }
+        return result;
+      },
+    },
+    views: {
+      open: () => ({
+        getSnapshot: () => confirmed,
+        subscribe: (listener) => {
+          listeners.add(listener);
+          return () => {
+            listeners.delete(listener);
+          };
+        },
+        close: async () => {},
+      }),
+    },
+  };
+}
 
 function controlledDocument() {
   const read = Promise.withResolvers<ReadDocumentResult>();
@@ -24,9 +77,15 @@ async function mountEditor(initial: DocumentApi, strict = false) {
   const { window } = new JSDOM();
   Object.assign(globalThis, { window, document: window.document, IS_REACT_ACT_ENVIRONMENT: true });
   const root = createRoot(window.document.createElement("div"));
+  const sessions = new WeakMap<DocumentApi, ReturnType<typeof testSession>>();
   let editor: Editor | undefined;
   function Probe({ document }: { readonly document: DocumentApi }) {
-    editor = useDocumentEditor(document);
+    let session = sessions.get(document);
+    if (!session) {
+      session = testSession(document);
+      sessions.set(document, session);
+    }
+    editor = useDocumentEditor(session.document, session.views);
     return null;
   }
   const show = (document: DocumentApi) =>
@@ -108,6 +167,32 @@ void test("a late save of A does not change or unlock B", async () => {
   }
 });
 
+void test("the mounted editor keeps edits made while a save is pending", async () => {
+  const document = controlledDocument();
+  document.read.resolve({ status: "empty" });
+  const view = await mountEditor(document.api);
+  try {
+    await act(async () => {
+      view.current().setTitle("Submitted");
+    });
+    await act(async () => {
+      void view.current().save();
+    });
+    assert.equal(view.current().phase, "saving");
+    await act(async () => {
+      view.current().setTitle("Newer draft");
+    });
+    await act(async () => {
+      document.rename.resolve({ status: "saved", document: { title: "Submitted", revision: 1 } });
+    });
+    assert.equal(view.current().title, "Newer draft");
+    assert.equal(view.current().saved?.revision, 1);
+    assert.equal(view.current().canSave, true);
+  } finally {
+    await view.close();
+  }
+});
+
 void test("retained commands cannot dispatch after switching or unmounting", async () => {
   let reads = 0;
   let writes = 0;
@@ -137,8 +222,8 @@ void test("retained commands cannot dispatch after switching or unmounting", asy
       await old.save();
       await old.retry();
       await old.review();
-      old.keepEditing();
-      old.useLatest();
+      old.keepEditing(0);
+      old.useLatest(0);
     });
     assert.equal(reads, 1);
     assert.equal(writes, 0);

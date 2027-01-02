@@ -23,7 +23,11 @@ export type StoreRenameResult =
 /** One aggregate. The adapter atomically compares the revision and writes its successor. */
 export interface DocumentStore {
   readonly load: () => Promise<ReadDocumentResult>;
-  /** Receives a normalized title and a safe nonnegative revision from the application. */
+  /**
+   * Receives a normalized title and safe nonnegative revision. An unavailable
+   * result or rejection does not prove the write has settled, and a later load
+   * does not establish settlement. Recovery requires a stronger provider port.
+   */
   readonly renameIfRevision: (command: RenameDocument) => Promise<StoreRenameResult>;
 }
 
@@ -31,7 +35,28 @@ export type RenameDocumentResult =
   | StoreRenameResult
   | { readonly status: "invalid"; readonly field: "title" | "expectedRevision" };
 
+/** A session may refuse a concurrent write or unavailable generation before provider entry. */
+export type DocumentCommandResult =
+  | RenameDocumentResult
+  | { readonly status: "refused"; readonly reason: "write-in-progress" | "generation-unavailable" };
+
 export interface DocumentApi {
   readonly read: () => Promise<ReadDocumentResult>;
-  readonly rename: (command: RenameDocument) => Promise<RenameDocumentResult>;
+  readonly rename: (command: RenameDocument) => Promise<DocumentCommandResult>;
+}
+
+/** The confirmed value belongs to one application session, not to an editor. */
+export type ConfirmedDocument =
+  | { readonly status: "unloaded" }
+  | { readonly status: "empty" }
+  | { readonly status: "found"; readonly document: DocumentSnapshot };
+
+export interface ConfirmedDocumentView {
+  readonly getSnapshot: () => ConfirmedDocument;
+  readonly subscribe: (listener: () => void) => () => void;
+  readonly close: () => Promise<void>;
+}
+
+export interface ConfirmedDocumentViews {
+  readonly open: () => ConfirmedDocumentView;
 }

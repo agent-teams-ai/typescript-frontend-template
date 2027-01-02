@@ -138,6 +138,7 @@ await test("native config and direct packaging enforce the same release contract
       "scripts/desktop",
       "apps/universal",
       "apps/desktop/dist",
+      "apps/desktop/src",
       "apps/desktop/node_modules/fixture",
     ]) {
       await mkdir(join(fixture, directory), { recursive: true });
@@ -148,7 +149,28 @@ await test("native config and direct packaging enforce the same release contract
       join(fixture, "package.json"),
       '{"name":"identity-probe","type":"module","private":true}',
     );
-    await symlink(join(repositoryRoot, "node_modules"), join(fixture, "node_modules"), "junction");
+    const desktopManifest = JSON.parse(
+      await readFile(join(repositoryRoot, "apps/desktop/package.json"), "utf8"),
+    ) as { name: string; exports: Record<string, string> };
+    const [scope, name] = desktopManifest.name.split("/");
+    assert.ok(typeof scope === "string" && scope.startsWith("@"));
+    assert.ok(typeof name === "string" && name.length > 0);
+    await mkdir(join(fixture, "node_modules", scope), { recursive: true });
+    await symlink(
+      join(fixture, "apps/desktop"),
+      join(fixture, "node_modules", scope, name),
+      "junction",
+    );
+    await symlink(
+      join(repositoryRoot, "node_modules/@electron"),
+      join(fixture, "node_modules/@electron"),
+      "junction",
+    );
+    await symlink(
+      join(repositoryRoot, "node_modules/node-or-bun"),
+      join(fixture, "node_modules/node-or-bun"),
+      "junction",
+    );
     await symlink(
       join(repositoryRoot, "apps/universal/node_modules"),
       join(fixture, "apps/universal/node_modules"),
@@ -158,7 +180,11 @@ await test("native config and direct packaging enforce the same release contract
       "scripts/command.ts",
       "scripts/desktop/product-identity.ts",
       "scripts/desktop/packaged-app.ts",
+      "scripts/desktop/off-graph.ts",
+      "scripts/desktop/package-web.ts",
+      "scripts/desktop/export-source-map.ts",
       "scripts/desktop/package-desktop.ts",
+      "apps/desktop/src/profile.ts",
       "apps/universal/app.config.ts",
       "apps/universal/package.json",
     ]) {
@@ -167,6 +193,8 @@ await test("native config and direct packaging enforce the same release contract
     await writeFile(
       join(fixture, "apps/desktop/package.json"),
       JSON.stringify({
+        ...desktopManifest,
+        type: "module",
         dependencies: { fixture: "1.0.0" },
         devDependencies: { electron: "45.8.2" },
       }),
@@ -213,6 +241,10 @@ await test("native config and direct packaging enforce the same release contract
       await writeFile(
         join(fixture, "apps/desktop/dist/product-identity.json"),
         JSON.stringify(candidate),
+      );
+      await writeFile(
+        join(fixture, "apps/desktop/dist/desktop-profile.json"),
+        JSON.stringify({ kind: "off", id: candidate.id, channel: candidate.channel }),
       );
       const native = JSON.parse((await config(0)).stdout) as {
         ios: { bundleIdentifier: string };

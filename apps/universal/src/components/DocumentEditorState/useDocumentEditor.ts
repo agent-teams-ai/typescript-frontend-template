@@ -1,10 +1,11 @@
 import { useLayoutEffect, useState, useSyncExternalStore } from "react";
-import type { DocumentApi } from "@starter/document-contracts";
+import type { ConfirmedDocumentViews, DocumentApi } from "@starter/document-contracts";
 import { createEditorModel, initialEditorSnapshot } from "./editorModel.ts";
 
 type EditorModel = ReturnType<typeof createEditorModel>;
 interface EditorSession {
   readonly document: DocumentApi;
+  readonly views: ConfirmedDocumentViews;
   readonly model: EditorModel;
 }
 
@@ -24,19 +25,35 @@ const inactive: Omit<EditorModel, "load" | "dispose"> = {
   keepEditing: noAction,
 };
 
-export function useDocumentEditor(document: DocumentApi) {
+export function useDocumentEditor(
+  document: DocumentApi | null,
+  views: ConfirmedDocumentViews | null,
+) {
   const [session, setSession] = useState<EditorSession | null>(null);
-  const model = session?.document === document ? session.model : inactive;
+  const model =
+    session?.document === document && session.views === views ? session.model : inactive;
   const state = useSyncExternalStore(model.subscribe, model.getSnapshot, model.getServerSnapshot);
   useLayoutEffect(() => {
+    if (document === null || views === null) {
+      return;
+    }
     // Each setup owns fresh commands; Strict Mode cleanup never reopens old handles.
-    const next = createEditorModel(document);
-    setSession({ document, model: next });
+    const opened = views.open();
+    let next: EditorModel;
+    try {
+      next = createEditorModel(document, opened);
+    } catch (error) {
+      void opened.close().catch((cause: unknown) => {
+        console.error("Document view cleanup failed", cause);
+      });
+      throw error;
+    }
+    setSession({ document, views, model: next });
     void next.load();
     return () => {
       next.dispose();
     };
-  }, [document]);
+  }, [document, views]);
   return {
     ...state,
     setTitle: model.setTitle,

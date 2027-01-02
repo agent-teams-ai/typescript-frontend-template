@@ -10,3 +10,13 @@ packages:
     path: packages/document
     package_name: "@starter/document"
     owner_document: architecture.starter
+  - id: starter.document-gm-contracts
+    role: contracts
+    path: packages/document-gm-contracts
+    package_name: "@starter/document-gm-contracts"
+    owner_document: architecture.starter
+  - id: starter.document-gm
+    role: composition-adapter
+    path: packages/document-gm
+    package_name: "@starter/document-gm"
+    owner_document: architecture.starter

@@ -13,8 +13,8 @@ This guide owns the starter's architecture and the path from a new capability to
 an executable profile. The template teaches one headless document-title feature
 with interchangeable storage and its screens on web, desktop and mobile. Its actual
 source and checks define those examples; [BOOTSTRAP.md](../../BOOTSTRAP.md#qualification-record) retains
-source-bound evidence and [the implementation plan](../../IMPLEMENTATION_PLAN.md)
-owns current delivery work.
+source-bound evidence. The [modular frontend plan](../plans/modular-frontend.md)
+owns the FE0–FE7 delivery cards.
 
 ## Choose the work and profile
 
@@ -28,12 +28,13 @@ Select the narrowest existing route that exercises the intended integration:
 | Show the capability on a screen | [Application composition](../../apps/universal/composition/createDocumentApi.ts), [root layout](../../apps/universal/app/_layout.tsx), [document session](../../apps/universal/src/components/DocumentSession/DocumentSession.tsx) | `pnpm frontend:check`, `pnpm web:single` and `pnpm test:web`; composition selects the adapter, the layout creates its API and screens depend on the contract |
 | Add a database, offline client or another runtime | [Conditional infrastructure below](#select-infrastructure-at-its-real-boundary) | Select the owning adapter and qualify the actual target before claiming its guarantees |
 
-Module composition, live updates and plugins are outside this template, see
-[ADR-0003](../decisions/0003-frontend-stack-and-template-scope.md). It also records the
-restart fallback to the organization's live-update-first rule. A product that needs
-a replaceable part follows the
-[backend template](https://github.com/agent-teams-ai/typescript-backend-template/blob/main/docs/owners/starter.md)
-and qualifies the result in its own renderer.
+The default app uses a static Get Modular composition; experimental web and
+unpackaged desktop development builds connect the live session to the browser
+Host under their respective origin policies. Plugin admission, mobile live Hosts
+and production recovery remain unqualified. Follow the
+[modular frontend plan](../plans/modular-frontend.md) for the remaining integration
+and qualification. The backend template provides a reference for the authoring
+workflow and ownership boundaries.
 
 Before implementation, identify canonical state, current grants, pending work,
 resource custody and supported old/new readers or writers. Make the intended
@@ -74,6 +75,10 @@ at these concrete Document boundaries:
 | ISP and DIP | Application code receives `DocumentStore`; a future exporter receives only its read port, without a generic service bag |
 | DDD | Document owns revision and title semantics; foreign storage/transport models are translated at their adapter boundary |
 | DRY | Keep one normalization rule and one owned store contract/suite; preserve an independent expected-result oracle |
+
+The portable Document package exports `normalizeTitle` for adapters and
+composition boundaries that must validate the same title rule. Presentation
+continues to depend on the application contract rather than this implementation.
 
 Read the [original FMS v1.1](https://github.com/agent-teams-ai/.github/blob/f5653f5630057524a4ee44e50c16e138442a9b42/docs/architecture/feature-module-standard/v1.1.md)
 with the [local mapping](../../architecture/feature-module-standard.json).
@@ -120,7 +125,7 @@ at this starter's real boundaries. Avoid generic repositories, unowned service
 bags and duplicated policy. An adapter is an architectural role; independent
 installation and lifecycle make it an extension.
 
-The presentation session owns the lifetime of its commands. A replacement API or cleanup closes the old session; captured `save`, `load` and retry references cannot reopen it or start a new request. The hook creates a fresh model for each effect setup, including development remounts. Read-only snapshots remain usable after close. These client guards prevent stale dispatch; the receiver still checks current identity, grants and revision, and an uncertain in-flight write is reconciled before retry.
+The presentation session owns the lifetime of its commands and scoped views. A replacement API or cleanup closes the old session; captured `save`, `load` and retry references cannot reopen it or start a new request. The hook creates a fresh model for each effect setup, including development remounts. A closed view cannot be read or subscribed again. These client guards prevent stale dispatch; the receiver still checks current identity, grants and revision. An uncertain write blocks further session writes; a product needs settlement or idempotency evidence before retrying, since a successful read alone does not prove that a late write has finished.
 
 Keep a new feature's session at the smallest route or workspace that must retain it. Document keeps one root session only because both existing routes share the editor draft. Adding a feature must not start all of its reads at the application root or retain subscriptions after its route closes. Renderer replacement preserves application contracts, pending-work ownership and recovery outcomes.
 

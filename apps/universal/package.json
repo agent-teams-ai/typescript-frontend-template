@@ -7,16 +7,25 @@
   "scripts": {
     "start": "node ../../scripts/desktop/build-identity.ts --check && expo start",
     "typecheck": "tsc --noEmit",
-    "export:single": "cross-env EXPO_WEB_OUTPUT=single expo export --platform web --output-dir dist/single --max-workers 2",
-    "export:static": "cross-env EXPO_WEB_OUTPUT=static expo export --platform web --output-dir dist/static --max-workers 2",
-    "export:server": "cross-env EXPO_WEB_OUTPUT=server expo export --platform web --output-dir dist/server --max-workers 2"
+    "export:live": "cross-env DOCUMENT_WEB_BUILD=web-on EXPO_WEB_OUTPUT=single expo export --platform web --output-dir dist/live-web --source-maps --max-workers 2",
+    "export:desktop": "cross-env DOCUMENT_WEB_BUILD=off EXPO_WEB_OUTPUT=single expo export --platform web --output-dir dist/desktop --source-maps --max-workers 2",
+    "export:desktop:live": "cross-env DOCUMENT_WEB_BUILD=desktop-dev-on EXPO_WEB_OUTPUT=single expo export --platform web --output-dir dist/desktop-live-dev --source-maps --max-workers 2",
+    "export:single": "cross-env DOCUMENT_WEB_BUILD=off EXPO_WEB_OUTPUT=single expo export --platform web --output-dir dist/single --max-workers 2",
+    "export:static": "cross-env DOCUMENT_WEB_BUILD=off EXPO_WEB_OUTPUT=static expo export --platform web --output-dir dist/static --max-workers 2",
+    "export:server": "cross-env DOCUMENT_WEB_BUILD=off EXPO_WEB_OUTPUT=server expo export --platform web --output-dir dist/server --max-workers 2"
   },
   "dependencies": {
     "@agent-teams/ui-tamagui": "catalog:",
     "@agent-teams/ui-theme": "catalog:",
     "@expo/metro-runtime": "catalog:",
+    "@get-modular/assembly": "catalog:",
+    "@get-modular/core": "catalog:",
+    "@get-modular/observation": "catalog:",
+    "@get-modular/resources": "catalog:",
     "@starter/document": "workspace:*",
     "@starter/document-contracts": "workspace:*",
+    "@starter/document-gm": "workspace:*",
+    "@starter/document-gm-contracts": "workspace:*",
     "@tamagui/config": "catalog:",
     "expo": "catalog:",
     "expo-constants": "catalog:",
@@ -25,6 +34,7 @@
     "expo-server": "catalog:",
     "expo-status-bar": "catalog:",
     "expo-system-ui": "catalog:",
+    "live-module-updates": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-native": "catalog:",
@@ -39,6 +49,7 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "cross-env": "10.1.0",
+    "esbuild": "0.28.2",
     "jsdom": "31.3.0",
     "typescript": "7.1.2"
   }

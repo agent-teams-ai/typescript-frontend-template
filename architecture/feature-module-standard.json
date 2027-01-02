@@ -12,18 +12,14 @@
   "architectureDocument": "docs/owners/starter.md",
   "decisionRecords": [
     "docs/decisions/0001-portable-library-and-optional-composition.md",
-    "docs/decisions/0003-frontend-stack-and-template-scope.md"
+    "docs/decisions/0003-frontend-stack-and-template-scope.md",
+    "docs/decisions/0004-modular-frontend-foundation.md"
   ],
   "topology": {
     "sourcePolicy": "architecture/foundation/source-dependencies.yaml"
   },
-  "productionRoots": [
-    "packages"
-  ],
-  "applicationRoots": [
-    "apps/universal",
-    "apps/desktop"
-  ],
+  "productionRoots": ["packages"],
+  "applicationRoots": ["apps/universal", "apps/desktop"],
   "excludedRoots": [
     ".qualification",
     "packages/document-contracts/dist",
@@ -32,14 +28,13 @@
     "apps/universal/.expo",
     "apps/universal/.gitignore",
     "apps/universal/expo-env.d.ts",
-    "apps/desktop/dist"
+    "apps/desktop/dist",
+    "packages/document-gm/dist",
+    "packages/document-gm-contracts/dist"
   ],
   "extensions": [],
   "deviations": [],
-  "enforcementCommands": [
-    "pnpm architecture:check",
-    "pnpm foundation:check"
-  ],
+  "enforcementCommands": ["pnpm architecture:check", "pnpm foundation:check"],
   "modules": [
     {
       "id": "document-contracts",
@@ -60,14 +55,10 @@
       ],
       "testRoots": [],
       "generatedRoots": [],
-      "publicApi": [
-        "packages/document-contracts/src/features/document/application/api.ts"
-      ],
+      "publicApi": ["packages/document-contracts/src/features/document/application/api.ts"],
       "compositionSurfaces": [],
       "moduleComposition": [],
-      "featuresRoots": [
-        "packages/document-contracts/src/features"
-      ],
+      "featuresRoots": ["packages/document-contracts/src/features"],
       "useEdges": [],
       "featureTests": {
         "testRoots": []
@@ -102,9 +93,7 @@
           ]
         }
       ],
-      "testRoots": [
-        "tests/document"
-      ],
+      "testRoots": ["tests/document"],
       "generatedRoots": [],
       "publicApi": [],
       "compositionSurfaces": [
@@ -113,9 +102,83 @@
         "packages/document/src/features/document/adapters/node/file-store.ts"
       ],
       "moduleComposition": [],
-      "featuresRoots": [
-        "packages/document/src/features"
+      "featuresRoots": ["packages/document/src/features"],
+      "useEdges": [],
+      "featureTests": {
+        "testRoots": []
+      }
+    },
+    {
+      "id": "document-gm-contracts",
+      "role": "composition-contracts",
+      "root": "packages/document-gm-contracts",
+      "sourceRoot": "packages/document-gm-contracts/src",
+      "features": [
+        {
+          "id": "document",
+          "root": "packages/document-gm-contracts/src/features/document",
+          "layers": [
+            {
+              "role": "contracts",
+              "root": "packages/document-gm-contracts/src/features/document/contracts"
+            }
+          ]
+        }
       ],
+      "testRoots": [],
+      "generatedRoots": [],
+      "publicApi": [
+        "packages/document-gm-contracts/src/features/document/contracts/capabilities.ts"
+      ],
+      "compositionSurfaces": [],
+      "moduleComposition": [],
+      "featuresRoots": ["packages/document-gm-contracts/src/features"],
+      "useEdges": [],
+      "featureTests": {
+        "testRoots": []
+      }
+    },
+    {
+      "id": "document-gm",
+      "role": "composition-adapter",
+      "root": "packages/document-gm",
+      "sourceRoot": "packages/document-gm/src",
+      "features": [
+        {
+          "id": "document",
+          "root": "packages/document-gm/src/features/document",
+          "layers": [
+            {
+              "role": "composition",
+              "root": "packages/document-gm/src/features/document/composition"
+            }
+          ]
+        }
+      ],
+      "testRoots": ["tests/composition"],
+      "generatedRoots": [],
+      "publicApi": [],
+      "compositionSurfaces": [
+        "packages/document-gm/src/features/document/composition/document.module.ts",
+        "packages/document-gm/src/features/document/composition/document.group.ts"
+      ],
+      "moduleComposition": [
+        "packages/document-gm/src/composition/confirmed-view.ts",
+        "packages/document-gm/src/composition/confirmed-session.ts",
+        "packages/document-gm/src/composition/create-document.ts",
+        "packages/document-gm/src/composition/create-document-internal.ts",
+        "packages/document-gm/src/composition/document-lifetime.ts",
+        "packages/document-gm/src/composition/document-results.ts",
+        "packages/document-gm/src/composition/live-document.ts",
+        "packages/document-gm/src/composition/live-facade.ts",
+        "packages/document-gm/src/composition/live-session.ts",
+        "packages/document-gm/src/composition/testing.ts",
+        "packages/document-gm/src/composition/document.root.ts",
+        "packages/document-gm/src/composition/host-confirmed.inputs.ts",
+        "packages/document-gm/src/composition/host-store.declaration.ts",
+        "packages/document-gm/src/composition/host-store.inputs.ts"
+      ],
+      "featuresRoots": ["packages/document-gm/src/features"],
       "useEdges": [],
       "featureTests": {
         "testRoots": []

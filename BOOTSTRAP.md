@@ -6,16 +6,84 @@ Start at [README](README.md). This frontend template adopts the [backend starter
 
 Use Node 26.15.1 and pnpm 11.29.1. Use a new absolute destination outside the source under a directory you control.
 
+On Windows the copy currently fails during Docs setup with
+`KNOWN_FILE_APPLY_UNSUPPORTED`: the shared repository mutation package has not
+qualified its durable apply and recovery there. Preserve any output left by a
+failed attempt and use a supported environment until that shared capability is
+qualified. The Windows desktop runtime fixture is not a substitute for this copy.
+
 ```sh
 pnpm install --frozen-lockfile --ignore-scripts --config.engine-strict=true --strict-peer-dependencies
 pnpm template:copy -- /absolute/existing-parent/my-project my-project @my-org/
 ```
 
 1. Copy before starting product development. Stage or commit only intended maintained source in the template first. Permanent copies refuse untracked inputs. Check the ignore list for generated files and local settings. A portable folder without Git can be copied too, so keep it free of personal files. Keep the destination and its ancestors under exclusive control throughout. Wait for exit zero and the “Portable project retained” message. Inspect leftovers after uncatchable termination before retrying.
-2. Pick a unique lower-case npm scope ending in a slash and a lower-case kebab-case ID starting with a letter, up to 63 characters. The scope must not overlap external dependencies: `@agent-teams/` is intentionally unsupported because this starter consumes external packages in that scope. Use a distinct internal workspace scope, including when integrating into an existing organization product. Keep that product's repository identity and import the useful slice through a normal change; never regenerate over it. This guide uses `@starter/` in examples.
+2. Pick a lower-case npm scope ending in a slash and a lower-case kebab-case ID starting with a letter, up to 63 characters. Projects may use the same scope with distinct IDs; the copy gives each workspace package a project-specific prefix. The scope must not overlap external dependencies: `@agent-teams/` is intentionally unsupported because this starter consumes external packages in that scope. Use a distinct internal workspace scope, including when integrating into an existing organization product. Keep that product's repository identity and import the useful slice through a normal change; never regenerate over it. This guide uses `@starter/` in examples.
 3. Review [product identity](#product-identity-and-existing-profiles), package names, Docs profile and project IDs. The copy gets its own development ID and display name, and release identifiers reset to examples. Run `pnpm identity:build` after editing `product-identity.json`. Publisher IDs, deep links, entitlements, signing and distribution belong to the product.
 4. Rebuild and run `pnpm web:single`, `pnpm test:web` and applicable target tests in the copy. Initialize independent Git history. The copy owns its lock, adapters and upgrades. Never regenerate a starter over an active application.
 5. Follow the [growth recipe](docs/owners/starter.md#add-a-second-feature-and-extract-a-library) with fresh intents and plans. Retire the example as a coherent feature when a real slice replaces it.
+
+After the copy's checks complete, the command creates a new receipt under
+`.template-copy-receipts/` and prints its path. Keep that receipt with the copy
+if it is useful for future maintenance. It records one SHA-256 digest of a
+fixed selection of initial managed file bytes and missing paths listed in
+[the receipt implementation](scripts/copy-receipt.ts). It does not include
+`product-identity.json`, local storage, arbitrary project files, raw file
+contents, absolute paths or a Git commit. Even a digest is a fingerprint of its
+selected inputs; consider that before sharing it. It is not a complete project
+snapshot, a signature, proof of the source revision or permission to migrate.
+The copy destination and its ancestors must stay under exclusive control; the
+two matching reads detect changes but are not an atomic filesystem snapshot.
+The selected paths must be ordinary files at most 16 MiB each, without symlinked
+ancestors. The new destination must expose a nonzero file identity; otherwise
+the copy fails instead of recording a snapshot for an unverified directory.
+
+```sh
+pnpm template:copy:inspect -- /absolute/existing-project
+pnpm template:copy:inspect -- /absolute/existing-project RECEIPT_ID
+```
+
+Inspection is read-only. `matches` means the selected current bytes match that
+receipt; `changed` means they do not. Both retain `sourceRevision: unknown`.
+An older copy without a receipt, or a malformed receipt, reports `unknown`.
+Filesystem errors and symlinked receipt paths are refused rather than classified.
+The command exits 0 for `matches`, 3 for `changed` and 2 for `unknown` or
+`ambiguous`; an execution failure exits nonzero with an error.
+When the source is a Git copy, earlier receipts follow the normal selection:
+tracked receipts are copied, nonignored untracked receipts block a retained
+copy, and ignored untracked receipts are omitted. A portable non-Git source
+uses its ordinary directory-copy selection. The new copy adds one create-only
+receipt; inspection without an ID reports `ambiguous` if there is more than one. The ID
+is the UUID in the printed `copy-<ID>.json` filename. Never infer which prior
+receipt is authoritative from its name or from a matching digest.
+
+If the copy loses the identity of its created destination, cleanup preserves
+the current path rather than deleting an unverified directory. Inspect the
+destination and any moved copy before retrying. If identity acquisition fails
+after creating the destination, that path is also left for inspection. These
+checks do not make pathname removal atomic: maintain exclusive control of the
+destination and its ancestors throughout the operation.
+
+Each fresh copy records its Document capability, module and package namespace once
+in `packages/document-gm-contracts/src/features/document/contracts/identity.ts`.
+The value is derived from the initial scope and project ID; it is stable when
+package names or display names later change. Treat it as owned identity, not a
+regenerable cache. Re-copying creates a new identity; it does not migrate an
+existing project or its live-update journal. Identical scope and project ID
+produce the same namespace and cannot be composed twice as independent projects.
+The experimental web journal uses that namespace together with the current
+product ID and channel. A legacy unnamespaced copy keeps its previous journal
+formula until a separately reviewed migration establishes continuity. Desktop
+profiles still require distinct product ID and channel pairs across applications.
+The [hosted installed two-copy check](https://github.com/agent-teams-ai/typescript-frontend-template/actions/runs/53120886639/job/164495743604)
+passed on `dda401a`; it does not qualify existing-copy migration. The
+main-branch ruleset requires that job together with `Copy migration on a fresh
+copy`, `Copy snapshot on Windows`, the Linux and web product live jobs,
+`Synthetic live web application`, `Synthetic native bundle graph` and `Desktop
+(Windows)`, in addition to the earlier Node, Desktop, Docs and admission
+contexts. `Synthetic product desktop live (Windows)` stays red while Windows
+copy is unsupported and is not a required context until the shared transaction
+qualifies it.
 
 The source owns `apps/universal/.gitignore`. Expo may retain local state under `apps/universal/.expo` and regenerate `apps/universal/expo-env.d.ts`; the source census excludes those exact paths, and portable copies omit them independently. Keep custom ignore rules. Do not delete the app ignore file, stage unknown files or widen exclusions to all declarations. A nonignored untracked source file, custom ignore file or unexpected sibling still blocks a retained Git copy. A folder without Git uses an explicit directory-copy contract, so inspect its contents before copying.
 
@@ -31,13 +99,20 @@ Existing copies do not migrate old `Document Studio` profiles or the old `theme-
 
 ## Desktop and mobile
 
-In a trusted development environment use `pnpm --dir apps/desktop exec install-electron` to obtain the matching Electron distribution, then `pnpm desktop`. The dependency installation remains script-free. The desktop host loads local files from the single-page export and exposes no privileged API. `@agent-teams/electron-shell` (see its installed `README.md`) owns the local protocol, content policy, navigation and permission rules and the locked-down window. Add API origins through its `connectSrc`. The policy permits empty style elements that trusted scripts fill through CSSOM. `installThemeStyles` of `@agent-teams/ui-tamagui` uses that path, so no `unsafe-inline` is needed. A component that inserts style text is refused: fix that component instead of relaxing the policy. After `pnpm web:single` and `pnpm --dir apps/desktop build`, `pnpm test:desktop` checks this on the unpackaged application.
+In a trusted development environment use `pnpm --dir apps/desktop exec install-electron` to obtain the matching Electron distribution, then `pnpm desktop`. The dependency installation remains script-free. The desktop host loads local files from its separate `dist/desktop` export and exposes no privileged API. `@agent-teams/electron-shell` (see its installed `README.md`) owns the local protocol, content policy, navigation and permission rules and the locked-down window. Add API origins through its `connectSrc`. The policy permits empty style elements that trusted scripts fill through CSSOM. `installThemeStyles` of `@agent-teams/ui-tamagui` uses that path, so no `unsafe-inline` is needed. A component that inserts style text is refused: fix that component instead of relaxing the policy. After `pnpm web:desktop` and `pnpm --dir apps/desktop build`, `pnpm test:desktop` checks this on the unpackaged application.
+
+`pnpm desktop:live` selects the experimental live Document Host for an
+unpackaged development-channel application. It uses a separate checked export
+and explicitly requests persistent storage from the shell; the ordinary desktop
+and packaged builds remain off. It shares the web experiment's recovery and
+plugin limitations and is not qualified for product release. A mismatched or
+stale build profile is refused before opening the application data directory.
 
 CI runs the development host, profile isolation and the unsigned package smoke
 test on Linux and Windows when a change can affect desktop, and on each push to
 main. Run the same checks on macOS before distributing that target. [The selector](scripts/ci/desktop-impact.ts) lists the paths that are safe to skip, so an unknown path runs the test. CI takes the selector from the base branch, so a pull request cannot extend the list for itself. A change of the workflow needs a careful review. The job always reports its decision, so it can be a required check. Add a path to the list only when no desktop build or test reads it.
 
-`pnpm desktop:package /absolute/output` builds an unsigned application for the current system, and `pnpm test:desktop /absolute/output` repeats the same checks on it. The output stays outside the repository because a macOS application contains symbolic links, which the source census refuses. The archive holds only the manifest, compiled host/identity and direct dependencies. `DESKTOP_DEPENDENCY_CLOSURE` rejects a dependency with required children or non-Electron peers before packaging; bundle the host and qualify its packaged dependency closure before adopting such a dependency. The web export lies next to it as a resource. Package on every system that the product supports. Choose release identity through the authority above, and icon, Electron fuses, signing, notarization and updates in the product; repeat checks on the final signed result. The smoke test attaches through the Node inspector, so run it before a fuse disables that option. After the web and desktop builds, `node tests/browser/desktop-isolation.ts` exercises two copied products, a rebrand, stable/preview channels and restart markers under its own isolated test app-data directory. This test does not migrate an existing profile or qualify another OS.
+`pnpm desktop:package /absolute/output` builds an unsigned application for the current system, and `pnpm test:desktop /absolute/output` repeats the same checks on it. The output stays outside the repository because a macOS application contains symbolic links, which the source census refuses. The archive holds only the manifest, compiled host/identity and direct dependencies. `DESKTOP_DEPENDENCY_CLOSURE` rejects a dependency with required children or non-Electron peers before packaging; bundle the host and qualify its packaged dependency closure before adopting such a dependency. The desktop export lies next to it as a resource; source maps are excluded from the packaged copy. Packaging also leaves its own `desktop-web-package-*` temporary directory with a checked snapshot and staged copy, so allow disk space for both. Package on every system that the product supports. Choose release identity through the authority above, and icon, Electron fuses, signing, notarization and updates in the product; repeat checks on the final signed result. The smoke test attaches through the Node inspector, so run it before a fuse disables that option. After the web and desktop builds, `node tests/browser/desktop-isolation.ts` exercises two copied products, a rebrand, stable/preview channels and restart markers under its own isolated test app-data directory. This test does not migrate an existing profile or qualify another OS.
 
 To check the two native bundles without a device, run
 `pnpm --dir apps/universal exec expo export --platform ios --platform android --output-dir dist/native --max-workers 2`.
@@ -91,7 +166,7 @@ representation and infrastructure remain in the selected adapter.
 | node-or-bun | Explicit Node adapter for finite tool subprocesses in qualification | [Canonical process rule](https://github.com/agent-teams-ai/.github/blob/main/docs/development-tools.md#node-or-bun-process-execution) |
 | MikroORM/PostgreSQL | Applicable when a project selects PostgreSQL, no database is required by the portable example | [ORM-first policy](https://github.com/agent-teams-ai/.github/blob/main/docs/backend-stack.md#orm-first-persistence-and-direct-driver-exceptions), implement the same store port and qualify real transactions, concurrency, isolation and recovery |
 | Sync Foundation | Applicable for offline client replicas and pending commands | [Consumer readiness](https://github.com/agent-teams-ai/sync-foundation/blob/main/docs/integration/consumer-readiness.md), one queue/retry owner and feature-owned settlement |
-| Get Modular, Live Module Updates, Extension Foundation | Not used, see [ADR-0003](docs/decisions/0003-frontend-stack-and-template-scope.md) | The [backend template](https://github.com/agent-teams-ai/typescript-backend-template) has working examples. `live-module-updates` 0.5.0 on npm also exports `/browser`, which its owner [checked](https://github.com/agent-teams-ai/live-module-updates/blob/main/docs/status.md) in Chromium and Electron on Linux x64. A product qualifies it in its own renderer |
+| Get Modular, Live Module Updates, Extension Foundation | Integration in progress under the [modular frontend plan](docs/plans/modular-frontend.md) | The [backend template](https://github.com/agent-teams-ai/typescript-backend-template) supplies the authoring reference. Each frontend host requires its own qualification. |
 
 Adding a library does not add its runtime behavior. Do not copy a second updater,
 registry, grant store, outbox, queue or ORM API into a new project. Reuse the
@@ -171,7 +246,94 @@ For copies based on the reviewed [`4090baa8faedbcd5e4f10b85e449ac49a34dbdc6`](ht
 
 Roll back source, lock and built assets to the last qualified product release as one change. Preserve old profiles and unresolved command receipts; rolling back client code does not undo a server write or safely reverse a data migration. Restore an old namespace only after proving its ownership. Record withheld targets and any migration still pending rather than claiming the whole product is qualified.
 
+### Apply a recorded copy change
+
+[The copy migration record](scripts/copy-migration.ts) lists the versioned
+upgrades of copied files. Each record names the owned path and the exact managed
+passage it replaces, so only that field is rewritten and the rest of the product
+stays untouched. One record exists today: the guidance passage in `AGENTS.md`.
+
+```sh
+pnpm template:migrate -- /absolute/project          # preview and check, read only
+pnpm template:migrate -- /absolute/project --apply  # apply the recorded plan
+pnpm template:migrate -- /absolute/project --revert # restore the previous passage
+```
+
+Preview compiles the plan with the shared repository-mutation kernel and reports
+`ready`, `satisfied` or `conflict` with the conflicting path. Apply is refused
+when the target no longer matches the recorded passage; the conflict is reported
+and local content is preserved. A second application reports `already-satisfied`.
+Revert applies the inverse plan only while the target passage is intact. The
+command exits 0 for `ready`, `satisfied` and applied results, 3 for a conflict,
+4 for an unsupported apply and nonzero for other errors.
+
+`pnpm test:copy:migration /absolute/fresh-copy` repeats the sequence on a real
+copy made by `template:copy`: it restores the previous passage, keeps a local
+file and the product and Document identities, then previews, applies, checks a
+repeated apply, reverts, re-applies and exercises a conflict.
+
+The copy's source revision remains unknown: the record matches one exact passage
+rather than a version, and editing it is a conflict instead of a version guess.
+Windows apply and recovery are still unsupported by the shared transaction, so
+the preview stays portable while an upgrade remains open there. A recorded
+passage is one owned field, not a complete product migration. It does not
+establish product identities, preserve or move stored data, plan the lockfile
+change or make a multi-file upgrade atomic. Splitting an upgrade into independent
+transactions does not make the whole upgrade atomic either.
+
 ## Qualification record
+
+### Modular frontend qualification in progress
+
+The modular Document integration is under development. No release qualification
+is claimed for this worktree. Physical iOS and Android release runs, hosted
+signed macOS, Windows and Linux installations, and mobile development
+replacement-on and replacement-off runs remain open. Record the actual device or
+signing input, revision and result when each becomes available. The existing UI
+baseline below applies to its recorded revision.
+
+On 1 January 2027, a disposable TEST copy `signed-desktop-test @signed-test/`
+was created with `template:copy` on macOS arm64 (Node 26.15.1). Its own release
+identity `dev.zelenko.signed-desktop-test` replaced the sample identifiers;
+`pnpm identity:build` and `pnpm release:identity` passed, `pnpm desktop:package`
+built the packaged archive, and it was signed with the local `Developer ID
+Application: ILLIA ZELENKO (86399583GS)` identity and the hardened runtime.
+`codesign --verify --deep --strict` reported the application valid, and
+`pnpm test:desktop` on that archive printed `PASS (packaged): desktop routes,
+field name, theme, CSP and navigation policy`. The fixture uses the example
+application commands inside the copy; it was not notarized or installed through
+Gatekeeper, and packaged builds disable live replacement, so update, rollback and
+the visible on/off journey remain unexercised there. This is one local signed
+run, not its hosted recognition, another macOS release or another platform.
+
+At `741dee4`, the [hosted Linux product live job](https://github.com/agent-teams-ai/typescript-frontend-template/actions/runs/53146001721/job/164574212193)
+passed against a newly copied project. It opened a second real shell window,
+refused its attempt to acquire the first window's journal, then exercised update,
+refusal, clean restart and rollback. A [Windows runtime-only fixture](https://github.com/agent-teams-ai/typescript-frontend-template/actions/runs/53146001721/job/164574212279)
+passed the same journey after the actual copy failed. The second window was
+opened through a test-only event in the disposable compiled Host; the Document
+Host and shell window factory were real. These are development runs in one
+process, not crash recovery, competing processes or signed-release evidence.
+The [overall run](https://github.com/agent-teams-ai/typescript-frontend-template/actions/runs/53146001721)
+failed because Windows project creation is unsupported; its other jobs passed.
+
+At `1a0c320`, [hosted CI](https://github.com/agent-teams-ai/typescript-frontend-template/actions/runs/52794696893)
+passed the full Node 24/26 checks, Linux and Windows desktop jobs, synthetic web
+live test and iOS/Android bundle-graph tests. A copied experimental product web
+build also passed a Chromium journey with a real persistent browser journal:
+denial in a fresh profile, an explicit storage request, create, save, update,
+rollback and reopen. The test set site engagement in its disposable browser
+profile before the successful persistence request. It does not show that a new
+user's browser will grant persistence, prove the updated implementation handled
+an operation, persist Document contents, or qualify mobile and signed releases.
+Repeat applicable checks for any later revision.
+
+On draft commit `b98ef65`, [hosted CI](https://github.com/agent-teams-ai/typescript-frontend-template/actions/runs/52589079716)
+passed Node 24 and 26, clean-copy and installed-consumer checks, growth with a
+deliberate type error, and the single, static and server web journeys in Chromium,
+Firefox and WebKit. It exported iOS and Android bundles without booting devices;
+those exports do not establish native runtime behavior. Later commits require
+their own checks. No live replacement or plugin admission is qualified by that run.
 
 ### UI 0.2.0 baseline
 
