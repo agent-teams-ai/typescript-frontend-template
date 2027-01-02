@@ -105,8 +105,8 @@ importers:
         specifier: 4.3.3
         version: 4.3.3
       '@agent-teams/feature-module-standard':
-        specifier: 0.4.16
-        version: 0.4.16(@agent-teams/engineering-foundation@4.3.3)
+        specifier: 0.5.0
+        version: 0.5.0(@agent-teams/engineering-foundation@4.3.3)
       '@agent-teams/repository-mutation':
         specifier: 'catalog:'
         version: 0.5.2
@@ -387,9 +387,10 @@ packages:
     engines: {node: ^24.18.0 || ^26.0.0, pnpm: '>=11.17.0 <12'}
     hasBin: true
 
-  '@agent-teams/feature-module-standard@0.4.16':
-    resolution: {integrity: sha512-Q1uOd8by4AqOAmNtUfx/5B/3d4whluSVyjeoLEnPvRS4Mj8ijugEX26eNH5Bv8ofQNT8EXYWOzAttTMtiiOv0Q==}
-    engines: {node: ^24.18.0 || ^26.0.0, pnpm: '>=11.17.0 <12'}
+  '@agent-teams/feature-module-standard@0.5.0':
+    resolution: {integrity: sha512-w+b88xRK0AoQZewPafPq8iawwmcpITgaYMgG0a/xaPChKOqj9wYDUp7FSLM2uDJ/SF27GOxa3hcK43PajgTv1w==}
+    engines: {node: ^24.18.0 || ^26.0.0, pnpm: '>=11.17.0 <13'}
+    hasBin: true
     peerDependencies:
       '@agent-teams/engineering-foundation': ^1.8.0 || ^2.0.0 || ^3.0.0 || ^4.0.0
     peerDependenciesMeta:
@@ -5871,7 +5872,7 @@ snapshots:
       typescript: 7.0.2
       yaml: 2.9.0
 
-  '@agent-teams/feature-module-standard@0.4.16(@agent-teams/engineering-foundation@4.3.3)':
+  '@agent-teams/feature-module-standard@0.5.0(@agent-teams/engineering-foundation@4.3.3)':
     optionalDependencies:
       '@agent-teams/engineering-foundation': 4.3.3
 
